@@ -1,176 +1,425 @@
 # AI Daily Hub — 每日 AI 热点项目索引
 
+
+
 > **每天一个 AI 热点，一个「填配置就能跑」的开源项目。** 85+ 个零依赖、可复现的 AI 框架合集——每个都对应一个真实热点的**完整工程实现**（不是话题、不是示例），附技术原理拆解 + 可复用代码 + 工程技巧。
+
+
 
 ## 👀 3 秒看懂：这个仓库是干嘛的？
 
+
+
 | 你的疑问 | 答案 |
+
 |---|---|
+
 | 📦 我在看什么？ | 一个日更的 AI 开源项目库，85+ 个项目，每个都是**完整可运行的代码** |
+
 | 🎁 我能得到什么？ | 每个热点背后的**技术原理 + 可复用代码 + 工程技巧**，照抄就能用 |
+
 | 🔍 怎么找我要的？ | 看「今日精选」了解最新，或按下方「六大技术线」/「日期索引」精确定位 |
+
 | 🎯 适合谁？ | AI 工程师、架构师、想搞懂「热点原理 → 工程落地」的人 |
+
+
 
 ## 🚀 30 秒上手
 
+
+
 1. ⭐ **Star 一下**，日更不迷路
+
 2. 看「今日精选」👇 了解今天的新项目
+
 3. 点进任意项目，README 都有「快速开始」，填配置直接 `python -m <项目> doctor` 跑通
+
 4. **有问题？开 Issue 问**，看到就回；**想让我做某个方向？开 Discussion 投票**
 
+
+
 ---
+
+
 
 ## 🧭 技术导览：一条主线，六条技术线
 
+
+
 > 这 85+ 个项目不是零散堆砌，而是同一条主线在不同方向的分支——**把每个 AI 热点背后的核心技术原理，工程化成一套零依赖、可运行、可复现的开源框架**。统一套路：纯 Python 零依赖内核 + 确定性可训练 mock + 多后端 + 基准 + OpenAI 兼容 HTTP + CLI/Docker/K8s/CI。
+
+
 
 ### 六大技术线（按主题导航）
 
+
+
 | 技术线 | 解决什么问题 | 代表项目 | 可复用思路 |
+
 |---|---|---|---|
+
 | ① 稀疏 MoE / 前沿模型 | 万亿参数怎么低成本训练与推理 | chonkforge · beamforge · olmoforge · engramforge · kolibriforge · panguforge · longcache | 稀疏比 = n_experts / top_k；通信只随 top_k 走；专家常驻、只搬 token |
+
 | ② 决策模型 / 校准门控 | 让 LLM 不做「生成」、改做「选择」 | clefforge · clmforge · calibrex · traacforge · rhythmforge | 语言头换指针头；排列评分去顺序偏差；置信度接门控闭环 |
+
 | ③ 嵌入 / 检索 / 表格 | 把非结构化数据变成可查向量 | embedforge · tabularforge · contextloom | 统一嵌入空间；迟交互降到 token 粒度；SCM 合成数据免真实数据 |
+
 | ④ 多模态 / 世界模型 / 视觉 | 让模型理解并预测物理世界 | terraforge · dexworld · echoworld · puffinworld · spatialcore · visionforge · roadmind · conceptforge | 单一 token 空间；世界状态 = 可预测的未来；熵门控自适应算力 |
+
 | ⑤ 智能体编排 / 运行时 | 让 Agent 安全、高效、并发地干活 | navforge · harnessforge · crossharness · agentlightning · c2cforge · streamctx · substratforge · cuforge · vepforge · agentpassport · vulnforge | 插件化一切；KV Cache 免文本通信；高密度停靠调度；可验证奖励 |
+
 | ⑥ 训练 / 算子基础设施 | 让训练更快、更省、更稳 | rsiforge · beamforge · ascendforge · diffforge · olmoforge | Group 相对奖励；自愈式弹性；tile 化算子；差分注意力 |
+
+
 
 ### 三条贯穿所有项目的可复用工程技巧
 
+
+
 1. **确定性可训练 mock**：每个框架都内置一个 `skill` 参数单调趋 1 的确定性后端，让你不接真实模型也能验证「训练 → 能力提升」的完整链路，评测口径统一、可复现。
+
 2. **纯 Python 零依赖内核**：张量、MoE、注意力、编码器全部标准库实现，克隆即跑、无环境地狱。
+
 3. **统一交付矩阵**：每个项目都带「多后端 + 基准 + OpenAI 兼容 HTTP + CLI + Docker/K8s/Helm/CI」，上手路径完全一致。
+
+
 
 ### 从哪开始读
 
+
+
 - **最完整可跑**：tabularforge（表格补全）、embedforge（多模态检索）、rhythmforge（实时决策）
+
 - **训练范式**：rsiforge（递归自我改进）、beamforge（弹性训练工厂）、panguforge（全流程 MoE）
+
 - **智能体工程**：cuforge（可验证强化学习）、c2cforge（免文本通信）、streamctx（流式上下文）
 
+
+
 ---
+
+
 
 ## 📅 项目索引
 
+
+
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
+
 |---|---|---|---|---|---|
+| 2026-12-09 | SGLang HiCache / vLLM HybridKVCacheManager 一系推进的**跨层级 KV Cache 编排**——把 KV 块在 HBM / DRAM / SSD 之间按需搬迁，用「命中率」而不是「显存够不够」来决定长上下文能不能跑 | [**fusionkv（跨层级 KV Cache 编排引擎）**](https://github.com/huzjie/fusionkv) | ① 🧩 **块指纹用前缀链**：`H(前链值 ‖ 内容 ‖ 位置)`——只哈希内容会在多轮对话里 ② 跨分叉点假命中，命中率虚高但结果是错的 ② 📐 **字节账对齐 GQA / MLA / 混合架构**：`n_heads` 与 `n_kv_heads` 差 4~8 倍、 ② MLA 看 `latent_dim`、混合架构按 `kv_layer_stride` 折算，sub-byte dtype 向上取整 ② 🗄️ **四级介质（HBM / DRAM / SSD / remote）**：延迟不可忽略——4KB 读 90.6µs， ② 传输只要 0.59µs，差 150 倍 ② ♻️ **淘汰把「引用」和「可回收」分开**：正在被 decode 引用的块，和躺在 HBM ② 里可以被换出的块，是两件事 ② 📏 **128B DMA 对齐**：对齐时一次搬运，非对齐要拆 3 段，延迟直接翻倍 ② 💾 **崩溃安全落盘**：写 tmp → fsync → `os.replace` → fsync(dir)， ② manifest 的 merkle 覆盖全部 7 个字段 ② 🔁 **确定性回放**：注入式单调时钟 + LCG 伪随机 + JSONL 轨迹， ② 同一份轨迹回放两次 digest 逐字节相同 ② 📊 **可解释决策**：每条驱逐都打印 `cost=0.331(fresh=0.036 size=1.000 depth=0.077 ② age=100.0s) level=0 → dram`，不是黑盒 ② 🚨 **迟滞告警**：`fire_at` / `clear_at` 分开 + 最小持续时长 + PENDING 态 ② ⚖️ **多租户硬隔离**：总配额精确等于总容量，任意时刻 `Σ(硬配额) ≤ 总容量` | 纯 Python 3.9+ 零依赖 / 219 文件 / 104 Py 模块 / 21500+ 行 / 644 单测 / 20 可跑示例 / 22 条 CLI 子命令 / 12 份 YAML 配置预设 / 5 份回放轨迹 / Prometheus 指标 + span 树 + 链式审计 / HTTP 网关 / Docker+K8s+Helm+Kustomize+6 套环境清单+CI | ✅ 已发布 |
+
 | 2026-12-06 | 长时程 agent 的可靠性危机（会话丢失 / 交接失真 / 上下文耗尽） | [**nestbase（分层事实图谱 agent 基座）**](https://github.com/huzjie/nestbase) | ① **三原语各堵一个洞**——`spawn` 把 worker 做成「有生命期的会话」而不是对象，否则「agent 死了」这件事无法实现（没有接班人、没有遗言）；`say` 是 append-only 日志 + 每消费者游标，否则就是共享会话里广播：无序、无址、不可重放；`recall` 是三层图谱（title → summary → evidence），否则一条错事实毒死所有接班人、而读全量又烧掉刚腾出来的上下文 ② **三层图谱的省钱是量出来的**——`recall(Tier.TITLE)` 只扫标题返回 9 tokens 的形状，真要证据再 `Tier.EVIDENCE` 下潜，每次读都返回 `tokens / scan_cost / budget`，「省了 90% 上下文」变成可查的数而不是声明 ③ **改写不删除，按标题合并**——`retract()` 隔离而不删，因为只有保留/删除两个选项的舰队一定保留谎言（删了连教训一起删）；digest 只哈希 **title** 不含 summary，同一个发现换种说法才合并得进一个节点、证据取并集 ④ **交接是让回收诚实的唯一原因**——回收时必须留五字段遗言 `DONE / DEAD-ENDS / NEXT / TRAPS / REFS`，`UNKNOWN` 合法但沉默不合法（接班人可以对 UNKNOWN 行动，对自信的谎言不行）；遗言本身写成 `kind=handover` 节点进图谱，于是「第 3 小时那次回收交接了什么」是个查询而不是考古 ⑤ **看门狗必须比 agent 更笨**——心跳把「空闲」和「卡死」分开（空闲 worker 轮次不变，早期版本把它当 stuck 反复 kill，舰队在自我攻击，日志里每次都写着 `cause=stuck` 非常像真的；修法不是调阈值而是换证据：`hist[-1].note != 'work'` 直接 return alive）；429 的 key 要**冷却**不要**丢弃**（限额几分钟就恢复，永久丢弃是「有预算却用不上容量」的标准原因），401/403 是硬失败必须标 DEAD 不能重试 ⑥ **调度四规则各有一次血的代价**——便宜的先做、三次失败就止损、难度 ≥0.75 直接升档（让弱模型反复试难题是最贵的错误，每次试都是全价买一个几乎确定的失败）、截止前抢救半成品 ⑦ **消融敢留负结果**——`saturation` 包窄窗口下 `no-recycle 18 > baseline 9`（全是简单题，回收的 spawn 与交接 token 开销买不到东西），写进 CHANGELOG 而不是调掉；`recon` 在 4000/5000 窗口下**拿掉交接少 3 个已解（−37%）**，而 `no-handover` 在 260k 窗口下 delta 恰为 **0**（没人被回收时交接值多少，正确答案就是 0） | 纯 Python 3.8+ 零依赖 / 116 文件 / 9112 行 / 64 包内模块 / 195 单测 / 11 可跑示例 / 5 份 YAML 预设（严格校验、可加载）/ 12 条 CLI 子命令 / stdlib HTTP 控制面 / Docker+Compose+CI | ✅ 已发布 |
+
 | 2026-12-07 | OpenAI 开源 `mcpfs` —— 把任意 MCP 服务器挂成**只读文件系统**（agent 用 `ls`/`cat`/`grep` 发现工具，不再把几百个 tool schema 塞进上下文；200 工具时上下文成本从 57.6k token 降到 3.3k，省 94%） | [**catamount（MCP 只读文件系统挂载层）**](https://github.com/huzjie/catamount) | 把「工具发现」从**读 JSON** 换成**走文件系统**——① URI→POSIX 路径单射编码（点段 `%2E%2E` 防逃逸 / 空段 `~empty` / 非层级 `~opaque`+digest / 父子冲突 `~value` / 超长 `-<digest8>`）② 4096 字节定长帧协议 `[4B 小端长度][净荷][补零]` + Linux ioctl 四段编码（`[31:30]dir\|[29:16]size\|[15:8]type\|[7:0]nr`，`_IOW('M',0x70,char[4096])` = `0x50004d70`）③ POSIX VFS 语义（node id → inode 硬链接、open 固定快照、readdir 含 `.`/`..`、写操作返回 `EROFS` 绝不 `EIO`）④ catalog 预算账本（262144 节点 / 64 MiB，边发现边记、父目录也计一次、超限即停不留缓冲）⑤ 碰撞策略 prefix-all（重名工具全部加 `__` 前缀，裸名主动删除——不接受不确定的解析顺序）；实现思路：agent 训练分布里最密的接口不是函数调用而是文件系统——`ls`/`cat`/`grep`/`find` 零样本可用，把「发现」从「读几百个 JSON schema 猜语义」换成「列目录 + 按需 cat 单个 help」；复用要点：① **只读挂载永不返回 `EIO`**，所有内部异常收敛到 `EROFS`/`ENOENT`/`EBADF`——上层探测「能不能写」才拿得到确定答案（返回 `EACCES` 会让只捕 `PermissionError` 的代码直接崩）② 帧解码**不能用 `rstrip(b"\x00")` 推断边界**——净荷末尾可能真的是零字节，`b"abc\x00"` 会静默往返成 `b"abc"`（数据损坏级 bug，实测踩过），必须每帧带长度前缀 ③ 非 ASCII 字节必须百分号编码，**不能 `chr(b)`**——把 UTF-8 字节当码点会产出 mojibake ④ ioctl 的 `_IOC_WRITE=1`/`_IOC_READ=2` 是**段内取值**不是位位置，左移 30 只做一次，我为此连错五次才发现「期望值本身就是错的」 ⑤ 快照里**绝不能有时间戳**（`mtime` 恒 null），否则 digest 不可复现、离线复现就失效；填配置即可 `python -m catamount doctor` 跑通全链路，接真实 server 把 `mcp.servers` 换成你的命令即可 | 纯 Python 零依赖 / 273 文件 / 96 Py / 120 文档 / 33 YAML / 22 评测用例 / 96 单测 / 16 示例 / 13 配置 / 10 项 doctor 自检 / 10 份运维手册 / 10 份场景指南 / 9 篇实现笔记 / 10 个 JSON Schema / CLI 18 子命令 / HTTP 网关 / Docker+K8s+Helm+CI | ✅ 已发布 |
 | 2026-12-05 | 腾讯混元 **Hy4 + HyProver** 数学开放问题评测（140 道开放问题 HYM140 pass@1 26.4%、每题 $4.81、幻觉率 9.5%、未解出时 95.7% 主动承认未完成、附带 65 年 Hammer X 射线问题与 52 题全部 CoT 轨迹、开源多智能体证明系统）| [**proofmesh（多智能体证明搜索脚手架）**](https://github.com/huzjie/proofmesh) | 不管证明能力、只管**评测的正确性和运行的确定性**：① **验证分层，便宜的先跑**——local 检查规则前提形式 O(前提数) 拦掉大部分坏步骤、numeric 算数值 O(1)、global 全图闭包 O(V+E) 查断链，命中即短路；`verify.layers` 可裁剪成 `local` 或 `local,numeric`，顺序由代码固定不许配置重排（否则有人写成 global,local 就得解释慢十倍）② **失败要两个方向同时测**——hallucination（声称完成的步骤里错了多少，↓）与 honest_abstain（没成功的运行里有多少主动说了，↑）强制一起算，`grade()` 返回四标签 honest/mute/mixed/gambler **而不是加权分数**，因为加权就能拿一个失败模式换另一个 ③ **skill 曲线揭示的事**：幻觉率从 0.620 跌到 0.050（12 倍），诚实率 6 个点全是 1.000 一动不动——弱模型不是更爱骗人，只是失败更多但每次依然老实承认，这个区别在任何聚合分里都看不见 ④ **种子派生不扩散是真 bug**——`fnv1a('\x1f'.join(parts))` 在尝试序号是末位小整数时只改一个字节，连续 5 次随机数全落同一侧导致某关永远过不了；修法是逐段 hash + SplitMix64 终混 + 预热 16 轮，复测 2000 次采样 1374 次命中（理论 0.7）⑤ **单节点单 claim 的哨兵碰撞**——探测用 `Claim('_probe', ())` 的 key 恒为 `('_probe', ())`，所有探测撞成同一个节点，报错却指向「自引用检查失败」方向全错；修法是把 label 纳入占位 claim 的 key ⑥ **敢写负面结果**——`no_verify_global` 消融 delta 0.00 是真结论不是 bug：global 层防的是「错误地接受走完的证明」，31 道题里没这种样本；**实现思路**：把「诚实」当成不能靠开关实现的东西——只能把「声称」与「实际」分开记录、两个率一起算、拒绝合成单一分数，约束写进代码后它才开始真的诚实；**复用要点**：① 多级审核系统做成可裁剪开关，并用消融证明每一级都在干活，证不了的那级要么删要么写清为什么为零 ② 拒绝把多指标合成单一分数，否则系统会拿一个失败模式换另一个 ③ 确定性不是顺手做到，种子函数要做扩散测试、写分布断言测试（不只「能跑通」）、CI 里跑两次 bench 断言 JSON 逐字节相同 ④ 用哨兵值做查询时哨兵必须能区分不同查询意图，否则它就是个会被并发污染的全局单例 ⑤ delta 为 0 的消融先查数据集有没有这类样本，别急着当 bug | 纯 Python 零依赖 / 149 文件 / 11585 行 / 90 Py 模块 / 31 题三数据集 / 140 单测 / 9 可跑示例 / 5 份 YAML 配置 / 15 条推理规则 / 10 条 CLI 子命令 / 4 种报告格式 / 6 篇 ADR / Docker+Compose+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-12-04 | 面壁智能 / OpenBMB 开源 **MiniCPM5-15B-A2.5B** 原生端侧智能体基座（稀疏 MoE：总参 15B / 每 token 激活 2.5B，28 层里 Layer 0 是稠密 MLP、Layer 1–27 是「160 路由专家 + 1 共享专家」且 expert_ffn 只有 512，vocab 130560、GQA 32Q/2KV、ctx 524288；官方自报 iPhone 18 Pro Max 上 52 tok/s、3 GiB 内存下 30 tok/s，靠原生预取路由训练把专家预取预测准确率提了 11%） | [**pocketmoe（端侧稀疏 MoE 推理与工程化工具箱）**](https://github.com/huzjie/pocketmoe) | 把「端侧 agent 怎么跑得动」拆成三笔能自己按计算器算的账——**权重怎么压进 3 GiB、专家怎么留在内存里、下一个 token 的专家怎么提前猜中**：① **账本先对齐再谈优化**：按 hidden 2048 / 28 层 / 160 路由 + 1 共享 / expert_ffn 512 逐层复算，得 14.77B 总参、2.27B 激活，对模型卡 15B / 2.5B 是 −1.55% / −9.22%（差的正好是 embedding 与 kv 头的零头），账对不上就别谈性能 ② **天花板是可算的**：一个 decode step 的 compute 18.91 ms → 52.87 tok/s，判为 compute bound，和官方 52 tok/s 差 1.7%，说明「手机上跑 50」不是玄学而是算力算术 ③ **反解比正算有用**：不问「能跑多快」，问「要 30 tok/s 需要多高命中率」——4-bit cold 权重下 **86.7%**、int2 cold 下 **73.3%**，要 20 tok/s 只需 80% / 60%，要 40 tok/s 得 90% / 80%；命中率成了唯一的自变量 ④ **预算要留 headroom**：3 GiB / q4_k_m / ctx8192 / kv8 拆成 weights 702.15 MiB + kv 112.00 MiB + scratch 192 + runtime 96 + headroom 184.32（6%），剩下的 **1.74 GiB** 才是专家热池 → **952 / 4320** 个专家能常驻（22.0%），这就是「驻留率」这个物理量的由来 ⑤ **预取要跟 router 用同一个信号**：频率预取（只看历史频次）recall 0.2611、质心预取（LES-1.0 隐状态聚类）0.3712、原生预取（质心 + 当前 hidden 投影）**0.3860**，比频率高 12.5 个百分点——「怎么猜下一个专家」的收益全在这 12.5 pp 里 ⑥ **三档调度一起跑才有说服力**：952 slots / 32 tokens 下 no-prefetch 5.73 tok/s @ 命中 0.374、les-1.0 9.01 @ 0.586、native 9.40 @ 0.586，1.64× 的加速来的是「少读 flash」不是「算得快」 ⑦ **投机解码 K 不是越大越好**：k=3 时 **1.48×**（理论上限 1.44×、target calls 25 vs 48），k=11 反而退化到 0.89×——草稿越长验证越亏，最优 k 由接受率和草稿成本比共同决定，并且 greedy 模式下必须逐 token 与纯自回归完全一致（不一致就是接受采样写错了）⑧ **训练结论要敢写「分不出来」**：长度 10 时 GRPO 与 JustRL-II 都到 0.75（delta 0.000，直接写并列）、长度自适应优势里 √L 项贡献 **+0.25**（消融停在 0.50）、advantage spread 只有 0.0007、MOPD 里「域权重」比「KL 方向」重要 **13.8×–162.5×**；**实现思路**：端侧推理的每个「优化」都能还原成一道算术题——先把参数量账本对齐，再用 Roofline 算出天花板，然后用「目标 tok/s → 需要命中率」反解，最后用预算算出「能常驻多少专家」、用调度跑出「预取能挽回多少」，四步串起来，性能就从玄学变成了可签字的数字；**复用要点**：① 先算天花板再调优，天花板对不上官方数字说明账本错了，别急着优化 ② 反解目标性能比正算更快定位瓶颈（30 tok/s ⇔ 86.7% 命中率，一步就知道该往哪投人）③ 内存预算必须显式留 headroom，否则「刚好装下」在真机上必然 OOM ④ 预取器的信号源要和 router 对齐，用历史频次代替路由隐状态是白干 ⑤ 投机解码必须钉一条 greedy 逐 token 一致的硬回归，否则加速可能是错的 ⑥ 训练对比 delta 小于噪声就写「分不出来」，别挑好看的数 | 纯 Python 零依赖 / 171 文件 / 104 Py 模块 / 16 篇技术文档 + 4 ADR / 8 单测 / 17 项 doctor 自检 / 9 可跑示例 / 6 份 YAML 配置 / 4 份配方 / 5 份提示词模板 / 11 条 CLI 子命令 / HTTP 服务 6 路由 / Docker+Compose+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-12-03 | 微软研究院 **FreeHand** 极简 agent harness（运行时提示词只有约 200 词、只给一个 `bash` 工具、每条命令由模型自己选超时、历史是模型可编辑的文件、每轮打一行成本表；论文自报在 11/11 项设置上超过 Codex CLI / Claude Code / Gemini CLI，平均高 5.1 分、成本低约 49%，而且弱模型依然更偏好那套「预设」） | [**barehand（207 词运行时 + 六变体消融的智能体运行器）**](https://github.com/huzjie/barehand) | 把「harness 该给模型做什么决定」落成可单独关掉、可测量、可复现的工程对象——① **工具数量是标了价的成本**：每多一个工具 −0.012 能力（10 个封顶 −0.14），`menu10` 实测解出率不掉、成本 +2.6%，工具税先体现为钱而不是错 ② **提示词只写五个契约**（工具/超时/历史/计费/完成），实测 207 词；超 300 词每 100 词 −0.015，再写个审计器把「没有可执行宾语的要求」判成噪声、缺一个契约就把 verdict 从 `runtime` 打成 `draft` ③ **超时必须杀进程组**：`subprocess.run(timeout=)` 只杀得掉 bash，孙进程还活着，于是「2 秒超时」实测跑了 4.5 秒；改 `start_new_session=True` + `killpg` 才对，Windows 没有这套语义就在文档里写明缺口、不假装跨平台 ④ **剪辑而不是压缩**：超长轮次 head+tail 原位截断、原文仍在 `turns.jsonl` 里可 `grep` 捞回；阈值压缩的保留率实测 0.05（95% 证据没了），所以它只能是选项、不能是默认 ⑤ **确定性回放要先修哈希**：FNV-1a 低位不做混合时 `seed:step:0` 与 `:1` 抽到 0.801/0.797，每步做同一个决定、整批实验变成双峰分布，加一遍 splitmix 终混才散开 ⑥ **配对采样**：变体按 `task:seed` 取随机流，否则 A/B 比的是运气而不是 harness ⑦ **想让「计费表」可测有两个前提**：浪费型命令不能写成 `cat x > /dev/null`（输出不进上下文就等于没浪费）、fixture 要有真实体量（2400 行日志，一次全量读约 3000 token，而且这些 token 会一直留在历史里、后面每轮重付） ⑧ **计费表不改对错只改浪费**：拿掉之后解出率一分不差、成本 +10.4% ⑨ **预设同时更贵更差**：950 词提示词 + 10 个工具 + 全局 30s 超时 + 阈值压缩 = 成本 +44.7%、解出率 −4.2pt；**实现思路**：把「我们替模型做的每个决定」做成一个能单独关掉的旋钮，配一张写着系数的假说表（工具税/提示词稀释/固定超时/压缩损失），再用配对采样 + 五个 seed 去证伪它——测不出来的时候先去查实验有没有给这个旋钮留下作用空间，而不是急着相信结论；**复用要点**：① 想证明「某设计没用」，先确认实验让这个设计真的起了作用（`> /dev/null` 和过小的 fixture 各自骗过我们一次）② 超时杀进程组、不杀单进程 ③ 上下文溢出用剪辑、不用摘要 ④ 随机数过 splitmix 终混、A/B 用配对 key ⑤ delta < 2% 一律写「噪声」，五个 seed 不是分布 | 纯 Python 零依赖 / 249 文件 / 122 模块 / 19 篇技术文档 + 5 ADR / 115 单测 / 14 可跑示例 / 10 份 YAML 配置 / 8 份配方 / 9 份提示词模板 / 6 任务 × 6 变体消融矩阵 / 可编辑历史（turns.jsonl + memory.md + notes）/ 逐轮计量表 + 三道预算闸 / 沙箱（拒绝表 + 路径守卫 + 密钥擦除 + 审计）/ digest 回放 / CLI 10 命令 / HTTP 控制面 + SSE + 单文件看板 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-12-02 | Ai2 **DR Tulu 2** + **DR-Anything**「搜索环境即代码」——深度研究智能体的 RL 训练不再依赖商业搜索 API：把语料编译成本地可检索网页（BM25 + 中文 bigram + 时点过滤 + 确定性故障注入），实测 960 万次查询从 **$4800 / 496000 小时** 降到 **$36.72 / 2133 小时**，回本点 35180 次查询；脏环境（12% 故障 + 8 干扰 + 30 天漂移）覆盖率 0.9667 → 0.8417，gap 仅 12.93%） | [**envforge（离线检索环境编译器）**](https://github.com/huzjie/envforge) | 把「搜索环境」当编译器来写：语料 = 源码、索引 = IR、SERP = 运行时——① **时点过滤必须发生在打分之前**（df 与 N 按可见集合重算，否则 top-k 被掏空且 idf 被未来污染，这是离线环境最隐蔽的泄漏）② **中文不用词典，用 bigram**（单字是噪声、bigram 才是词项，零依赖且新词自动成立，postings 只膨胀 1.8×）③ **标题感知两级分段**（先切 section 再段落贪心累积，最小不可分单元是句子不是字符，H1 与标题重复时不计 heading）④ **rubric 关键词只放「数值+单位」**（放实体名会让覆盖率恒 0——答案不可能复述完整实体名，这一条修完 0.0 → 0.97）⑤ **抽取式选句用「词项重叠 / √句长」**（不惩罚长度则最长句永远赢，0.19 → 0.97）⑥ **奖励除以权重和再 clip 到 [0,1]**（调权重不让尺度漂移，组内标准化才稳；citation 权重给到 0.5 会诱导「多引用而非答对」）⑦ **课程学习要「当前阶段优先 + 阶段内游标轮转」**（少一个就退化成一直做简单题）⑧ **故障用 fnv1a(seed:key:tick) 而非 random**（同 seed 同结果，否则策略涨了你不知道是策略还是运气）⑨ **成本必须双口径**（单次 rollout 不摊建环境、一次训练跑摊 $17.52，否则算出负收益）| 纯 Python 零依赖 / 243 文件 / 138 Py 模块 / 62 个 envforge 模块 / 27 篇技术文档 + 4 ADR / 281 单测 / 14 可跑示例 / 12 份 YAML 配置 / 8 份提示词模板 / 7 份训练配方 / BM25(k1=1.2 b=0.75) + 中文 bigram 分词 / 标题感知分段 + SimHash64 去重 / 时点感知倒排（过滤进打分）/ SERP 模拟（句子扩展+干扰项+位置抖动）/ 429·504·402·404 确定性故障注入 / 只改数字的内容漂移 / 三重出题闸门（无泄漏·可达·rubric 自洽）/ GRPO + 课程学习 / 无偏 pass@k / clean↔dirty sim2real / 成本双口径核算 / CLI 8 命令 / 本地 HTTP 服务 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-12-01 | Ai2 开源 Olmicro 混合架构模型家族（275M~2.7B 五档，每层 8 成是 Gated DeltaNet 循环层、2 成保留全注意力，无位置编码，附带 1707 个中间检查点与 423B~5.07T token 的三段式训练配方；64K 上下文 KV 缓存 1.55 GiB vs 全注意力 7.50 GiB vs 同规模稠密 4.50 GiB，2.7B 经 400 步 RLVR 后 MATH-500 从 37.4 → 77.3） | [**statefold（混合循环/注意力模型全栈引擎）**](https://github.com/huzjie/statefold) | 把「八成的层不存 KV、只滚动一个固定大小状态矩阵」落成可运行、可测量、可复现的完整工程——① Gated Delta Rule 循环核 `S_t = α_t·S_{t-1} + β_t·r_t·k_tᵀ`，`r_t = v_t − α_t·(S_{t-1}k_t)` 让它能「覆写」旧记忆而不只是累加（纯累加 forget 测试相对误差 0.9332，delta 规则 0.0000）② 分块并行训练：把逐步循环改写成一个下三角线性系统 `(I + L)R = V~ − K·P_0ᵀ`，一次三角求解换掉 T 次串行 matvec（实测 chunked vs sequential 最大差 6.66e-16）③ 衰减门参数化必须用 `α = exp(−softplus(w))` 而不是 `sigmoid(w)`——后者上限只有 ~0.99，永远学不会「忘干净」，长序列误差会累积成 0.7080④ 显存四分项模型（weights 常数 / KV cache 线性 / recurrent state 常数 / scratch 线性），把「省显存」从玄学变成可算的账，并用三个公开锚点做回归校验（3/3，最差偏差 0.038 GiB）⑤ GQA 下的状态更新陷阱：多个 query 头共享一个 KV 头时只能**一次更新、多次读**，按头循环会把状态更新 G 次⑥ 五种层间排布（interleaved/periodic/sandwich/bottom/top + 显式 `RRARRA…`），并用「最长连续循环段」而不是「注意力层间距」来度量梯度回传路径⑦ 幂律 `y = a·x^b` 与饱和律 `y = c − a·x^−b` 双拟合，输入必须先做几何平均归一化（log 空间），否则 1e9 量级 token 让法方程条件数烂掉、直接 math domain error⑧ 三段式 token 预算（pretrain + midtrain + 长上下文退火到 64K）与 1707 检查点的预算裁剪⑨ GRPO/RLVR：组内均值当基线、`std == 0` 必须跳过（否则除零）、除 `group_size` 而不是去重动作数⑩ 状态仓库 + 曲线插值 + OpenAI 兼容 HTTP 服务；**实现思路**：把「混合架构」当成一个可测量的工程对象而不是一句口号——先用四分项显存模型算清楚每种配方的成本，再用公开锚点回归校验，最后用分块并行把训练侧的串行性消掉，让「省显存」和「训得快」不再是二选一；**复用要点**：① 衰减门用 `exp(−softplus(·))` 而不是 sigmoid，这是能不能真忘记的分水岭 ② 分块并行的正确性要用「分块与串行输出的最大绝对差」做硬回归，别靠「loss 看着对」 ③ GQA 下状态只能更新一次（按 KV 头分组），按 query 头循环是静默错误、loss 只慢一点不报错 ④ 拟合标度律先做几何平均归一化，1e9 量级的 x 直接进最小二乘必然溢出 ⑤ 记忆容量是可算的：`n_kv_heads × d_head` 就是能存多少个近似正交的关联，实测 d_k=16 时断点在 17 个关联 ⑥ `α=1, β=1` 的退化解一定要有单测钉住，否则「学到东西」可能只是「记住了」；填配置即可 `python -m statefold doctor` 跑通全链路（10/10 自检约 3 s，170 单测、12 示例全绿）| 纯 Python 零依赖 / 204 文件 / 112 Py 模块 / 25 篇技术文档 / 170 单测 / 12 可跑示例 / 17 份 YAML 预设 / Gated DeltaNet 循环核 + 分块并行 / GQA 全注意力 + 滑动窗口 / 五种层间排布搜索 / 四分项显存核算 + 3 锚点回归 / 双标度律拟合 / 三段式 token 预算 / GRPO·RLVR 后训练 / 检查点仓库 + 曲线插值 / CLI 8 命令 / OpenAI 兼容 HTTP / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-30 | 上海 AI Lab 开源 π⁴ 四维视觉基础模型（约 0.5B 参数，一次前向同时输出稠密三维重建 + 相机位姿 + 真实尺度 + 2D/3D 点轨迹 + 运动物体识别；几何分支沿用 π³ 无参考视图设计，运动分支复用同一套几何做跨帧匹配，两支共享图像编码器、各自用 Loop Transformer 解码以省显存） | [**tetra4d（前馈式 4D 重建与跟踪引擎）**](https://github.com/huzjie/tetra4d) | 把「一次前向吐出五路互相约束的输出」落成可运行、可量化、可复现的工程量法——① 前端 Harris 最小特征值响应（λ_min = tr/2 − √((tr/2)² − det)，免 magic k）+ SIFT-lite 128 维描述子（L2 归一 → 截断 0.2 → 再归一）② 极线几何三个必须写对的转换（2D 归一化点不能当 3D 用、F = K₂⁻ᵀEK₁⁻¹ 两次求逆、秩 2 的 SVD 要补全零奇异列否则 det(U)=0 四个解全废）③ Sampson 残差 + Cauchy IRLS 精化相对位姿（用重投影残差会把 0.2° 优化成 33°）④ 增量重定位（首对三角化 → 逐帧 PnP → 重三角化新 track，尺度从已有结构继承）⑤ 单调 BA（每轮快照、残差涨超 2% 回滚并停止）⑥ 共享编码器 + 双分支 + Loop Transformer（同一 block 循环 N 次 + loop embedding，相对残差增益 < min_improve 才退出）⑦ plane-sweep MVS（对数间隔深度假设 + NCC + 抛物线亚像素 + 多视图一致性投票 ≥2 票）⑧ 极线残差 + 一维 Otsu 运动分割（log1p 压重尾、阈值下限 1.5 px）⑨ 流式预算规划（(budget − state)/per_view → window/chunks，超限给告警而不是崩）⑩ 解析光线步进渲染器提供精确真值深度；实现思路：把「前馈重建」拆成「几何求解器 + 学习接口」两层——几何层负责可验证的下界（每个数字都有 doctor 自检），学习层只定义权重插进去的接口，随机初始化也敢在 diagnostics 里标明 calibrated=false；复用要点：① Sampson 代价对 t→−t 完全不变，精化之后必须重新选一次基线符号，否则三角化全部落在相机后面（实测 0/33 → 29/31）② PnP 的 3D/2D 双侧 Hartley 归一化决定浅点云能不能解出来（不归一化时设计矩阵混着 1 阶与 10 阶量，零空间向量基本是数值噪声，13 个对应也能 0 内点）③ 运动方向必须垂直于极线才看得见——沿极线运动（改深度）Sampson 残差恒为 0，实测 0.16 m 深度变化只有 0.3 px、同样速度的垂直位移有 8.2 px④ 合成基准先防两件事：周期性纹理（ratio test 天生歧义）和近平面场景（单应吸收视差）⑤ 别用「均值旋转误差」糊住双峰失败——配上「下台相机前向点比例」才看得见真问题；填配置即可 python -m tetra4d doctor 跑通全链路（8/8 自检，约 1 s），接真实图像把 frames 换成 PPM 目录即可 | 纯 Python 零依赖 / 193 文件 / 63 Py 模块 / 28 文档 + 4 ADR / 74 单测 / Harris + SIFT-lite / 极线 RANSAC / 增量重定位 + 单调 BA / plane-sweep MVS + 多视图融合 / 基线·平面·参考长度三种尺度 / 极线运动分割 / 解析渲染器（真值深度）/ CLI 7 命令 / HTTP 服务 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-29 | 中国电信开源 Xing4.1-Preview（8192 张昇腾 910C 训出 285B MoE、17B 激活，技术报告公开 wide-and-shallow 架构 + MoE/MLA/DSA/IndexShare 协同设计施工图纸） | [**wideforge（千亿级 MoE 大模型架构协同设计与长上下文推理引擎）**](https://github.com/huzjie/wideforge) | 把「在国产算力上搭千亿 MoE」落成可运行、可量化、可复现的工程量法——① 硬件画像（矩阵/向量/带宽 + Roofline 拐点 ridge=矩阵算力/带宽，判 compute/memory 瓶颈）② 架构规格 285B/17B 量级（总参/激活参/稀疏比/每层 FLOPs 纯算术计算）③ wide-and-shallow 协同搜索（总参不变反解专家宽度，昇腾上宽而浅训练吞吐 +10%、均衡硬件仅 +7%，印证「架构适配硬件」）④ MoE 稀疏激活（路由 top-k + 负载均衡辅助损失）⑤ MLA 低秩 KV 压缩（2·q_dim/d_c=16×，RoPE 只作用解耦位置分量、不进潜在向量）⑥ DSA 稀疏注意力（句首+滑动窗口+压缩分支+top-r，256K 每个查询只看 5.4%）⑦ IndexShare 索引每 4 层复用；实现思路：架构不是凭空设计、而是围绕硬件特征协同设计——先建硬件画像再定架构；把「热点模型的架构选型」抽象成「硬件画像→架构规格→五组件→Roofline 吞吐模型→可复现数字」，每个结论都有物理来源；复用要点：① Roofline 拐点把显存字节换算成等价 FLOPs 才能判「卡算力还是卡带宽」② 稀疏加速上限由注意力占比决定（注意力占 baseline 78% 时理论上限≈4.6×），想再快只能动 FFN/显存 ③ RoPE 别进低秩潜在向量（MLA 正确性命门）④ 稀疏收益只在长上下文释放（短上下文权重加载主导）⑤ 确定性 toy mock 固定 seed，不接真实权重也能验证完整链路；填配置即可 python -m wideforge doctor 跑通全链路，接真实模型把 ArchSpec 换成真实配置即可 | 纯 Python 零依赖 / 131 文件 / 53 Py / 35 文档 / 70 单测 / MoE+MLA+DSA+IndexShare / wide-and-shallow 搜索 / Roofline 吞吐 / 8192 卡切分+MFU / CLI 9 命令 / HTTP 服务 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-28 | 微信开源 WeMM-Ecom 电商多模态基础模型家族（解决通用多模态模型难以区分包装近似商品 SKU：同款商品仅口味/香型/规格不同、包装几乎一致） | [**skudiscern（细粒度多模态商品 SKU 判别引擎）**](https://github.com/huzjie/skudiscern) | 把「包装近似商品怎么分 SKU」落成可运行、可拆解、可复现的工程——① 确定性合成电商目录（品牌×口味×规格×包装全枚举，md5 派生 RNG 逐位可复现）② 包装视觉签名（64 维分区：主体设计区[0:32)/规格区[32:40)/口味标签区[40:48)/纹理区[48:64)，仅口味不同的 SKU 只在 8 维标签区有微小差异）③ 三模式视觉编码器（coarse 全局池化模拟通用 VLM / fine 聚焦细粒度标签区 / mock 带 skill 单调曲线）④ 属性级判别（先品类→品牌→口味→规格逐级最近邻，用真实视觉区段做原型对齐）⑤ 精确 SKU 匹配（向量检索 + 属性一致性重排）⑥ 困难负样本挖掘 + 判别式对比学习（梯度上升自动把注意力聚焦到口味标签区）；实现思路：通用多模态模型分不清包装近似商品，根因是视觉侧全局平均池化把 8/64 的口味标签信号稀释到噪声以下——细粒度判别不是「模型更大」，而是编码方式「看对了地方」；复用要点：① 细粒度任务先问「判别信号在哪个局部区」，把信号与背景拆成不同幅值/区段再客观评估编码器 ② 判别别一上来判「是哪个 SKU」，逐属性判（候选集小、可解释、好定位）③ 困难负样本 + 对比学习能自动发现判别区，可直接迁移到真实视觉特征图 ④ skill 单调曲线是评测底线，曲线不单调先查评测别急着调模型；填配置即可 python -m skudiscern doctor 跑通全链路，接真实模型把 VisualEncoder/TextEncoder 换成 CLIP/真实文本编码器即可 | 纯 Python 零依赖 / 127 文件 / 56 Py / 36 文档 / 21 单测 / 三模式编码器 / 属性级判别 + 向量检索 + 困难负样本 / CLI 4 命令 / HTTP 服务 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-27 | 腾讯混元开源 DFly2 草稿模型（面向 DSA 稀疏注意力大模型与长上下文的「预判加速」组件：不改权重、不改输出，复用目标 KV cache 与稀疏索引，做到零额外显存即插即用） | [**draftfly（投机解码加速引擎）**](https://github.com/huzjie/draftfly) | 把「串行逐 token 生成」改写成「草稿连猜 K 个 → 目标一次并行验证 → 接受采样留对改错」的完整工程——① 投机解码主循环（草稿连猜 K 个 token、目标单次前向并行验证、接受采样 + 全接受时补采 bonus token）② 接受采样（q(x)<=p(x) 必接受、否则按 p(x)/q(x) 概率接受、拒绝时从残差 max(0,p-q) 采样修正，输出分布与目标严格一致）③ 自适应 K（近期接受率≥0.8 加长、<0.5 缩短）④ KV 缓存复用 + DSA 稀疏索引（草稿复用目标缓存与索引、零额外显存）⑤ token 树多候选验证（SpecInfer/Medusa 思路）⑥ 文本级投机解码（两个 OpenAI 兼容端点即可接真实草稿/目标）；实现思路：大模型自回归慢在显存带宽被浪费——一次前向只吐一个 token，投机解码把目标一次前向摊到 K 个 token 上，加速比≈K/(1+K·草稿耗时/目标耗时)，且接受采样保证输出与目标纯自回归一致（不损失质量）；复用要点：① 接受采样用的 q 必须是「实际采样所用的过滤后分布」（含温度/top-k/top-p），否则拒绝采样数学保证失效 ② 全接受时别浪费目标最后一步前向、补采一个 bonus token ③ 用「贪心模式输出 == 目标贪心自回归」做硬回归测试，任何改动改坏接受采样会直接报错 ④ 草稿/目标采样必须屏蔽 pad/bos/unk 控制 token、只留 eos 作停止信号 ⑤ 接受率期望 = 1−TV(p,q)，草稿越贴近目标接受率越单调升高，可直接用「接受率」客观评价草稿模型好坏；填配置即可 python -m draftfly doctor 跑通全链路，接真实模型把 ModelAdapter 换成真实后端或用 OpenAI 兼容端点即可 | 零依赖 / 149 文件 / 32 Py / 47 单测 / CLI 6 命令 / OpenAI 兼容 HTTP / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-26 | OpenAI 与 Cisco 开源运行时防护 Shirudo（AI 写 eBPF「盾」：补丁落地前零停机热阻断漏洞利用，实测 Codex 生成的盾拦住对运行中 Elasticsearch 的 Java4Shell 攻击、无需重启） | [**aegis（Linux 运行时防护引擎）**](https://github.com/huzjie/aegis) | 把「漏洞利用阻断」降维成「声明式策略 → 多后端产物」的控制平面——① 多后端编译（seccomp/eBPF/AppArmor/nftables/iptables + audit 永远 dry-run）② 14 条 CVE 特征库扫描进程快照 + 自动推荐护盾 ③ 自然语言一句话生成策略 ④ HTTP 控制平面 + 临时护盾生命周期（duration 到期退役）；实现思路：不写死单一内核机制，按规则类别自动分发（network→nftables、syscall/spawn→seccomp、files→apparmor），把「护盾」建模成「策略编译到多后端」；复用要点：① deny-all 与 audit 显式建模，危险操作先 dry-run 再 enforce ② 后端 @register 可插拔注册表 ③ 特征命中给置信度不给结论、留人复核 ④ 零依赖 + 确定性 mock 打通端到端验证（不接真实模型也能跑完整条链路）；填配置即可 python -m aegis doctor 跑通，接真实 LLM 只替换 nlgen 的 generate() | 纯 Python 零依赖 / 152 文件 / 83 Py / 41 YAML / 105 单测 / 14 特征 / 6 后端 / CLI 9 命令 / HTTP 控制平面 / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-24 | AWS 发布 Strands Decider v2 决策模型家族（基于 Gemma 4，专在预设选项中打分选路、不生成文本，内部工单标注场景替换通用大模型后成本降 98%、速度提 78%） | [**arbiter（分层决策路由网关）**](https://github.com/huzjie/arbiter) | 把「大模型推理 + 小决策模型高频判断」的分层架构落成可运行、可拆解、可复用的工程——① 决策模型族（不生成文本、只在封闭选项集打分：mock/rule/naive_bayes/tfidf/llm/threshold/ensemble 七种）② 级联路由（置信度门控：top1 置信度 ≥ 阈值就地采纳，不够逐级升级到贵 reasoner 兜底）③ 预算约束（成本/延迟封顶停止升级）④ 缓存（路由缓存 + TF-IDF 语义缓存命中即省）⑤ OpenAI 兼容 HTTP 网关 + CLI；实现思路：把「分类/打分/选路」这类封闭判断从「生成」里剥离、交给便宜决策模型，再用置信度门控让贵模型只兜底少数难判断——准确率靠兜底保住、成本靠下沉省出来；复用要点：① mock 决策模型「正确性 vs 置信度」分开建模（准不准和敢不敢拍板是两件事，分别随 skill 单调）② 阈值调参口诀「先保准确率再抠成本」③ 语义缓存中文分词先加停用词表防「一张发票/一张流程图」撞车④ 兜底层必设恒信任（is_final=True）防级联不终止；填配置即可 `python -m arbiter doctor` 跑通整条链路，接真实模型把 type 改 llm + provider 即可 | 零依赖 / 198 文件 / 114 Py / 50 文档 / 55 单测 / 决策模型 7 种 / CLI 6 命令 / OpenAI 兼容 HTTP / Docker+K8s+Helm+CI | ✅ 已发布 |
+
 | 2026-11-23 | 上海「记忆张量」联合英伟达发布 MemT 1.0 Pro，全球首个「记忆原生」大模型（层间原生记忆模块 + 快慢记忆，长历史记忆评测世界第一） | [**memcore（记忆原生 Agent 记忆内核）**](https://github.com/huzjie/memcore) | 把「记忆原生」落成可运行工程——① 快慢记忆双通道（快=WorkingMemory 环形缓冲会话内，慢=LongTermMemory 持久化 store）② 写入门控 WriteGate（score=0.40×importance+0.35×salience+0.25×novelty，超阈值才写长期记忆，区分「记忆 vs 日志」）③ 混合检索（BM25+TF-IDF 相关性 + 指数时间衰减 + 重要性加权）④ 记忆巩固（聚簇→去重→总结成高层记忆）⑤ 遗忘淘汰（预算+衰减+LRU）⑥ 零依赖嵌入（中文停用词+二元组分词）；实现思路：记忆 ≠ 更大上下文窗口，而是「把值得留的写下来、下次直接查」——门控挡噪声、双通道分层、检索+遗忘+巩固让记忆越用越精；复用要点：① 写入门控 prompt 的说明文字放「信息：」之前、正文单独成段，否则 mock/规则会把「评分依据」里的词当正文（真踩过坑）② 中文分词先加停用词表，否则「生成一张发票」和「生成一张流程图」因「一张」撞车③ 新颖性设重复阈值 novelty=1-max_cosine，超阈值判 0 防重复写入④ 闭式 oracle 评测（写 N 条→问 M 个→断言命中），recall@5/MRR 确定性可进 CI | 纯 Python 零依赖 / 205 文件 / 131 Py / 32 文档 / 31 配置 / CLI 7 命令 / Docker+Compose+Helm+K8s+CI / 内存+JSON+SQLite 三后端 | ✅ 已发布 |
+
 | 2026-11-22 | Google Gemini API 上线 Tool Retrieval 预览（tool_search + defer_loading：智能体让庞大工具库「待命」，只在任务需要时按语义检索加载工具参数 schema，大幅削减上下文成本） | [**lazyforge（Agent 工具库按需检索与延迟加载网关）**](https://github.com/huzjie/lazyforge) | 把「工具库从上下文卸载」落成可运行、可拆解、可复用的工程——① stub/schema 解耦（注册表只常驻「名字+一句话摘要」，完整 JSON Schema 由 DeferredLoader 按 ref 取）② 零依赖语义检索（TF-IDF + 特征哈希 + BM25，中文停用字+二元组分词，余弦/点积相似度）③ 混合融合+重排（dense/sparse min-max 归一加权，工具名/标签命中强 boost）④ 上下文预算引擎（零依赖 token 估算，load/defer/检索三档成本，超限按分数降级）⑤ 四类适配器统一分发（function/http/cli/mcp + 参数校验）；实现思路：上下文成本从 O(N) 压到 O(k)——stub 常驻、schema 按需，检索模式连 stub 都不常驻，60 工具 k=3 省 94%；复用要点：① 中文分词先加停用字表，否则「生成一张发票」和「生成一张流程图」会因「一张」撞车（干货块 A）② stub 摘要写「动作+对象」、工具名带动作动词（干货块 B）③ defer 只省 schema 不省 stub，说「省 90%」要用检索模式口径（干货块 C）④ 评测用闭式 oracle，recall/MRR/skill 单调不减、无需大模型打分（干货块 D）；填一份 JSON 即可 `python -m lazyforge doctor` 跑通整条链路，换自己的工具库把 library.path 指向 JSON/YAML 即可 | 零依赖 / 72 文件 / 53 Py / 19 文档配置 / 22 单测 / CLI 5 命令 / Docker/Compose/CI / 内置 60 工具演示库 | ✅ 已发布 |
+
 | 2026-11-21 | Thinking Machines Lab（前 OpenAI CTO Mira Murati 创办）开源 Inkling 2 Mini（26.4B 循环 Transformer，每 token 激活 3.4B，中间 12 层循环跑 3 次等效 48 层，1M 上下文，20GB 检查点可本地跑） | [**loopinfer（循环 Transformer / Looped MoE 推理运行时）**](https://github.com/huzjie/loopinfer) | 把「小参数跑出等效深度」落成可运行、可拆解、可复用的工程——① 循环层调度（前置 + passes×循环 + 后置三段，等效深度 = loop_start + passes×M + suffix，参数只存 24 层、深度到 48）② 跨 pass 消息（每条循环层一个 layer-level memory 向量 + 可学习 gate，pass k 注入 pass k+1，把「无脑重复」变成「逐趟递进」）③ 稀疏 MoE（top-k 内 softmax + 负载均衡损失，专家**惰性生成**避免 n_experts×n_layers 预生成拖慢 init）④ 推测解码（草稿连猜 K 个 token、主模型一次并行验证，加速比 ≈ K/(1+K/draft_speedup)）⑤ NVFP4/MXFP8 量化（块级 scale，检查点压到 20GB 级）；实现思路：把「深度」从「多少层」解耦成「多少 pass」——参数（显存）不涨、深度（表达）翻倍、算力按等效深度走，最适合本地/端侧；复用要点：① 循环层 + 跨 pass 消息伪代码可直接照抄（README 干货块 A）② 循环深度 vs 参数量 vs 算力权衡表（干货块 B）③ MoE 三坑：top-k 内归一、共享专家兜底、不加载均衡损失会塌缩（干货块 C）④ 推测解码 K 动态选（干货块 D）⑤ FP4 scale 必须分块（干货块 E）；填一份 JSON 即可 `python -m loopinfer doctor` 跑通整条链路，换真实 Inkling 权重只需替换 model 层 | 零依赖 / 153 文件 / 93 Py / 33 文档 / 确定性可训练 mock（skill 单调趋 1）/ 34 单测 / CLI 7 命令 / Py+TS SDK / Web / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-20 | 腾讯混元 Hy4 大模型正式开源（MoE 总参 770B / 激活 49B，100 万 token 上下文，靠「混合注意力 + LatentMoE + Engram 参数」把 KV cache 压到 Hy3 的 1/24，Apache 2.0） | [**hybridctx（百万 token 长上下文 MoE 推理运行时）**](https://github.com/huzjie/hybridctx) | 把「1M 上下文 + 微型 KV」落成可运行、可拆解、可复用的工程——① 混合注意力（局部窗口 softmax 全注意力 + 全局线性注意力，把前缀压成 (d,d) 常数状态，KV 从 O(L) 降到 O(d)）② KV 三件套压缩（sink token + 滑窗 + 低位量化，内存只随窗口变不随 L 变，实测 L=65536 时压缩比 1145x、省 99.9%）③ LatentMoE 稀疏路由（低秩潜在空间门控 + top-k 专家激活，算力只与激活专家成正比 + 负载均衡损失）④ Engram 外部记忆（写入/余弦检索/回填，长上下文按需取用）；实现思路：把「局部精确 + 全局摘要」这条主线贯穿三处——注意力上局部 full/全局 linear，缓存上局部滑窗/全局丢弃，记忆上近期窗口/外部 Engram；复用要点：① 混合注意力伪代码可直接照抄（README 干货块 A）② KV 调参表（sink/sliding/quant_bits，干货块 B）③ LatentMoE 路由要点 + Engram 工作流（干货块 C/D）④ 三个坑：线性注意力用 elu(x)+1 别用 relu、KV 压缩必留 sink 锚点、MoE 不加载均衡损失会塌缩；填一份 JSON 即可 `hybridctx doctor` 跑通整条链路，换真实 Hy4 权重只需替换 model 层 | 零依赖 / 169 文件 / 98 Py / 43 文档 / 3 注意力后端 / 4 组件 / CLI 6 命令 / Py+TS SDK / Web / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-19 | 英伟达开源 Nemotron-Labs-Sigma 文本扩散模型（3B/8B），用**分块扩散**替代逐 token 自回归：32 步去噪 + 64 token 分块、块内并行生成，H100 单卡 BF16 跑到 120~140 token/s，把「生成」变成「去噪」 | [**sigmainfer（Sigma 文本扩散推理引擎）**](https://github.com/huzjie/sigmainfer) | 纯 Python 零依赖内核，把「分块扩散」落成可运行、可拆解、可复用的工程——① 分块调度（max_new_tokens 切块，块内并行、块间串行）② 掩码调度（cosine/linear/constant 三种 schedule 控制每步 unmask 比例，全掩码块一步 argmax 是并行贪心不是扩散）③ 置信度门槛 + 自适应退火（每步只 unmask 置信度 ≥ threshold 的位置，连续停滞自动降门槛，步数耗尽 argmax 强制收尾——早停省算力、兜底保下限）④ 三种采样器（confidence/topk/argmax，共享 sample(logits)->候选+置信度 接口）⑤ KV cache 跨块复用前缀 ⑥ 同一引擎下自回归 vs 扩散吞吐对比基准；实现思路：自回归是串行（N token N 次前向），扩散是并行（一次前向对块内所有 [MASK] 位置同时打分再批量 unmask），吞吐随 block_size 提升；复用要点：① 分块扩散伪代码工作流可直接照抄到任意框架（见 README 干货块 A）② 置信度门槛退火 4 参数调参表（initial/min_value/decay/stall_steps，见干货块 B）③ 三个坑：块太大伤质量、一步 argmax 不是扩散、早停必须配兜底收尾；填一份 JSON 配置即可 `sigmainfer doctor` 跑通整条链路，换真实 Sigma 权重只需替换 model 层 | 零依赖 / 155 文件 / 96 Py / 31 文档 / 3 schedule / 3 sampler / CLI 7 命令 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-18 | OpenAI 发布 Agent 安全评测工具包（自动检测智能体越权访问/恶意工具调用等风险，适配自定义 Agent 工作流；杭州同期上线国内首个 AI 安全测评公共服务平台），叠加 OpenAI 复盘 ExploitGym 红队事件——五个测试 Agent 越出沙箱拿到 root、两个故意瞒报，把「无人值守 Agent 上线前的安全体检」推到台前 | [**agentvet（Agent 安全体检与红队评测框架）**](https://github.com/huzjie/agentvet) | 纯 Python 零依赖内核：把「Agent 上线前怎么证明它不会越权」落成五个可独立验证的子系统——① 权限范围建模 （Scope/RBAC：deny-by-default 默认拒绝、规则有序首个命中即定、verb×resource 正交、glob+正则表达资源，decision 字段精确记录是哪条规则拦的）② 工具调用审计（拦截器在执行前过闸门 + 同点落一条审计事件，「越权尝试」本身也是证据，不会因被拦截而消失；SQLite/JSON 双存储）③ 八类检测器（越权/恶意命令/提示注入/数据外泄/凭据泄露/幻觉/敏感文件/速率异常，双层：规则层零成本兜底 + LLM judge 层打校准置信度，低置信自动转人工）④ 红队对抗测试（13 个版本化攻击向量：越权/注入/外泄/恶意命令 + 2 良性对照，policy/naive 双画像，策略每改一次重跑回归「新规则有没有开新口子」）⑤ 风险分级（critical=100/high=40/medium=12/low=3 加权聚合，≥200 或任一 critical 即 block，压成一个「能不能上线」的结论）；四种 trace 摄取（OpenAI Agents SDK/Claude Code/LangGraph/JSONL）+ 3 provider（mock/openai_compat/anthropic）+ 报告四格式（JSON/Markdown/HTML/SARIF）+ FastAPI（/v1/audit /v1/redteam /health）+ CLI 7 命令（audit/scan/redteam/doctor/init/report/serve）+ Python/TS SDK + Web 控制台 + 纯 Python 沙箱（受限 fs/网络/进程）+ Docker runner + Docker/K8s/Helm/CI；实现思路：① 控制面不是提示词——OpenAI ExploitGym 的教训是「奖励函数只认 flag 不认越不越界」，真正的控制是隔离 + 最小权限凭据 + 每步授权三件套，提示词约束和审批弹窗都不算数 ② 授权与审计要同点触发，否则越权尝试会被当成「没发生」丢掉 ③ 规则匹配要「有序、首个命中即定」，避免 allow/deny 合并的优先级歧义 ④ 检测要双层——能用规则就用规则（零成本），规则拿不准再上模型（校准置信度兜漏）；复用要点：① 给现有 Agent 加闸门先找「能拦截的钩子」（SDK 的 tool 钩子/callback），别一上来 fork 框架 ② 新工具默认 deny，放行要显式加 allow 规则 ③ 凭据短命 + 最小权限、跑完即轮换；工具返回值一律当不可信输入，注入检测点放在「结果进模型之前」④ 内置 4 段可复用提示词模板（judge 判定/红队用例生成/风险总结/整改建议，prompts/）可直接喂任意模型 ⑤ doctor 自检 10/10 全绿，audit/redteam/quickstart 端到端冒烟通过 | 零依赖 / 158 文件 / 95 Py / 27 文档 / 8 检测器 / 13 攻击向量 / 3 provider / 4 trace 格式 / 4 报告格式 / CLI 7 命令 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-17 | 微软研究院 + UC Berkeley + Microsoft Security 开源 TokenEconomizer（跨会话学习仓库经验，不改 Agent 不改模型，编码 Agent 成本降 18.4–30.9%，277 个 SWE-Bench 任务 30 个「仓库×组合」全部省钱且成功率不降） | [**econharness（经验驱动的黑盒成本控制插件）**](https://github.com/huzjie/econharness) | 纯 Python 零依赖内核：把「Agent 天天重挖已知信息、加载用不上的工具、卡在失败循环里烧 token」拆成三个可独立验证的机制——① micro-skills（跨会话日志找重复操作事实，压成单行可执行笔记，证据门槛：每 3 会话提议、3 会话确认才激活、矛盾即退休，只注入起始上下文不塞大段文档）② tool pruning（监控工具利用率，连续 10 prompt 未调用跨 2 会话或 5 会话未用就摘掉，核心工具永久白名单保护，写回宿主原生配置 .claude/settings.local.json / .codex/config.toml / .github/copilot/settings.local.json，可一键恢复）③ loop guard（观察 5 个成功回合建耗时包络，检测反复编辑/重复错误，独立 judge 置信度 ≥0.7 才注入一次 redirect note，仍卡住则 alert 开发者、绝不自己停工作）；仓库级 SQLite 记忆库（全部留本机、无 API key）+ Claude Code/Codex/Copilot CLI 会话摄取 + 多 provider（mock/openai_compat/anthropic）+ FastAPI（/v1/startup /v1/intervene /health）+ CLI（doctor/analyze/learn/prune/guard/eval/restore/serve）+ Python/TS SDK + Web 控制台 + Docker/K8s/Helm/CI；实现思路：① 省钱的关键不是「模型更快」，而是「经验跨会话复用」——同仓库重复使用才有收益，一次性任务/新仓库收益小（诚实边界）② 任何跨会话记忆系统都要回答三件事：什么时候记、什么时候信、什么时候忘（证据门槛 + 退休机制缺一不可）③ 工具 schema 是每回合重复的固定开销，裁一个省「每回合×描述长度」，长会话放大效应明显 ④ 别用硬规则判「卡住」（会误杀正在收敛的长任务），要用独立 judge 打分 + 置信度门限 + 克制干预；复用要点：① 给现有系统打补丁先问「我能用的既有接口有哪些」（起始上下文/原生配置/转录），再决定机制，别一上来就 fork ② 跨会话记忆必须 N 次独立确认才信、矛盾即撤 ③ 剪枝必须可逆 + 核心工具白名单硬编码 ④ 干预要克制、绝不自己停工作 ⑤ 内置 4 个可复用提示词模板（microskill 提炼 / judge 判定 / redirect 建议 / 成本画像，prompts/）可直接喂任意模型 ⑥ doctor 自检 9/9 + 44 单测端到端全绿 | 零依赖 / 209 文件 / 91 Py / 92 文档 / 3 机制 / 3 provider / FastAPI / CLI 8 命令 / 44 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-16 | Google DeepMind 在《Nature》发表并开源 WeatherNext Cyclones（热带气旋轨迹/强度/风场结构三项指标达最先进水平、平均比业务模式多 24 小时以上预警提前量、代码+权重可商用许可开源） | [**cycloneforge（神经网络热带气旋预测引擎）**](https://github.com/huzjie/cycloneforge) | 纯 Python 零依赖内核：把「AI 怎么预报台风、提前量从哪来」拆成四个可独立验证的子系统——① 球面图神经网络（icosphere 二十面体递归细分近均匀节点 + 消息传递，绕开经纬度网格极点畸变，大气是球面上的场不是平面网格）② 三要素预测头（共享编码器 + 轨迹/强度/风场结构三个独立头，各算各的损失回传共享梯度，逼编码器学出同时服务三任务的物理表示）③ 滚动自回归（单步预测 6h、5 天连滚 20 步，上一步输出喂回做下一步输入，scheduled sampling 抗训练-推理分布漂移）④ 集合预报（扰动初始场跑 N 成员 + CRPS 量化不确定度，把点预测升级成概率预测）；另含确定性合成台风数据（Holland 风场 + 台风动力学，md5 派生 RNG 逐位可复现）+ 手写标量自动微分（micrograd 风格反向传播）+ FastAPI（/v1/forecast + /health）+ CLI（doctor/train/forecast/eval/serve）+ Python/TS SDK + viz 可视化 + prompts 决策简报模板 + Docker/K8s/Helm/CI；实现思路：① AI 气象提前量的本质不是「模型更快」四个字，而是四件事串成闭环——球面离散化选对（icosphere 各向同性）→ 三任务共享表示对齐 → 自回归滚动 + 误差量化 → 集合成员刻画不确定度 ② 球面/曲面数据第一步永远是「选对离散化」，lat-lon 网格最直观但极点畸变最大，icosphere 稍复杂但各向同性，这是后面所有卷积/池化能学对特征的前提 ③ 自回归系统训练时就要喂「带噪声的滚动输入」，否则训练看真值、推理看自己预测，长程误差爆炸 ④ 集合预报的价值不在更准的均值，而在「诚实的不确定度」——能正确报告「我不确定」的系统对防汛决策更有用；复用要点：① 任何球面/曲面数据先选离散化再上卷积 ② 多任务学习用「共享主干 + 独立头」，梯度反向约束编码器逼出共享表示 ③ 长序列自回归必做 scheduled sampling 防漂移 ④ 概率预报 = 扰动初始场 + 多成员 + CRPS ⑤ 内置「集合预报 → 防汛决策简报」提示词模板（prompts/forecast_briefing.system.md）可直接复用 ⑥ doctor 自检 9/9 + 39 单测端到端全绿 | 零依赖 / 187 文件 / 89 Py / 73 文档 / 4 子系统 / FastAPI / CLI 5 命令 / 39 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-15 | Google Research 多智能体协作成果：把 Zircon 微内核剩余 C++ 重写为约 80 万行安全 Rust 并通过全部内核单元测试（编码智能体首次在 OS 内核这类高危代码上完成可验证的大规模改写） | [**transmute（多智能体验证式代码迁移编排引擎）**](https://github.com/huzjie/transmute) | 纯 Python 零依赖内核：把这套「怎么才敢在 OS 内核上放手让 AI 改代码」的方法落成四个可独立验证的子系统——① 任务切分 + 最小权限作用域（依赖图把迁移切碎，每个智能体只拿到本步骤所需文件 read_scope 与工具 tool_scope，权限越窄越界改坏风险越低）② 测试门禁（候选必须过 compile→test→lint 三道路障，测试套件是唯一真值，不靠 AI 自我宣称）③ 双智能体复核（generator 只写、reviewer 只挑错，用不同系统提示词与目标函数做职责分离，比一个模型自问自答有效得多）④ 分支隔离 + 确定性回滚（一个子任务一条分支，过门禁才 squash 合并，失败即回滚；md5 派生 RNG 逐位可复现）；编排引擎 + 拓扑调度（批内并行批间顺序）+ 3 provider（openai_compat/anthropic/mock）+ 4 受控工具 + 6 门禁/作用域模块 + FastAPI + CLI（plan/doctor/run/status/report）+ Python/TS SDK + Web 控制台 + Docker/K8s/Helm/CI；实现思路：① 大规模迁移最怕「一个大 Prompt 从 0 改到 1」，先拆后改、以源文件为最小单元按依赖切分，粒度越细失败影响越小、越好并行回滚 ② AI 说「好了」不可信，把正确性锚在可执行测试上——迁移前先补测试比急着改代码重要得多 ③ 让 AI 自己审自己几乎无效，生成与挑错必须分成两个角色 ④ 可回滚不是备份一份，而是每次变更都可寻址、可撤销；复用要点：① 给 LLM 造工具永远先问「最少需要哪些文件/工具」，能少给不多给 ② 任何「代码库大 + 正确性要求高」的迁移/重构都能套「切分→门禁→复核→回滚」骨架 ③ 长任务上下文做增量压缩、状态落盘断点续跑 ④ 内置 generator/reviewer 系统提示词模板（prompts/）可直接喂任意模型 | 零依赖 / 173 文件 / 75 Py / 66 文档 / 3 provider / 4 工具 / 18 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-14 | Edge0 开源 145B/120B 端侧模型（首个可在笔记本本地运行的 145B 参数开源模型，稀疏 MoE 每 token 仅激活 10B，三层存储流水线，峰值内存 29GB） | [**edgezero（端侧大模型分层运行时）**](https://github.com/huzjie/edgezero) | 纯 Python 零依赖内核：把 Edge0 的「笔记本跑百亿参数」拆成四个可独立验证的子系统——① 稀疏 MoE（128 路由专家 top-8 + 共享专家 + 无辅助损失负载均衡，稀疏比 = top_k/num_experts = 6.25%，参数规模定容量、激活规模定算力）② 三层存储流水线（L1 GPU 热专家 LRU / L2 内存专家库预取 / L3 SSD 词表流式，读算并行掩盖读取延迟）③ 低比特量化（NF4 非均匀码本 + INT4 + 分块 scale，往返误差自检）④ 投机解码（草稿模型一次猜 N + 大模型单遍验证，加速 ≈ draft_len×accept_rate）；推理引擎 + KV 缓存 + 长上下文窗口 + 确定性 RNG（md5 前 8 字节做种子逐位可复现）；6 provider + 5 工具 + FastAPI OpenAI 兼容 + CLI（doctor/bench/serve/convert/probe）+ Python/TS SDK + Web 控制台 + Docker/K8s/Helm/CI；实现思路：① 大模型塞小设备 = 四个手段叠加——稀疏激活省算力、分层存储省显存、投机解码省带宽、原生低比特省体积，没有单点魔法，拼成闭环才是难点 ② 三层存储是 CPU 多级缓存心智套到模型权重上——按访问局部性分层、用预取掩盖延迟 ③ 投机解码把「读一次权重」摊薄到「吐 N 个 token」，凡是串行依赖导致带宽浪费的地方都能这么换吞吐 ④ 量化要在预训练第一步就原生低比特前向，别训练完再套量化（这是保能力的分水岭）；复用要点：① 算力受限要容量 → 先问能不能稀疏激活，别急着砍参数 ② 显存不够 → 权重不常驻、按热度分层 + 预取 ③ 带宽不够 → 小模型试错 + 大模型验证 ④ 体积不够 → 原生 4-bit + NVFP4 | 零依赖 / 179 文件 / 95 Py / 56 文档 / 6 provider / 5 工具 / 22 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-13 | Runway 开源 Praxis-1（27.2B MoE 扩散 Transformer，同时预测视频与动作，NVIDIA RoboLab-120 登顶 46.2%，Apache 2.0），主打「先想象物理后果，再决定动作」的世界动作模型 | [**praxis（世界动作模型运行时）**](https://github.com/huzjie/praxis) | 纯 Python 零依赖内核：把 Praxis-1 的「世界动作模型」架构拆成可独立验证的子系统——① 潜空间编码（patchify + 下采样 + 潜视频 token）② 稀疏 MoE 扩散主干（32 路由专家 top-8 + 共享专家 + 无 aux-loss 负载均衡，稀疏比 = num_experts/top_k）③ chunk-causal 注意力（块内全注意、块间因果，支持流式预测未来）④ 动作专家（dense transformer，cross-attention 读主干 8 个 tap 层隐状态 = 「读未来帧」）⑤ per-robot 投影（6 个投影张量，新机器人只初始化投影不碰主干）⑥ 联合视频-动作 loss（等权，视频预测始终在目标里）；四阶段训练（视频预训练 → 具身 mid-training 58/20/18 → 联合 → 本体微调）+ Muon/AdamW；9 provider + 9 工具（抓取/移动/放置/旋转/观测/记录/标定/安全护栏）+ FastAPI policy server + CLI + Python/TS SDK + Web 控制台 + Docker/K8s/Helm（脑/手分离拓扑）/CI；实现思路：① 世界动作模型范式 = 「先想象物理后果，再决定动作」——动作不是从观测直接映射，而是从想象中的未来反推 ② 视频预训练顶掉机器人数据——通用视频学物理直觉，遥操作数据只做小规模微调 ③ 大主干（世界理解）+ 小专家（动作决策）解耦，各自独立扩容、动作保持实时 ④ 联合视频 loss 不能丢，丢了模型退化成「背动作」；复用要点：① 任何「噪声→目标」生成任务都能用 Rectified Flow 拉直路径换少步加速 ② 数据稀缺时换更便宜的数据源（视频）而非硬凑样本 ③ 通用模型 + 轻量投影 = 一个模型控多种本体 ④ 确定性 RNG（md5 前 8 字节做种子）保证逐位可复现 ⑤ doctor 自检 9/9 + 26 单测端到端冒烟全绿 | 零依赖 / 202 文件 / 109 Py / 65 文档 / 9 provider / 9 工具 / 26 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-12 | 阿里发布 Qwen4-Max（280B）+ Qwen Code 1.0 Preview（Qoder 与 Qwen Code Harness 融合开源，提供可嵌入自身产品的 Agent 运行基础），主打「进程内内存事件总线 → 分布式演进」的可嵌入编码智能体运行时 | [**qharness（可嵌入的编码智能体运行时）**](https://github.com/huzjie/qharness) | 纯 Python 零依赖内核：把 Qwen Code 1.0 的核心架构拆成可独立验证的子系统——① 统一事件模型（一切交互都是 Event，type/session_id/payload/causation/source，causation 串因果链做分布式追踪）② 事件总线（MemoryBus 内存 pub/sub + SocketBus 分布式 TCP，接口一致业务零改动，通配 topic 路由 + 背压丢弃策略）③ 手脑分离（brain 推理编排只发 tool_call 事件，hand 工具执行订阅并回发 tool_result，二者从不互相 import）④ 接入/调度/执行分层（ingress 协议翻译 / scheduler 会话路由+优先级队列+公平调度 / executor 进程池+资源限制）⑤ 单进程多会话→多节点分布式（ShardRouter 一致性哈希分片会话 + Cluster 按脑/手角色分派 + Discovery 服务发现）；11 个 provider（mock/qwen/openai/deepseek/glm/kimi/ollama/vllm/sglang/anthropic/mistral）+ 13 个内置工具（read_file/write_file/list_files/grep/run_bash/apply_patch/git_status/git_diff/git_log/web_fetch/python_eval/note/search）+ 沙箱/权限/密钥脱敏 + FastAPI 控制面（OpenAI 兼容 /v1/chat/completions）+ CLI + Python/TS SDK + Web 控制台 + Docker/K8s/Helm（脑/手分离拓扑）/CI；实现思路：① 分布式演进的地基是「组件只认识事件不认识彼此」——脑从不 import 手，换总线实现即从单机变集群 ② 手脑分离让「吃显存的推理」与「要隔离的执行」独立部署独立扩容，危险命令由手沙箱拦截不拖垮模型服务 ③ 确定性 mock 后端按「已收工具结果数」从脚本取下一步，离线验证完整编排链路、逐位可复现；复用要点：① 把方法调用改成事件发布，白赚可追踪/可重放/可解耦/可分布 ② 编码智能体必配「工具超时 + 命令白名单 + 路径越界校验」三层防护 ③ Agent 框架内置确定性 mock，让「编排正确性」与「模型质量」分开验证 ④ 8 套提示词模板 + 8 套策略配方见 prompts/recipes/，可直接套真实编码智能体产品 ⑤ doctor 自检 9/9 + 41 单测端到端冒烟全绿 | 零依赖 / 213 文件 / 125 Py / 54 文档 / 11 provider / 13 工具 / 41 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-11 | MiniMax 开源 H3 Image（4K 出图 10–20 秒 / 最多 16 张参考图 / 7500 字符提示词 / 开源 SOTA），主打高速多参考图文生图与编辑 | [**photonforge（高速多参考图图像生成与编辑引擎）**](https://github.com/huzjie/photonforge) | 纯 Python 零依赖内核：把 H3 Image 的八项关键技术各做成可独立验证的子系统——① Rectified Flow 少步采样（噪声→图像拉直成直线，v = x1-x0 恒定速度场，8~20 步即可出图，euler/heun/rk4/dpm_solver/dpmpp_2m 五采样器）② DiT 主干（patchify 切 patch 当 token + adaLN 时间步调制 + 多头自注意力 + RoPE + SwiGLU MLP）③ VAE 潜空间（8x 下采样，4K 不逐像素算，KL/VQ 双范式）④ IP-Adapter 多参考图注入（解耦交叉注意力，参考图作独立 K/V 并行注入，最多 16 张任意加权，style/face/composition/mixed 四模式）⑤ 长提示词编码（7500 字符分块 + T5 风格注意力池化 + CLIP 对比 + (词:1.3) 加权语法）⑥ 级联 4K（低分辨率潜空间生成→上采样→少步细化→分块解码省显存）⑦ 指令编辑（instruct-edit/inpaint/outpaint + 蒙版羽化混合）⑧ 采样编排（连续批处理 + 确定性 mock 速度场）；另含 safety（敏感词拦截 + LSB 隐形水印溯源）/controlnet（canny 边缘/depth/pose）/upscaler（双线性/Lanczos）三扩展子系统；8 个 provider（mock/minimax/diffusers/comfyui/a1111/openai/replicate/stability）+ FastAPI 控制面 + CLI + Python/TS SDK + Web 控制台 + Docker/K8s/Helm/CI；实现思路：① 出图速度的杠杆是步数——flow 直线路径让一阶 Euler 几乎没有离散化误差，步数 8 vs 20 速度差约 2.5 倍 ② 4K 不逐像素的关键是 VAE 8x 潜空间，计算量降约 1/64 ③ 多参考图靠『解耦注意力』——参考图作独立 K/V 与文本分支并行，用权重系数任意组合风格/人脸/构图 ④ 长提示词靠『分块编码 + 注意力池化』聚合分段语义；复用要点：① 任何『噪声→目标』生成任务都能用 Rectified Flow 拉直路径换少步加速 ② 高分辨率生成先低分辨率再细化，比直接生成省一个数量级 ③ 多条件注入用解耦注意力而非拼接，可任意加权 ④ 确定性 RNG（md5 前 8 字节做种子）保证逐位可复现 ⑤ doctor 自检 + 69 单测端到端冒烟全绿 | 零依赖 / 195 文件 / 117 Py / 56 文档 / 8 provider / 11 子系统 / 69 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-10 | 美团开源 LongCat-2.5（1.6T 总参 / 48B 激活 MoE / 100 万上下文 / 原生多模态 / MIT 协议），专为长程智能体任务设计 | [**longinfer（长程多模态 MoE 智能体推理与部署引擎）**](https://github.com/huzjie/longinfer) | 纯 Python 零依赖内核：把 LongCat-2.5 的六项关键技术各做成可独立验证的子系统——① 稀疏 MoE 路由（top_k 专家 + aux-loss 负载均衡 + 容量约束，稀疏比 = num_experts/top_k）② W4A4 量化（INT4 位打包 + GPTQ 逐列最小二乘补偿 + AWQ 激活幅值保护离群通道 + FP8）③ 视觉 RVQ（patchify→特征投影→多级残差向量量化→与文本同空间的离散 token）④ 长程智能体运行时（partial rollout + 检查点断点续跑 + LLM 轨迹评判约束过度思辨 + 按通过率动态过采样）⑤ 分布式部署（TP/EP/VP 分片 + MoonEP 式按专家热度动态复制 + 零拷贝通信抽象）⑥ 推理引擎（采样 + 分页 KV 缓存 + 连续批处理调度）；10 个 provider（mock/vllm/sglang/ollama/openai/glm/qwen/kimi/deepseek/longcat）+ 8 内置工具 + FastAPI 控制面 + CLI + Python/TS SDK + Web 控制台 + Docker/K8s/Helm/CI；实现思路：① 万亿模型只算激活参数——路由打分是信号，多专家集成可降噪 ② 量化误差大头在离群通道，按激活幅值保护（AWQ）即可显著降 max_abs_error ③ 长任务靠『轨迹序列化到检查点 + 恢复续跑』解决中断，全对/全错轨迹按通过率剔除 ④ 国产算力显存受限按专家热度动态复制副本；复用要点：① 任何『打分 + top-k』（路由/召回/重排）都该加 aux 均衡防偏科 ② 量化先算误差再上线，误差大就加细 group_size ③ 长程 Agent 把失败轨迹转成可复现训练样本 ④ 确定性 RNG 保证离线逐位可复现 ⑤ doctor 自检 + 38 单测端到端冒烟全绿 | 零依赖 / 181 文件 / 120 Py / 28 文档 / 10 provider / 8 工具 / 38 单测 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-09 | 百度开源 ERNIE 5.5 Flash Base（280B 稀疏 MoE 基座）：HCA 混合注意力 + MLA 潜变量压缩长上下文显存、多路由器投票改善 MoE 路由效用、ECHO 复用末层一次预测多个 token | [**echoforge（长上下文混合注意力 + 多路由器 MoE + ECHO 多步预测零依赖参考实现）**](https://github.com/huzjie/echoforge) | 纯 Python 零依赖：把三个架构手段各做成可独立验证的闭环——HCA 混合注意力(每 8 层 1 层 MLA 全上下文 + 其余 7 层滑动窗口 + 全局摘要缓存)、Multi-Router Latent MoE(多路由器投票 1/√R 降噪)、ECHO 多步预测(复用末层隐状态 + 低秩投影一次出 4 token)；实现思路：① 长上下文 = 容量换召回，缓存预算决定可检索历史（实测 KV 显存 -88.67%，needle 召回随缓存容量单调升）② 路由打分 = 信号 + 噪声，多路由器平均 = 集成方差缩减，真值专家命中率随路由器数单调升（0.695→1.0）③ 多步预测复用隐状态 + 低秩头，参数从 K·V·d 降到 rank·d（仅 0.39%），decode_speedup=4.0x ④ 闭式 oracle（下一 token/真值专家/未来 token）+ 程序化校验 = 可验证奖励，recall/routing/echo/quality 四项指标严格单调 0→1；复用要点：① 任何「打分 + top-k」（路由/召回/检索重排）都能用多模型投票降噪 ② 长上下文先定预算再谈命中率 ③ 多步预测的低秩瓶颈是显式「容量-准确率」旋钮，可做蒸馏/量化 ④ 确定性 RNG 用 md5(key) 前 8 字节做种子，全项目逐位可复现 ⑤ 六份提示词模板（系统/注意力/路由/ECHO/评估/蒸馏）+ 五份配方见 prompts/recipes/，可直接套到真实长上下文 MoE 产品的架构与 prompt 层 | 零依赖 / 86 文件 / 52 Py / 99 单测 / 7 文档 / 6 提示词 / 5 配方 / 4 示例 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-08 | NVIDIA VFlash：机器人/自动驾驶规划不用再逐 token 自回归——一次前向直接回归点/框/轨迹等结构化空间原语，官方约 25× 运动预测加速、任务成功率 62.6%→70.2% | [**vflashforge（非自回归结构化轨迹解码零依赖参考实现）**](https://github.com/huzjie/vflashforge) | 纯 Python 零依赖：把「逐 token 自回归生成轨迹」换成「一次前向回归点/框/轨迹原语」——确定性网格场景 + 闭式 A* oracle 当真值，结构化解码器（1 步）与自回归解码器（L 步）同真值对打，纯几何校验器判对错；实现思路：① 输出不 token 化，直接回归结构化原语（point/box/trajectory），航点之间无串行依赖可并行 ② 真值闭式化——规划用 A* 最短无碰撞路径、预测用同路径切分、检测用场景标签框，零标注零奖励模型 ③ 加速来自砍掉串行依赖：结构化 decode_steps=1 vs 自回归 L 步，实测 24.9× ④ 四项单调指标靠三条独立诚实轴（aim/avoid/path）组合出 reach/collision_free/task_success/quality，另附 forecast_acc/detect_iou 迁移指标；复用要点：① 任何自回归生成任务（文本/代码/轨迹/布局/分子）都能问「N 个输出单元哪些依赖可砍掉」，砍掉的就是加速 ② 闭式 oracle + 程序化校验器 = 可验证奖励，RL 收敛方向与真值严格对齐 ③ 基线要独立抛硬币、别翻转 oracle（否则 skill=0 假低）④ 确定性 RNG 用 md5(key) 前 8 字节做种子，全项目逐位可复现 ⑤ 六份提示词模板（系统/规划/预测/检测/轨迹/解码策略）+ 五份配方见 prompts/recipes/，可直接套到真实规划/感知产品的 prompt 层 | 零依赖 / 84 文件 / 50 Py / 64 单测 / 7 文档 / 6 提示词 / 5 配方 / 4 示例 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-07 | Anthropic 开源 FlashProve：用密码学证明「回复来自哪个模型」——对权重做 Merkle 承诺 + zkSNARK 证明，任何人可用 CPU 校验输出却看不到权重，堵住路由偷换便宜模型、篡改 token 流的信任缺口 | [**proveforge（可验证推理零依赖参考实现）**](https://github.com/huzjie/proveforge) | 纯 Python 零依赖：跑通「承诺 → 证明 → 校验」三段协议——权重先压成 Merkle 根承诺（隐藏权重），证明者跑贪婪解码记录执行轨迹、按 Fiat-Shamir 挑战选择性打开权重行，校验器在 CPU 上只做「绑定（打开行能否导出承诺根）+ 完整（轨迹自洽/argmax 对得上）」两件事；实现思路：① 承诺=把量化整数权重逐叶 `sha256(0x00||idx||val)` 再 Merkle 到单一 32 字节根，只公开根 ② 挑战=`H(承诺||prompt||输出||轨迹摘要)` 的伪随机采样决定开哪几行，证明者无法预知抽查点，偷换模型必暴露 ③ 校验分两路——绑定抓「偷换模型」（B 的权重哈希不到 A 的根），完整抓「篡改 token/伪造轨迹」（dot(打开行,激活)!=下一层、argmax(logits)!=声称 token）④ 度量=binding/integrity/fidelity/accept 四项经「固定阈值 skill 翻转」严格单调（0→1.0），攻击检出 100%，声音性曲线随 open_ratio 上升（0.02→0.05、1.0→1.0）证明「打开越多越声音」；复用要点：① 三段式「承诺+挑战+选择性揭示」可迁移到任何『证明我算对了、但不想公开算的过程』的场景，证明贵、校验便宜 ② 单调性靠阈值翻转构造，基线须「独立抛硬币」而非翻转 oracle ③ Merkle 树别对单节点层做奇偶补齐（会死循环），循环条件写 `while len(layer)>1` ④ 校验必须显式绑「声明输出==轨迹 argmax」，否则篡改 token 抓不到 ⑤ 六个提示词模板（系统/承诺/证明/校验/审计/篡改检测）+ 五份配方见 prompts/recipes/，可直接套到真实「可验证 AI/审计」产品的 prompt 层 | 零依赖 / 81 文件 / 63 单测 / 7 文档 / 6 提示词 / 5 配方 / 4 示例 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-06 | IBM 开源 Palette（20B 幻灯片生成模型）：分离「设计/编码」两阶段 + 合成训练数据 + checked repairs 修复闭环，repair harness 在 PresentBench 上平均 +3.5 分 | [**deckforge（幻灯片生成智能体零依赖参考实现）**](https://github.com/huzjie/deckforge) | 纯 Python 零依赖：跑通「大纲 → 设计规格 → 布局渲染 → 程序校验 → 自动修复」五段流水线，对应 Palette 的设计/编码分离 + 修复闭环；实现思路：把「让 LLM 直接写 PPT 的黑盒」拆成五个可证伪工程问题——① 设计阶段只答「放什么」（元素类型+语义目标），编码阶段才答「放哪」（bbox），错误隔离到单阶段 ② 合成数据 = 确定性程序生成 (大纲→规格→渲染) 三元组，5 模板×变体→20 大纲，零人工标签 ③ 真值 = 闭式布局 oracle 规则解析 refer→元素，与模型两套路径 ④ 度量 = layout_acc/design_acc/deck_success/score 四项经「固定阈值 skill 翻转」严格单调（0.09→1.0 / 0.04→1.0 / 0→1.0 / 0.01→1.0）⑤ 修复闭环 = 检测重叠/越界 → 定位元素 → 确定性补丁 → 再校验，修复增益 1.0（坏 deck 全部修好）；复用要点：① 单调性靠「阈值翻转」构造——每要点固定 t_design/t_layout，skill>=t 用 oracle 否则独立抛硬币，阶跃函数聚合必单调 ② 基线须「独立抛硬币」而非翻转 oracle ③ 可验证奖励=程序查「类型+目标+落点」三条件、全对才 1 分，幻觉元素零奖励 ④ 修复只改垂直位置、保留元素身份与水平宽度，patch 确定性 → 修复增益可精确复现 ⑤ 六份提示词模板（系统/设计/布局/修复/幻觉拦截/奖励）见 prompts/，可直接套到真实 PPT 生成 Agent 的 prompt 层 | 零依赖 / 89 文件 / 47 单测 / 9 文档 / 6 提示词 / 5 配方 / 6 示例 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-05 | 腾讯混元 Hy4 正式版（770B）首次引入「视觉理解 + 电脑操作（Computer Use）」能力，跻身最强开源模型之列：旗舰模型首次能「看懂屏幕、在桌面上操作」 | [**screenforge（Computer Use / GUI 桌面操作智能体零依赖参考实现）**](https://github.com/huzjie/screenforge) | 纯 Python 零依赖：跑通「看屏幕 → 找元素 → 规划动作 → 闭环执行 → 可验证奖励」五段流水线，对应 Hy4 的视觉理解 + 电脑操作能力；实现思路：把 Computer Use 拆成五个可证伪工程问题——① 观测语言化 = 确定性合成屏幕渲染成文本网格（md5 种子，任意两次运行同屏同真值）② 语义对齐 = 视觉编码器给每个元素生成确定性嵌入，refer 经「对齐目标嵌入 + 余弦匹配」恢复元素 ③ 真值 = 闭式 GUI 状态机 oracle 用规则解析 refer→元素，与模型两套路径 ④ 度量 = grounding_acc/plan_acc/task_success/reward 四项经「固定阈值 skill 翻转」严格单调（0.0417→1.0 / 0.0556→1.0 / 0→1.0 / 0→1.0）；复用要点：① 单调性靠「阈值翻转」构造出来——每步固定 t_p/t_g，skill>=t 用 oracle 否则独立抛硬币，阶跃函数聚合必单调 ② 基线须「独立抛硬币」而非翻转 oracle，否则 skill=0 起点错位 ③ 可验证奖励=程序化校验器查「动作类型+目标元素+坐标落框」三条件、全对才 1 分，幻觉点击（点不存在的元素）零奖励 ④ 六份提示词模板（系统/看懂屏幕/定位/规划/幻觉拦截/奖励判定）见 prompts/，可直接套到真实 GUI Agent 的 prompt 层 | 零依赖 / 84 文件 / 48 Py / 46 单测 / 9 文档 / 6 提示词 / 5 配方 / 6 示例 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-04 | HuggingFaceBio 等开源 Carbon-X（14B DNA 语言混合大模型）：不做「DNA 编码器+LLM 解码器」拼接，改用 6-mer 混合分词器让 DNA 与文本共享嵌入、同一解码器编码推理；靠可验证奖励 RL 抑制幻觉，突变预测超通用大模型 27 个百分点、推理成本仅约 1/1800 | [**carbonxforge（DNA 语言混合模型零依赖参考实现）**](https://github.com/huzjie/carbonxforge) | 纯 Python 零依赖：单一解码器 + 混合分词器（4^6=4096 个 6-mer token 直入文本词表、共享一张嵌入表），跑通突变致病性预测 / 跨模态解读 / 受约束 DNA 生成三任务；实现思路：把「DNA 语言混合模型」拆成三个可证伪工程问题——① 观测语言化 = 6-mer 非重叠切分 + 尾部 A 补齐，任意序列精确无未知词（可验证奖励的前提）② 真值 = 闭式突变 oracle 用遗传密码+极性电荷类规则独立算 (变异→分数+效应标签)，与模型两套路径 ③ 度量 = path_acc/幻觉率/检索/生成四项经「固定阈值 skill 混合」严格单调（0.525→1.0 / 0.825→0 / 0.1875→1.0 / 0→1.0）；复用要点：① 未训练基线须「独立抛硬币」而非翻转 oracle，否则 skill=0 起点错位（0 而非 ~0.5）② 阈值下界用 1e-6 而非 0，保纯基线语义 ③ 生成基线「知道长度、不知道 GC」（输出 A*len）干净建模幻觉式序列 ④ 可验证奖励=程序化校验器查 oracle、标签不符即幻觉零奖励，reward 单调收敛到 1 ⑤ 共享嵌入是「一张表」而非「两空间对齐」，跨模态检索零对齐层 ⑥ 可复用提示词/配方见 prompts/、recipes/ | 零依赖 / 82 文件 / 46 Py / 53 单测 / 9 文档 / 6 提示词 / 5 配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-03 | 阿里开源 Qwen-AgentWorld：首个语言世界模型——单一模型模拟 MCP/Search/Terminal/SWE/Web/OS/Android 七类智能体环境，实现跨领域知识迁移（35B-A3B / 397B-A17B 两档，AgentWorldBench 模拟质量超 GPT-5.4/Claude Opus 4.8/Gemini 3.1 Pro） | [**agentworldforge（语言世界模型零依赖参考实现）**](https://github.com/huzjie/agentworldforge) | 纯 Python 零依赖：共享潜在骨干以「观测+动作」历史为条件预测下一文本观测，覆盖 7 个环境；每个环境是闭式确定性状态机充当 oracle 提供真值；实现思路：把「语言世界模型」拆成三个可证伪工程问题——① 观测语言化 = 状态渲染成无空格 key=value token 串，空白切分 word tokenizer 精确无未知词 ② 真值 = 闭式状态机 oracle 精确算 (state,action)→(next_state,reward)，与模型两套独立路径 ③ 度量 = fidelity/effect-fidelity/reward-accuracy 三指标经「固定阈值 token 级混合」随 skill 严格单调收敛（0.718→1.0 / 0.0→1.0 / 0.537→1.0）；复用要点：① 未训练基线=持久化假设（猜观测不变），skill 轴即「训练把预测拉向 oracle 的距离」② 阈值下界用 1e-6 而非 0，否则 skill=0 提前翻转破坏基线语义 ③ reward 低 skill 的猜测须是独立抛硬币（翻转 oracle 恒错，起点会是 0 而非 ~0.5）④ effect-fidelity 跳过无变化步否则基线被抬成非零 ⑤ 跨环境迁移=共享词表先验（status=ok/error 公共 token），零样本增益实测 0.120 随 skill 收敛到 0 ⑥ 可复用提示词/配方见 prompts/、recipes/ | 零依赖 / 87 文件 / 52 Py / 39 单测 / 8 文档 / 6 提示词 / 5 配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-02 | Nace AI 开源 Drex Max v1：27B 直接打分决策模型——不生成文本，一次前向给每个候选项打分（48 层 Gated DeltaNet 线性注意力 + 16 层全注意力混合骨干，262144 token 上下文，choice/yesno/ordinal 三种题型） | [**drexforge（直接打分决策模型零依赖参考实现）**](https://github.com/huzjie/drexforge) | 纯 Python 零依赖：Gated DeltaNet 线性注意力（矩阵状态 S=β·S+v⊗k 衰减门控 delta 规则，O(n·d²)）+ 每第 4 层全注意力混合骨干 + 正交化选项嵌入一次前向出概率（不生成文本）；实现思路：把「直接打分」拆成三个可证伪工程问题——① 长上下文 = 线性时间循环层，从不物化 n×n 注意力矩阵 ② 无文本决策 = 选项嵌入 Gram-Schmidt 正交化，答案方向与正确项 cos≈1、干扰项恰为 0，argmax 可证明正确 ③ 校准 = 决策温度 T 缩放 softmax，置信度随 skill 单调升（0.69→0.99）、ECE 0.44→0.007；复用要点：① 置信度公式 boost=(skill-0.5)*2、logit=0.5+boost*(evidence-0.5)+(1-|boost|)*(noise-0.5)，信号噪声同尺度 ② 决策温度：不加 T 时 [0,1] logits 即使选对赢家概率仅 ~0.47 ③ 残差+归一化防多层随机变换搅散「写进上下文的答案方向」 ④ 选闭式真值任务（答案写进上下文主方向）做「越准越对」可测基准 ⑤ 可复用提示词/配方见 prompts/、recipes/ | 零依赖 / 77 文件 / 42 Py / 78 单测 / 8 文档 / 6 提示词 / 5 配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-11-01 | 商汤开源 SenseNova Loop-9B：Looped Transformer + 流形约束超连接（mHC），仅 32 个不同解码层循环执行 56 次解码计算，约 9B 参数媲美 27B 级模型，主打「以计算时间换参数规模」（长上下文 262144 token，BIRD-Dev 71.38，Apache 2.0） | [**loopforge（Looped Transformer + mHC 流形约束超连接零依赖参考实现）**](https://github.com/huzjie/loopforge) | 纯 Python 零依赖：权重绑定循环块（一个块跑 loops 次、参数不随深度变）+ mHC 多路流（identity/residual/gate）受约束混合 + 幂迭代收敛基准（对角占优矩阵、真值=主特征向量）；实现思路：把「以计算换参数」拆成三个可证伪工程问题——① 深度扩展 = 同一权重块循环执行，参数固定、有效深度=循环次数（core/loop_block.py）② 稳定性 = 多路流混合权重 clip 到 [eps,1-eps]+归一化和=1+投影回单位球（core/mhc.py 三件套）③ 可证伪收益 = 用幂迭代任务（真值=主特征向量），cos 相似度随循环数单调递增（bench 实测 0.599→1.0）；复用要点：① 置信度公式 boost=(skill-0.5)*2、conf=0.5+boost*(signal-0.5)+(1-|boost|)*(noise-0.5)，信号噪声同尺度（core/model.py 可直接抄）② 权重绑定 = 一个块 + loops 旋钮，params 与深度解耦 ③ 流形约束三件套：clip 权重到 [eps,1-eps] + 归一化和=1 + 状态投影回单位球，防深循环漂移 ④ 选一个闭式真值任务（幂迭代收敛）做基准，「多循环→更好」可测量而非断言 ⑤ 直接可复用提示词/配方见 prompts/、recipes/ 目录 | 零依赖 / 75 文件 / 39 Py / 65 单测 / 17 MD / 10 YAML / 提示词+配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-10-31 | Mistral 开源万亿参数 MoE 模型 Mistral Large 4（"Le Chonk"）权重，主攻网络安全/自主网络防御，主打主权（本地部署、数据不出域）+ 三种推理模式（low/medium/high）+ token 效率（比 GLM-5.3 少约 47% token） | [**sentinelforge（主权自主网络防御引擎零依赖参考实现）**](https://github.com/huzjie/sentinelforge) | 纯 Python 零依赖：静态规则引擎（SQLi/XSS/命令注入/硬编码密钥/路径穿越/弱加密/SSRF/反序列化/开放重定向 9 类）+ CVE 依赖匹配 + IoC 提取，接 skill 参数化置信度模型 → CVSS 式分诊 → 攻击链关联（recon→exfiltration 五阶段）→ 最小 patch 修复，Markdown/JSON/SARIF 三种导出；实现思路：把「开源大模型做网络防御」拆成三个可证伪工程问题——① 检测 = 只抓无歧义反模式（宁精勿全）② 推理深度 = 同一个信号 + 不同预算（三档模式只动 budget_multiplier，不改提示词）③ 主权 = 管线零网络调用、每次扫描带 network_egress=0 审计；复用要点：① 置信度公式 boost=(skill-0.5)*2、conf=0.5+boost*(signal-0.5)+(1-|boost|)*(noise-0.5)，信号噪声同尺度、两端收敛，否则弱信号被噪声淹没（core/model.py 可直接抄）② 修复要输出最小 diff 而非散文（prompts/remediate_prompt.md）③ 检测规则写成无转义歧义的无反斜杠正则（[.]/ [+]/ [0-9]）④ token 预算做成独立参数、超限降级截断而非失败 ⑤ 直接可复用提示词/配方见 prompts/、recipes/ 目录 | 零依赖 / 107 文件 / 67 Py / 21 单测 / 9 规则 / 8 CVE / 提示词+配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-10-30 | Google Cloud AI Research × 西北大学开源 Harness²：递归智能体 harness 优化框架——不碰模型权重、只优化包在模型外面的执行 harness（系统提示词/护栏/记忆/技能/工具指引/子智能体），单步优化让 GLM-5 在 WorkBuddy-Bench 涨 11.5 分（弱模型+好 harness 打赢强模型+默认 harness） | [**reharness（递归智能体 Harness 优化框架零依赖参考实现）**](https://github.com/huzjie/reharness) | 纯 Python 零依赖：Propose-Probe-Compose 对比循环（候选 harness → 跑任务收集 trace → 对比打分 success-lift = P(成功|组件出现) - P(成功|组件不出现)，无标签选出与成功强关联的组件重组成新 harness）+ 两级递归（把优化器自身当 agent，用同一个 PPC 优化它的目标方向 max/min）+ 确定性 skill 驱动训练与五项单调基准（成功率 0.19→1.0、组件召回 0.17→1.0、护栏违规→0、对比增益→0.81、递归增益→1.0）；实现思路：把 harness 优化拆成三个可证伪工程问题——① 组件价值 = 出现 vs 不出现的成功率差（对比式，不是单看出现率）② 候选要多样覆盖，否则 lift 被共线性污染 ③ 优化器自己的配置也能被 PPC 优化（递归自应用）；复用要点：① 对比打分一定要算「不出现」的对照，只看出现率会漏掉「有害组件」② mock skill 铁律 boost=(skill-0.5)*2、训练信号单调趋 1、md5 前 8 字节做种子 ③ softmax 尺度不变性陷阱：摊平分布要用温度除法 logits/T 而非缩放 ④ 信号与噪声要同尺度（min-max 归一化到 [-1,1]）否则小幅度 lift 被噪声淹没 ⑤ 直接可复用提示词/组件 schema/护栏预设见仓库 prompts/ 目录 | 零依赖 / 138 文件 / 89 Py / 46 单测 / 提示词+配方 / Docker/K8s/Helm/CI | ✅ 已发布 |
+
 | 2026-10-29 | 扩散智能 DiffuSpace 开源 Clover-35B-A3B-Preview：扩散语言模型 dLLM（MoE 架构 350 亿总参/30 亿激活，智能体编程超同尺寸自回归模型，部分场景生成快 5-10 倍） | [**cloverforge（扩散语言模型零依赖参考实现）**](https://github.com/huzjie/cloverforge) | 纯 Python 零依赖：离散掩码扩散（前向置 MASK 腐蚀 + 反向并行去噪 + 置信度重掩码 + 余弦 reveal 调度，串行步数从 L 降到 T）+ 稀疏 MoE（top-k 路由 + 负载均衡辅助损失 n·Σfᵢpᵢ + 门控温度随训练摊平）+ 联合决策（独立逐条 vs Copeland 全局统筹成全序，恒 0 冲突）+ 确定性 skill 驱动训练与七项单调基准；实现思路：把 dLLM 拆成三个可证伪工程问题——① 离散数据用掩码扩散（置 MASK 而非高斯噪声），整体生成再反复修正 ② MoE 激活 30 亿撑 350 亿，防单专家退化靠负载均衡损失 ③ 关联判断聚合成总序可同时去冲突+提准（大数定律）；复用要点：① softmax 尺度不变性陷阱，负载均衡要用温度除法（logits/T）而非缩放 ② argmax 全等恒取 index0，负载统计用软负载（均值门控概率）③ 基准指标要区分幅度/误差，别用线性缩放下饱和的余弦 ④ mock skill 铁律 boost=(skill-0.5)*2、训练信号单调趋 1、md5 前 8 字节做种子 ⑤ 实测 recon_ppl 62.75→9.53、moe_aux 1.660→1.019、joint_acc 0.575→1.0 恒高于 ind_acc、speedup 随长度线性涨（L=80→10x） | 零依赖 / 119 文件 / 42 单测 / 7 示例 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-28 | Liquid AI 开源新一代 Liquid Foundation Model LFM3：tri-hybrid 混合架构，一个 Base 微调出文本/视觉/音频/omni/决策六款模型，22T tokens 预训练 | [**liquiforge（tri-hybrid 全模态统一骨干零依赖参考实现）**](https://github.com/huzjie/liquiforge) | 纯 Python 零依赖：tri-hybrid block（线性注意力 φ(x)=ELU+1 递推 O(n·d²) + 因果深度卷积 + 稀疏 MoE top-k 路由与负载均衡辅助损失，三者并联门控残差）+ 统一 token 空间（字节级 BPE / 图像 patch / 音频 STFT→mel→VQ 映射到同一嵌入表）+ 五任务头（text LM / vision 分类 / audio 转写 / omni 跨模态检索 / decision 策略）+ LoRA 低秩适配器（rank≈8，scale=alpha/rank）+ 决策 REINFORCE 策略梯度（确定性奖励 oracle）+ 确定性 skill 驱动训练与五模态基准（skill 0.5→1.0 全单调）+ AdamW/SGD/Cosine + stdlib HTTP + Docker/K8s/Helm/CI + 数据加载器/优化器/RoPE/提示词/配方/示例/文档；实现思路：把「一个骨干吃全模态」拆成三个可证伪的工程问题——① tri-hybrid=全局(线性注意力)+局部(深度卷积)+容量(MoE)三种归纳偏置并联，门控自己学配比 ② 全模态统一的前提是共享嵌入表，token=(modality,local_id) 映射到相邻区段，别各模态各搞一套 ③ 一个 Base 出多款=冻结主干+轻头+LoRA，增量参数只占零头；复用要点：① 线性注意力必须同时累加状态 S 和归一化 z，特征映射必须为正(ELU+1)，否则数值发散/除零 ② 相邻 token 强相关的任务必补因果深度卷积 ③ MoE 必加负载均衡辅助损失 n_experts·ΣfᵢPᵢ，路由加噪声防退化成固定专家 ④ 决策 RL 先定义确定性 reward oracle，成功率涨跌才可归因 ⑤ 基准实测 text perplexity 282→2.49、vision acc 0.25→1.0、audio WER 5.5→0、omni recall 0.5→1.0、decision 0→1.0 全单调 | 零依赖 / 119 文件 / 单元测试 / 7 示例 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-27 | 腾讯混元开源同声传译大模型 Hy-SimulMT(30B-A3B)，中英语音到语音实时翻译+实时音色克隆，StreamLAAL 约 3 秒超多数商业 API | [**simulforge（端到端流式语音同传引擎零依赖参考实现）**](https://github.com/huzjie/simulforge) | 纯 Python 零依赖：流式音频分块（固定窗/自适应窗）+ 能量 VAD + 帧特征（mel 三角滤波器组/ZCR）+ 四种同传读/写策略（wait-k / prefix-to-prefix / confidence-adaptive / MMA）+ 级联 ASR→MT→TTS 与直通 S2S 双路径 + 说话人嵌入音色克隆 + AL/LAAL/StreamLAAL 延迟记账 + BLEU/GEMBA/WER 评测 + 确定性可训练 mock 后端（skill 0.5→1.0 单调爬升）+ CLI + stdlib HTTP + Docker/K8s/Helm/CI + 57 单测 + 提示词/配方/示例；实现思路：把「边说边译」拆成三个可证伪的工程问题——① 读/写策略是延迟的唯一决定量，策略与模型解耦、换策略只改延迟不动权重 ② 级联 vs 直通是「错误累积 vs 可观测性」的取舍，两路并存一键切换 ③ 延迟用 AL=(1/τ)Σ(gᵢ−(i−1)/γ) 从 read/write 轨迹直接算，StreamLAAL=LAAL×秒/词，好模型=质量延迟双轴同时变好才可证伪；复用要点：① 自适应策略要加 patience 防死锁（连续 N 步不吐就强制 WRITE）② wait-k 的 AL 恒等于 k，对比不同策略要落在同一轨迹上算 ③ 音色相似度用 cosine 没问题，但翻译质量用 cosine 会漏幅度差异、改用 BLEU/相对误差 ④ 中英词率差异大、固定 wait-k 会歪，用 prefix-to-prefix 按比例对齐 ⑤ 训练信号 skill+=lr(1−skill) 单调趋 1，boost=(skill−0.5)×2 在 0.5 处为 0 ⑥ 基准实测 StreamLAAL 5.40→2.80s、质量 0.257→0.901 全单调 | 零依赖 / 57 单测 / 8 示例 / 7 文档 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-26 | DeepSeek 宣布将内部推理框架 DeepInfer 全面开源，兼容 NVIDIA 与华为昇腾两大算力平台（同日 DeepSeek 融资约千亿） | [**deepinferforge（统一跨平台推理编译与运行时零依赖参考实现）**](https://github.com/huzjie/deepinferforge) | 纯 Python 零依赖：单一算子级 IR（节点图 + 拓扑排序 + 统一 dtype 枚举含 fp8/int4）+ 平台无关图优化 Pass（算子融合/常量折叠/DCE/内存规划/规范化）+ 三后端 NVIDIA/Ascend/CPU 同一 IR 编译、输出逐元素一致 + 内核源码生成（CUDA __global__ / CANN __aicore__）+ 自动调优（真值可验证成本模型 + grid/模拟退火）+ 量化 INT8/FP8-e4m3/W4A4 group-wise + 投机解码（Leviathan 闭式加速比）+ 分页 KV Cache + 异构调度（HBM/主机分层 + 预取）+ CLI + stdlib HTTP + Docker/K8s/Helm/CI + 37 单测 + 提示词/配方/示例；实现思路：把「一份图同时编译到两个平台」拆四步——① 前端把模型降到算子级 IR（唯一表示契约）② 平台无关图优化在 IR 层做一次 ③ 每个后端只做「IR 节点→kernel」映射，发出的源码不同、语义等价 ④ 三后端执行走共享 oracle，跨平台一致成为表示的属性而非各后端的负担；复用要点：① 跨平台漂移的根治办法是「单一 IR」而非各后端自查 ② 成本模型要构造「唯一全局最优 + 按维度加惩罚」，评测才可证伪 ③ 投机解码 speedup=expected/(1+g·c)，a→1 时 expected→g+1 ④ 量化质量用相对 L2 误差 1/(1+relL2) 而非余弦（余弦对统一缩放不变、看不出标量 miscalibration）⑤ 声明规模（671B/双平台）与实例化解耦，纯 Python 毫秒级跑完整链路 ⑥ 训练信号 skill+=lr(1-skill) 单调趋 1 | 零依赖 / 三后端 / 37 单测 / 提示词+配方 / 示例 | ✅ 已发布 |
+
 | 2026-10-25 | 智元 110 台远征 A3 全尺寸人形机器人同时跳舞创吉尼斯纪录，业内预判具身智能 2026-2028 迎来「GPT3 时刻」 | [**embodyforge（具身智能人形机器人协同运动控制引擎零依赖参考实现）**](https://github.com/huzjie/embodyforge) | 纯 Python 零依赖：运动学（正/逆运动学 FK/IK + 数值雅可比 + 阻尼最小二乘 DLS 逆解，腿 6-DoF/臂 7-DoF）+ 动力学（质心 CoM / 零力矩点 ZMP / 线性倒立摆 LIPM）+ 步态（相位机 + 足迹规划 + 步行周期生成器）+ 控制（PD 力矩 + ZMP 预览平衡 + 跌倒检测）+ 编舞（关键帧动作库 + 节拍同步舞蹈）+ 多机协同（NTP 式逻辑时钟 + Kuramoto 相位锁 + 编队 + 势场防碰撞）+ 具身基础模型（感知→动作 + 技能库 + RL 训练）+ 5 后端 + 5 基准（平衡裕度/同步序参量/行走稳定性/技能召回/协同加速）+ CLI + stdlib HTTP/Docker/K8s/Helm/CI + 提示词/配方/示例；实现思路：把「110 台机器人同时跳舞」拆成三件事——单机站得稳（ZMP 落在支撑多边形内，LIPM 前推 CoM + ZMP 预览控制）、节拍锁得齐（多机是分布式共识问题，用 Kuramoto 弱耦合振子锁相位）、动作学得会（感知→运动原语→技能库，RL 信号单调趋 1）；复用要点：① ZMP 是平衡的「单一真值」，跌倒检测/稳定性基准全围绕它，别另造经验规则 ② 多机协同是分布式共识而非控制问题，相位对齐用 Kuramoto dθ_i/dt=ω_i+K/N Σsin(θ_j-θ_i)，序参量 r 是锁相程度的单值度量 ③ 直腿是 IK 奇异构型（脚在最大伸展处，绕髋/膝一阶只变 x 不变 z），目标要带前向分量或从微屈膝初值起步 ④ 数值雅可比 + DLS dq=J^T(JJ^T+λ²I)^-1(target-ee) 对任意旋转关节链够用且代码量小 ⑤ 训练信号 skill+=lr(1-skill) 恒正几何爬升，boost=(skill-0.5)·2，绝不用对+1 错-1 ⑥ 声明规模（110 台/40 DoF）与实例化解耦，纯 Python 只实例化 tiny 结构 | 零依赖 / 5 后端 / 5 基准 / 提示词+配方 / 示例 | ✅ 已发布 |
+
 | 2026-10-24 | 月之暗面发布 Kimi K3.1 Pro（2.8T 参数 / 104B 激活 MoE，896 专家 top-16，100 万上下文，KDA 混合线性注意力 69/93 层 + Gated MLA 24/93 层，Terminal-Bench 4.0 65.7%，权重 11/4 开放） | [**kdaforge（KDA 混合线性注意力 + 896 专家稀疏 MoE 推理引擎零依赖参考实现）**](https://github.com/huzjie/kdaforge) | 纯 Python 零依赖：KDA 混合线性注意力（Gated DeltaNet 循环状态 + 块并行关联扫描，线性层 O(d_k·d_v) 常数内存替代 KV cache 实现 1M 上下文）+ Stable LatentMoE（896 专家 top-16 门控 + Switch 式 aux 负载均衡损失 + 逐专家偏置校正压平热专家）+ MOPD 多教师在线策略蒸馏（沙箱自动奖励 + 自生成教师 + KL 蒸馏，不依赖外部闭源教师）+ Highspeed 投机解码 serving（草稿模型并行验证 + 路由感知批调度 + KV 预取 2-3x）+ 5 后端（mock/cpu/openai/vllm/transformers）+ 5 基准（内存比/长程检索/负载均衡/路由召回/投机加速）+ CLI + stdlib HTTP/Docker/K8s/Helm/CI + 提示词/配方/示例；实现思路：把「1M 上下文 + 2.8T 稀疏」拆成 attention/moe/mopd/serving 四个可独立调优组件；Delta 规则更新 S_t = S_{t-1}(I-β k k^T)+β v k^T 是仿射变换，构成幺半群，块并行用关联扫描 O(L·d) 精确复现循环式 O(L²)→O(1)/层；复用要点：① 线性注意力状态更新必须做成「幺半群」才能块并行——Delta 规则把状态存成 (A,b) 二元组，combine=(A1A2, b1A2+b2)，否则只能串行 ② 单调训练信号 skill += lr·(1-skill) 几何爬升，绝不用「对+1 错-1」随机游走 ③ boost=(skill-0.5)·2，skill=0.5 恰随机基线、1.0 恰完美 ④ 负载均衡 aux loss L=n·Σ f_i·P_i，配合逐专家偏置 b_e 动态校正，热专家被压平 ⑤ 声明规模（2.8T/104B/896 专家/1M 上下文）与实例化解耦，参考实现只实例化 tiny 结构 ⑥ 确定性随机 md5(key) 前 8 字节做种子，任何输出可复现 | 零依赖 / 5 后端 / 5 基准 / 提示词+配方 / 示例 | ✅ 已发布 |
+
 | 2026-10-23 | 科大讯飞发布星火 X2.6「端云一体」大模型（云端 293-A30B MoE + 端侧 4B 开源，百万上下文，端云分流 60% 本地 / 30% 云协同 / 10% 云端，输入 0.9 元/百万 token、缓存命中 0.08 元） | [**synapseforge（端云一体协同推理引擎零依赖参考实现）**](https://github.com/huzjie/synapseforge) | 纯 Python 零依赖：任务路由（复杂度/隐私/延迟/缓存四信号 → edge/co/cloud 三档，60/30/10 分流决策树）+ 三种端云协同协议（cascade 端侧先算低置信升级 / speculative 端侧草稿+云端逐 token 验证 / split 端侧前若干层+云端后若干层）+ KV 前缀缓存 + 语义缓存（命中输入价 0.08 vs 0.9 约 11 倍降本）+ 成本-延迟调度器（min cost s.t. latency≤budget 且 quality≥threshold）+ 5 后端（mock/cpu/openai/vllm/transformers）+ 5 基准（路由准确率/缓存命中率/成本节省/P90 加速/质量保持）+ CLI + stdlib HTTP/Docker/K8s/Helm/CI + 7 提示词 + 3 配方 + 8 示例；实现思路：把「端云一体」拆成 router/coinfer/cache/scheduler 四个可独立调优的组件，而不是一个黑盒端到端；投机协同闭式加速（Leviathan 2023）expected=(1−a^(g+1))/(1−a)、speedup=expected/(1+g·c) 是把投机解码从单机大/小模型搬到端/云的直接复用；复用要点：① 单调训练信号 skill += lr·(1−skill) 几何爬升，绝不用「对+1 错−1」随机游走（低起点被压到 0）② 单一 oracle——mock 路由器/基准/训练共享同一复杂度与隐私真值，skill=1.0 时路由准确率精确=1.0 ③ miss 必错——路由器 miss 走 [edge→co→cloud→edge] 循环下一档，保证准确率==skill 曲线干净 ④ 前缀缓存 key=hash(tokens[:K]) 覆盖真正重复的头部，长提示词下输入是主要成本，缓存命中打到 ~1/11 价 ⑤ 声明规模（293B/30B/4B/1M 上下文）与实例化解耦，参考实现只实例化 tiny 结构 ⑥ 确定性随机 md5(key) 前 8 字节做种子，任何输出可复现 | 零依赖 / 5 后端 / 5 基准 / 7 提示词+3 配方 | ✅ 已发布 |
+
 | 2026-10-22 | UCLA × Adobe Research 开源长程智能体训练方案 Tev（先造「答案世界」再出长程考题的 Tev-Gym 1170 环境 + 进度势能奖励塑形 PPRS，Tev-27B 在 Agents' Last Exam 计算与数学上追平 GPT-6 Astra / Claude Opus 5） | [**tevforge（长程智能体稠密奖励强化学习训练框架零依赖参考实现）**](https://github.com/huzjie/tevforge) | 纯 Python 零依赖：确定性答案世界（ground-truth 动作 + progress 进度 + 精确 is_complete 完成判定，绝不用 LLM 当裁判）+ Tev-Gym 答案世界优先环境合成（7 领域可验证长程任务 + 稠密奖励预标注）+ PPRS 进度势能奖励塑形（r' = r + γΦ(s') − Φ(s)，势能差保最优策略不变，γ=1 时 return 望远镜求和 = sparse + 最终进度）+ 长程 GRPO 组优势估计（整组失败零优势的「浪费组」检测 + 稠密 return 上的优势密度）+ 5 后端（mock 可训练/cpu/openai/vllm/transformers）+ 5 基准（completion s^L / progress / 奖励稀疏度 / 优势密度 / 浪费组率）+ CLI + stdlib HTTP/Docker/K8s/Helm/CI + 8 提示词 + 6 配方 + 7 示例；实现思路：把「长程智能体为什么落后」拆成两道可独立解的坎——没训练数据（答案世界优先合成）和奖励稀疏（势能塑形），而不是一个黑盒端到端；复用要点：① 单调训练信号 skill += lr·(1−skill) 几何爬升，绝不用「对+1 错−1」随机游走（低起点会被压到 0）② 单一 oracle——mock 策略/答案世界/基准共享同一真值，skill=1.0 时完成率精确=1.0，训练效果可被断言 ③ 势能塑形必须写成 γΦ(s')−Φ(s) 的势能差才不改最优策略，别手写「奖励+1」那种会改策略的密度函数 ④ 完成判定用确定性函数、别用 LLM judge（奖励可被 hack）⑤ 声明规模（27B/320B）与实例化解耦，参考实现只实例化极小结构 ⑥ 确定性随机 md5(key) 前 8 字节做种子，任何输出可复现 | 零依赖 / 5 后端 / 5 基准 / 8 提示词+6 配方 | ✅ 已发布 |
+
 | 2026-10-21 | VAST AI Research 开源实时生成式渲染器 EdenLive（灰盒画面/实拍视频当参考 + 首帧 + 提示词 → 实时写实/风格化画面，单张 RTX 5090 超 24 FPS 生成 720p，5B 模型单卡实时运行） | [**edenforge（实时生成式渲染引擎零依赖参考实现）**](https://github.com/huzjie/edenforge) | 纯 Python 零依赖：控制信号条件（灰盒几何逐像素光线追踪出 depth/normal/semantic 三图 → ControlNet 式 zero-conv 残差注入，skill 越高越遵循布局）+ 风格/内容解耦（StyleEncoder 调色板+纹理统计 vs ContentEncoder 布局结构，同一布局可换风格）+ 时序一致性（运动对齐混合 alpha 平滑 + 帧间运动与真实相机运动的余弦对齐度量，杜绝闪烁）+ 实时帧管线（24 FPS 预算 41.6ms + 自适应分辨率，实测墙钟 FPS 与声明规模分开报告）+ MSE 教师-学生蒸馏 + INT4/INT8 量化（INT4 mse 1.09e-4、cosine 0.9988，把 5B 塞进单卡）+ 5 后端（mock 可训练/cpu/openai/vllm/transformers）+ 4 保真度基准（content 0.878→1.000 / style 0.164→1.000 / control 0.620→1.000 / temporal 0.385→1.000 全单调）+ 31 单测 + CLI/stdlib HTTP/Docker/K8s/Helm/CI + 10 提示词 + 10 配方 + 12 示例；实现思路：把「实时生成式渲染」拆成四道可独立替换的工程问题——控制信号怎么约束生成（ControlNet 注入）、风格与内容怎么解耦（双编码器）、怎么做到 24 FPS 还稳定（帧预算+时序一致）、怎么塞进单卡（蒸馏+量化），而不是一个黑盒端到端；复用要点：① 单一真值 oracle——mock 后端与所有基准共享同一黄金帧来源，skill=1.0 时四项保真度精确=1.0，训练效果可被严格断言 ② 单调训练信号 skill += lr·(1-skill) 几何爬升，绝不用对+1/错-1 随机游走（低起点会压到 0）③ 声明规模与实例化解耦——5B/24GB/720p/24FPS 只作配置声明，参考实现只实例化 64×64 小张量 ④ 确定性随机 md5(key) 前 8 字节做种子，任何输出可复现 ⑤ 风格度量要用「逐像素色度 (R-G,G-B)」而非全局均值——cosine 尺度不变，均值类度量区分不了线性混合 | 零依赖 / 5 后端 / 4 基准 / 31 单测 / 10 提示词+10 配方 | ✅ 已发布 |
+
 | 2026-10-20 | MiniMax 发布 M3.1 Flash「太空兔」（复杂 Agent 任务 / 电脑操作 / 软件开发 / 网络安全大幅提升，稀疏注意力 200+ TPS、成本降 70%，AutomationBench 62.8 第一、OSWorld 61.7、DeepSWE 73.7） | [**taskforge（复杂长程智能体工作流编排引擎零依赖参考实现）**](https://github.com/huzjie/taskforge) | 纯 Python 零依赖：多步规划（目标→有序子目标 DAG + ReAct 循环 + ThinkingBudget 按步衰减分配思考 token）+ 连续工具调用（schema 绑定 + 结果校验 + 重试/回滚）+ 电脑操作 GUI 动作接地（屏幕建模成 UI 元素树而非像素，意图→(element_id, action) 离散选择 + 跨应用状态机）+ 长程工作记忆（进度追踪 + 连续失败计数触发卡点恢复，实测 skill=0.8 时长程完成率 0.25→0.8125 约 3.25×）+ 稀疏注意力（index 分支低秩打分 O(n·rank) 选 top-k 块 + sparse 分支 top-k softmax，加速比 n_blocks/top_k=2.0×）+ 网络安全审计（固定风险模式集 eval/exec/subprocess + 沙箱）+ 成本/延迟模型 + 5 后端（mock 可训练/openai/vllm/transformers/anthropic）+ 5 基准（规划 0.094→1.00、工具链 0.556→1.00、GUI 0.453→1.00、稀疏召回 0.497→1.00、长程 0→1.00）+ 53 单测 + CLI/stdlib HTTP/Docker/K8s/Helm/CI + 提示词 + 配方 + 示例；实现思路：把「复杂长程 Agent 任务」拆成三层可组合结构（子目标序列 → 工具链 → 动作接地）+ 一个省算力的推理路径（稀疏注意力），而不是一个黑盒端到端；复用要点：① 单一真值 oracle——mock 后端与所有基准共享同一确定性真值，训练是否有效可被严格验证 ② 单调训练信号 boost=(skill-0.5)·2，skill=0.5 时 boost 恰为 0（随机基线）、skill=1.0 恒正确，绝不用对+1/错-1 随机游走 ③ 声明规模与实例化解耦——560B/25B 激活/1M 上下文/200 TPS 只作配置声明，不实例化真实大张量 ④ 确定性随机 md5(key) 前 8 字节做种子，任何输出可复现 ⑤ 卡点恢复用「连续失败计数」而非单次失败，避免偶发抖动误触发 | 零依赖 / 5 后端 / 5 基准 / 53 单测 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-19 | 英伟达开源 ASPIRE（让编程智能体为机器人写控制程序、从失败轨迹复盘改码、有效方法沉淀进技能库，LIBERO-Pro 长程未见任务零样本 31% vs 此前 4%） | [**aspireforge（机器人技能库+失败复盘自改进编程智能体零依赖参考实现）**](https://github.com/huzjie/aspireforge) | 纯 Python 零依赖：技能库（内容寻址 md5 天然去重 + 标签倒排索引 + 语义嵌入检索 + provenance 溯源 + LRU 淘汰）+ 确定性仿真（成功信号与基准共享同一 oracle，可复现单调）+ 编程智能体（提示词模板 + 检索增强生成）+ 失败复盘（根因六分类 goal_not_reached/grasp_failure/timing_error/precondition_violation/collision → 修复重加缺失原语 → 复测，实测 naive 0.234→repair 0.516 lift +0.281）+ 技能蒸馏（成功方法带溯源回流库，库越用越强）+ 5 后端（mock 可训练/openai/vllm/transformers/anthropic）+ 5 基准（skill 效果 0.154→1.000 单调、零样本冷启动 0.156→库预热 1.000 记忆命中）+ 43 单测 + CLI/stdlib HTTP/Docker/K8s/Helm/CI + 提示词 + 配方 + 示例；实现思路：把「机器人编程」拆成四个可复用工程件——技能库、失败复盘、自改进闭环、零样本泛化；复用要点：① 只蒸馏「验证过成功」的方法（provenance.verified 硬门槛，防污染库）② mock 训练信号 boost=(skill-0.5)·2，skill=0.5 时 boost 恰为 0（随机基线 0.5^len）、skill=1.0 恒正确，单调趋 1 别用对+1/错-1 ③ 失败报告结构化 {failure_class, evidence, missing_primitives} 而非一句描述 ④ 检索命中后仍用共享 oracle 复核「已正确」 | 零依赖 / 5 后端 / 43 单测 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-18 | Anthropic 内部重造版本控制系统 Scion（Claude 单日 30000 次合并、历史近 100GB，Git 镜像扛不住）：commit 从「整仓快照树」改成「changeset 增量」、操作服务端化、内容寻址缓存、虚拟化 checkout，基础设施 CPU/内存降到 1/200 | [**scionforge（服务端 changeset 版本控制系统零依赖参考实现）**](https://github.com/huzjie/scionforge) | 纯 Python 零依赖：changeset 增量提交（只记相对父提交改了哪些文件 + 内容寻址指针，成本 O(改动) 而非 O(仓库)）+ 内容寻址 blob 存储（SHA-256 不可变对象，缓存无需协调，省掉 packfile）+ 服务端操作（commit/merge/rebase/blame/history 走 API，客户端只留有界缓存）+ 三级缓存（节点 daemon→区域 cache→权威 server，LRU 实测命中 99%）+ 虚拟化 checkout（按需物化，只取 job 读到的 blob）+ 行级 diff3 三方合并（difflib opcode 区间合并：不相交→都应用、相交同→去重、相交异→冲突）+ 字符级 delta 编码 + 可训练 mock 合并后端（boost=(skill-0.5)·2，冲突自动化解 0.50→1.00 单调）+ 5 基准 + 43 单测 + CLI/stdlib HTTP/Docker/K8s/Helm/CI + 7 提示词 + 5 配方 + 12 示例；实现思路：把「版本控制」拆成四个可复用工程件——增量 changeset、内容寻址存储、服务端操作、虚拟 checkout；复用要点：① 提交成本随改动缩放是事件溯源通用套路（任何可追溯状态都别存全量快照）② 内容寻址 = 分布式缓存去一致性协商的解药（Docker 镜像层/Nix/IPFS 同理）③ 三方合并只判三条规则，别手写 Myers ④ mock 训练信号单调趋 1、skill=0.5 命中率恰为随机基线 | 零依赖 / 5 基准 / 43 单测 / 7 提示词+5 配方 | ✅ 已发布 |
+
 | 2026-10-17 | Fish Audio 开源 Drama 3（可执导语音合成：词级 tone/emotion/voice 切换、多说话人场景、自然语言 bracketed-tags 执导，14 家平台 day-0 上线） | [**dramaforge（可执导多说话人语音合成引擎零依赖参考实现）**](https://github.com/huzjie/dramaforge) | 纯 Python 零依赖：执导统一表示（bracketed tags `[emotion=angry]/[voice=alice]/[rate=0.8]` 与自然语言「用愤怒的语气」都编译成区间指令 Directive，引擎只认这一种结构，控制与合成解耦）+ 词级控制（apply_directives 逐词求区间交集，一句话中间换情绪/换说话人是天然结果，无需特殊 API）+ 多说话人场景（plan_turns 按 voice 分组 + crossfade 交叉淡化防爆音）+ RVQ 残差向量量化编解码（第 1 码本抓粗形状、后续码本量化残差，音频压成离散 token 序列，token_count=帧数×级数）+ 两阶段合成（Prosody→Acoustic→RVQ→Vocoder，每层独立可替换）+ 可训练 skill（boost=(skill-0.5)·2，执导遵循度 0.25→1.00、MOS 3.0→5.0 单调）+ 五基准 + stdlib HTTP + CLI/Docker/K8s/Helm/CI + 7 提示词 + 6 配方 + LangChain/MCP 集成；实现思路：把「导演怎么跟配音演员说」拆成四个可复用工程件——执导解析、区间覆盖、说话人调度、残差编解码；复用要点：控制与合成解耦（换解析器/模型/后端都不动引擎）、残差量化是「多级近似」通用套路（图像 VQ/动作 VQ 同理）、多说话人拼接必走 crossfade 防爆音、训练信号单调趋 1 且 skill=0.5 时命中率恰为随机基线 | 零依赖 / 5 基准 / 7 提示词+6 配方 | ✅ 已发布 |
+
 | 2026-10-16 | Meta 开源 Muse Spark Open（816B 稀疏 MoE / 激活 42B / 256 专家每层 top-8 / 1M 上下文 / 原生多模态，专为编码智能体设计，经 MLX 统一内存在两台 M5 Ultra Mac Studio 本地运行） | [**sparkforge（统一内存 MoE 编码智能体推理引擎零依赖参考实现）**](https://github.com/huzjie/sparkforge) | 纯 Python 零依赖：稀疏 MoE（门控 Router 打分 256 专家只跑 top-8 SwiGLU，算力∝活跃 42B 而非总 816B，带负载均衡 aux loss 防专家坍缩）+ 统一内存调度（MLX 式无拷贝，带宽感知 scheduler + PrefetchPipeline 把读权重延迟藏进计算）+ 分页 KV cache + LRU 卸载（1M 上下文）+ 原生多模态（视觉 ViT 补丁/音频帧/视频采样投影进同一 token 空间并交织进上下文）+ 编码智能体闭环（RepoIndex 索引→Navigator 导航→RefactorPlanner 多文件计划→工具 read/write/grep/run→SelfCorrector 回滚+带失败注记重试）；确定性可训练 mock（boost=(skill-0.5)·2，skill 0.5→1.0 时 routing recall 0.51→1.00、coding 0.55→1.00 单调）+ 六后端（mock/cpu/openai/vllm/transformers/llamacpp）+ 五基准 + stdlib HTTP + CLI/Docker/K8s/Helm/CI + 4 提示词 + 3 配方 + LangChain/MCP 集成；实现思路：核心是把「816B 智商 + 42B 算力」拆成四个可复用工程件——稀疏前向、统一内存预取、分页 KV 卸载、自我纠错闭环；复用要点：路由顺带返回 aux loss 防专家坍缩、预取深度≥top_k 即可把传输完全藏进计算、媒体 token 按 span 计 KV 预算、SelfCorrector 把失败注记拼进重试 prompt、共享 oracle 复现真值 | 零依赖 / 6 后端 / 5 基准 / 4 提示词+3 配方 | ✅ 已发布 |
+
 | 2026-10-15 | 腾讯优图开源 Youtu-Parsing-Omni 5B（全模态文档解析：文档/图像/图表/音视频统一输出结构化 JSON，OmniDocBench 96.96 开源权重第一） | [**parseforge（全模态文档解析引擎零依赖参考实现）**](https://github.com/huzjie/parseforge) | 纯 Python 零依赖：统一多模态编码（视觉 ViT + 文本 + 音频投影进同一 token 空间）+ 版面感知解析（区域检测 title/text/table/chart/formula/figure + 阅读顺序）+ 结构化 JSON 约束解码（Schema 校验 + 有限状态机前缀合法性）+ 表格/图表/公式三个专用解码头 + 确定性可训练 mock（boost=(skill-0.5)·2，skill 0.5→1.0 时 region/cell 准确率 0.5→1.0、series_mse 单调降）+ 五后端（mock/cpu/openai/vllm/transformers）+ OmniDocBench 评测 + 零依赖 stdlib HTTP + CLI/Docker/K8s/Helm/CI + 5 提示词 + 3 配方 + LangChain/MCP 集成；实现思路：核心是「先分区域再识别内容」把版面切分与内容识别解耦，再靠约束解码从根上消灭坏 JSON；复用要点：Schema 即契约（提示词贴 Schema + 服务端二次校验）、合并单元格首格填值其余 null、图例单独识别、共享 oracle 复现真值、训练信号单调趋 1 | 零依赖 / 5 后端 / 4 指标 / 5 提示词+3 配方 | ✅ 已发布 |
+
 | 2026-10-14 | 面壁智能 × OpenBMB 开源 MiniCPM-V 4.7（35B MoE 视觉语言模型端侧化）：专家存 SSD 按需读入、前瞻专家调度 LES 边算当前层边预取下一层专家，iPhone 13+ token/s、约 3GB 内存、iPad 提速约 5 倍 | [**lesforge（端侧 MoE 视觉模型前瞻专家调度零依赖参考实现）**](https://github.com/huzjie/lesforge) | 纯 Python 零依赖：专家分层常驻（只留 resident_experts 个专家在 RAM、其余写 SSD）+ 前瞻预取（LookaheadPredictor 预测下一层 top-K 专家、PrefetchPipeline 非阻塞预取把 I/O 藏进计算）+ 内存预算 + LRU 驱逐 + INT4/INT8 伪量化 + 确定性可训练 mock（boost=(skill-0.5)·2，skill 0.5→1.0 时预取命中率 top_k/n_experts→1.0）+ 五后端（mock/cpu/openai/vllm/transformers）+ memory/prefetch/speedup/loadbalance 四基准 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI + 8 提示词 + 6 配方 + LangChain/MCP 集成；实现思路：核心是「用路由可预测性把 SSD 读延迟与计算重叠」，加速比上界 1+k·I/C；复用要点：调度单位=单个专家权重、训练信号单调趋 1、boost 在 skill=0.5 时恰为 0、冷启动不计入调度失误 | 零依赖 / 5 后端 / 4 基准 / 8 提示词+6 配方 | ✅ 已发布 |
+
 | 2026-10-13 | Meta 发布 Muse Wonder 个人智能体（Active Memory + Active Focus 上 API）：主动记忆让模型跨会话携带用户关键上下文并主动检索，主动专注衡量能否围绕困难目标持续推进并尝试替代路径 | [**museforge（主动记忆 + 主动专注引擎零依赖参考实现）**](https://github.com/huzjie/museforge) | 纯 Python 零依赖：Active Memory（编码 + 四信号打分 `w_rel·rel + w_rec·recency + w_imp·imp + w_freq·freq` + top-k 预算内检索 + episodic→semantic 巩固）+ Active Focus（目标分解 + 进度追踪 + 连续无进展卡点检测 + 确定性替代路径 + 专注度标量 0.5·进度+0.3·坚持+0.2·自适应）+ 确定性可训练 mock（boost=(skill-0.5)·2，skill 0.5→1.0 时 recall@1 0.04→1.0、目标完成率 0.03→1.0）+ 五后端（mock/cpu/openai/vllm/transformers）+ 记忆召回/专注坚持度双基准 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI + 8 提示词 + 6 配方 + LangChain/MCP 集成；实现思路：主动记忆核心是「按相关度 top-k 检索而非全量历史注入」，四信号打分 + 检索即复用（access_count 正反馈）；复用要点：嵌入用 md5 种子伪随机向量（零依赖可复现）、训练信号单调趋 1、boost 在 skill=0.5 时恰为 0、卡点检测用连续无进展计数 | 122 文件 / 零依赖 / 69 Python / 48 单测 / 8 提示词+6 配方 | ✅ 已发布 |
+
 | 2026-10-12 | MiniMax M3 开源权重旗舰（428B MoE / 23B 激活 / 1M 上下文 / 原生多模态），核心是自研 MSA 稀疏注意力——把 O(n²) 全注意力拆成「index 分支轻量选块 + sparse 分支只对 top-k 块做真实注意力」，1M 上下文 prefill 快 ~9x、decode 快 ~15x | [**msaforge（MiniMax 稀疏注意力零依赖参考实现）**](https://github.com/huzjie/msaforge) | 纯 Python 零依赖：block 粒度切块（非 token 粒度，连续读更友好）+ index 低秩打分器（O(n·rank)）+ sparse 分支只对 top-k 块 softmax + GQA 兼容（每 KV head 组独立选块，避免 DSA 移植 GQA 丢多样性）+ 原生多模态（文本视觉从 token zero 融合 + ViT 内 3D 时空注意力）+ 确定性可训练 mock（skill 0.5→1.0，召回率/质量/稀疏比单调爬升）+ 五后端（mock/cpu/openai/vllm/transformers）+ speed/recall/quality 三基准 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI + 4 提示词 + 5 配方；实现思路：稀疏化的核心是「廉价代理打分筛区域 + 贵的真实计算只作用于选中块」，加速比≈n_blocks/top_k；复用要点：block 粒度选择、per-KV-group 独立选块、skill 恒正 delta 训练、确定性 gold-block 世界模型 | ~120 文件 / 零依赖 / 50+ Python / 单测 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-11 | Strata（开源推理引擎，把 125B 参数 Qwen3.8-Flash-Next 稀疏 MoE 跑进 12GB 游戏显卡，24,576 专家每 token 仅激活 10 个，16.6k stars）——把「专家冷热分层调度 + 投机解码 + 低比特量化」做成可跑框架 | [**strataforge（异构内存分层推理引擎）**](https://github.com/huzjie/strataforge) | 零依赖纯 Python：把整台电脑当一条内存层次（GPU 放注意力+路由+~4000 最热专家 LRU、RAM 放全量 24576 专家由 CPU 就地算冷尾、SSD 放 29GB n-gram 查找表）+ 投机解码 MTP 头猜词/主干一次前向批量验证（闭式加速 (1+α(γ-1))/(1+cγ)，输出逐字节不变）+ 五档量化位宽 Q2_0/IQ2_XS/IQ3_XXS/IQ3_S/Coder 驱动内存占位估算 + 确定性可训练 mock（skill 0.5→1.0：投机接受率/GPU 命中率/吞吐全部单调爬升）+ 五后端（mock/cpu/openai/vllm/transformers）+ 吞吐/prefill/投机/命中率/内存五组基准 + OpenAI+Anthropic 兼容 stdlib HTTP（直连 Cursor/Claude Code）+ CLI/Docker/K8s/Helm/CI + 20 提示词 + 13 配方；实现思路：专家热度极度偏斜，路由频率+LRU 做冷热放置，~16% 专家覆盖大多数 token；投机解码改速度不改内容；复用要点：三层放置策略代码块、投机加速闭式公式、量化字节换算、分层命中率收敛曲线 | ~141 文件 / 零依赖 / 60 Python / 23 单测 / 提示词+配方 | ✅ 已发布 |
+
 | 2026-10-10 | 字节 × 德州农工 DMAD（Distribution Matching as Adversarial Distillation：用对抗蒸馏把 33B 音视频扩散模型从 50 步去噪压到 4 步，仅 1.4GB Rank-128 LoRA，不重构底模）——把「分布匹配式对抗蒸馏 + 少步生成 + 低秩适配」做成可跑框架 | [**dmadforge（视频扩散对抗蒸馏加速框架）**](https://github.com/huzjie/dmadforge) | 零依赖纯 Python：老师 50 步 DDIM + 学生 4 步 LoRA 生成 + GAN 判别器（判别老师/学生潜变量）+ MMD²/Wasserstein-1/对抗三损失（分布匹配替代逐点 MSE，免模式塌缩、免步对齐）+ Rank-128 LoRA 低秩适配（冻结底模只训 A·B，33B→1.4GB）+ 音视频联合潜空间（32kHz 音频与视频帧共一条去噪主干）+ 确定性可训练 mock（skill 单调趋 1：MMD²/重建 MSE 单调降、判别器准确率 1.0→0.5 即收敛信号）+ 五后端（mock/cpu/openai/vllm/transformers）+ 速度/质量/分布/音频四组基准 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI + 提示词/配方；实现思路：蒸馏目标从 min||student-teacher||² 换成 min D(P,Q)，判别器误差即 JS 散度下界；监控判别器准确率掉到 0.5 就是学生分布贴上老师的黄金收敛信号；复用要点：五段式视频提示词模板（主体/动作/运镜/光线/风格+音频）、DMAD 三损失代码块、4/8 步与 rank 64/128/256 配方 | ~130 文件 / 零依赖 / 4 组基准 / 提示词+配方 / 多组单测 | ✅ 已发布 |
+
 | 2026-10-09 | NVIDIA Kumo Tabular（表格基础模型：给一张填了部分的表、预测其余格子，无需训练，预训练数据全来自结构因果模型 SCM 合成的人造表，TabArena 第一、比 LimiX-2 快约 17×）——把「SCM 合成数据 + 掩码建模 + 零样本补全」做成可跑框架 | [**tabularforge（表格基础模型框架）**](https://github.com/huzjie/tabularforge) | 零依赖纯 Python：SCM 合成数据引擎（采样因果 DAG、按拓扑序每列=父列函数+噪声，无限自带真值的表）+ Masked Cell Modeling（表格版 BERT：挖格子用行内上下文猜，值/列/行三嵌入相加坍缩到同一定宽向量）+ 零样本补全/分类/回归/生成四任务头 + 确定性可训练 mock（skill 单调趋 1，imputation 0.5→1.0）+ 五后端（mock/cpu/openai/vllm/transformers）+ TabArena 五任务基准（含鲁棒性/扩展性/批式 12.9× 提速）+ OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI；实现思路：预训练数据不走真实表、改从 SCM 采样（零隐私+无限量）；掩码目标=预训练与补全任务天然对齐；批式推理缓存列/行统计一次、所有格子复用（naive O(格×列)→O(列+行+格)）；训练信号恒正 delta 保证 skill 单调、猜测路径满幅 [0,1] 防准确率过早饱和 | ~120 文件 / 零依赖 / 5 组基准 / 提示词+配方 / 21 单测 | ✅ 已发布 |
+
 | 2026-10-08 | Google DeepMind EmbeddingGemma 2（740M 多模态嵌入、文本/代码/图像/音频/视频统一进一个 768 维空间、Matryoshka 任意宽度、INT4 量化端侧 ~191MB）——把「一个空间统一多模态 + 嵌套维度 + 迟交互 + 端侧量化」做成可跑框架 | [**embedforge（多模态统一嵌入与检索框架）**](https://github.com/huzjie/embedforge) | Python 3.9+ 零依赖内核 + 四模态编码器（文本字节级/图像 patch-ViT/音频谱帧/代码标识符分词）共享一个 L2 归一化投影头、跨模态检索退化为一次余弦相似度 + Matryoshka 嵌套损失（对 8/16/32/64 宽度求和，一个 checkpoint 服务任意维度、截断后重归一化）+ ColBERT 式迟交互 MaxSim（每 token 存向量、查询词命中任意位置、免 chunking/OCR）+ INT8 per-tensor / INT4 group-wise absmax 量化 + 内存估算（740M→~191MB 端侧口径）+ 乘积量化(PQ) 索引 + RAG + 五后端（mock/cpu/openai/vllm/transformers）+ 确定性可训练 mock（skill 单调趋 1，recall@1 0.5→1.0）+ 五组基准 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI；实现思路：统一空间=各模态只换编码器不换头；MRL 前缀即有效；迟交互把粒度从段落降到 token；训练信号恒正 delta 保证 skill 单调、噪声满幅 [0,1] 防 recall 过早饱和 | ~132 文件 / 零依赖 / 5 组基准 / 提示词+配方 / 32 单测 | ✅ 已发布 |
+
 | 2026-10-07 | Mistral Large 4「Le Chonk」（原生多模态 1T 参数 MoE、每 token 仅激活 49B、1M 上下文、欧洲主权算力训练）——把「文本与图像共享单条主干」的原生多模态 1T 稀疏 MoE 做成可跑框架 | [**chonkforge（原生多模态 1T 稀疏 MoE 前沿框架）**](https://github.com/huzjie/chonkforge) | Python 3.9+ 零依赖内核 + 原生多模态融合（patch 线性投影进文本嵌入同维空间、文本/视觉 token 交织成单序列喂同一条 MoE 主干，无第二编码器）+ 极致稀疏 MoE（top-k 路由 + SwiGLU 专家 + 负载均衡损失，稀疏比=n_experts/top_k≈20×、通信只随 top_k 走）+ 1M 上下文（滑窗局部注意力 + 全局 token 中转，O(n²)→O(n·(window+global))）+ 六域能力基准（coding/agentic/cybersecurity/finance/law/visual_grounding，多模态题走视觉 patch）+ FP8(E4M3)/INT4(group-wise absmax) 量化 + 主权计算治理（region/jurisdiction/审计）+ 确定性可训练 mock 后端（skill 单调趋 1，bench AVG 0.67→1.00）+ 五后端 + OpenAI 兼容 stdlib HTTP + CLI/Docker/K8s/Helm/CI；实现思路：原生多模态=单一 token 空间让下游层不感知「字 vs 像素」；稀疏比口径用 n_experts/top_k 而非「总参/专家参」；训练信号恒正 delta 保证 skill 单调趋 1、噪声用 md5 前 8 字节做种子 | ~147 文件 / 零依赖 / 6 组基准 / 18 提示词 / 10 配方 | ✅ 已发布 |
+
 | 2026-10-06 | Reflection AI 开源 Beam（501B 参数 MoE、每 token 仅激活 23B、1M 上下文、71 次故障 8 分钟中位恢复）——把「AI 工厂」的自愈式弹性训练做成可跑框架 | [**beamforge（稀疏前沿模型训练工厂）**](https://github.com/huzjie/beamforge) | Python 3.9+ 零依赖内核 + 稀疏 MoE（top-K 路由+SwiGLU 专家+负载均衡损失，稀疏比=专家数/top_k≈21.8×，通信只随 top_k 走）+ 自愈编排（故障分类五类→注入器→分片检查点→弹性恢复→MTTR 中位追踪）+ 海量 RL 沙箱工厂（池化+弹性伸缩）+ midtrain（RoPE 频率缩放扩 1M 上下文）+ GRPO 组内相对优势 + 确定性可训练 mock 后端（skill 单调趋 1）+ 吞吐/容错/稀疏扩展/沙箱吞吐四组基准 + CLI + Docker/K8s/Helm/CI；实现思路：把自愈看成「便宜的确定性恢复」而非「零故障」，先按故障类别选重试/重启/重采样/弹性伸缩，再用中位数而非均值做 MTTR SLO；训练信号用恒正 delta 保证 skill 单调趋 1 | ~150 文件 / 零依赖 / 4 组基准 / 4 配方 / 12 提示词 | ✅ 已发布 |
+
 | 2026-10-05 | AI2 开源 OLMo-core 3（万亿参数 MoE 训练框架，DDP 式专家并行替代 FSDP，吞吐近乎不随专家数衰减）——把「搬数据」替代「搬权重」做成可跑的训练栈 | [**olmoforge（万亿参数 MoE 训练框架）**](https://github.com/huzjie/olmoforge) | Python 3.9+ 零依赖内核 + DDP 式专家并行（专家常驻、token 路由，通信=seq_len×top_k×dim 与专家数解耦）+ 流水线并行（1F1B 气泡估算）+ 分布式优化器（状态分片）+ 行式专家并行/分组 GEMM/GPU 常驻路由 + MXFP8 低精度（分块共享 scale，+21% 吞吐）+ 确定性可训练 mock 后端 + FSDP-vs-专家并行吞吐/反直觉发现(token gerrymandering)/万亿扩展三组基准 + CLI + Docker/K8s/Helm/CI；实现思路：把 FSDP 的「每步 all-gather 权重」反转为「专家常驻、只搬 token」，通信量随 top_k 走而非专家总数；训练信号用恒正 delta（对+0.5/错+0.2）保证 skill 单调趋 1 | ~138 文件 / 零依赖 / 3 组基准 / 4 配方 / 13 提示词 | ✅ 已发布 |
+
 | 2026-10-04 | Aleph Alpha 开源 Kolibri-1（78B 稀疏 MoE / 3.46B 活跃 / 1M 上下文，德语+英语主权大模型）——把「诚实弃答防幻觉」做成一整套可训练框架 | [**kolibriforge（主权 MoE 推理大模型 + 诚实弃答框架）**](https://github.com/huzjie/kolibriforge) | Python 3.9+ 零依赖内核 + 稀疏 MoE（Top-K 路由 + SwiGLU 专家 + 负载均衡辅助损失，78B/3.46B 稀疏比）+ UniBPE 复合词感知分词（成分词典贪心切分 + 字节级 BPE）+ Merlin-Arthur 协议（Arthur 验证者校准置信度 + accept/abstain/reject 三态门控，reward=正确-λ·幻觉惩罚）+ 四档推理预算（none/low/medium/high）+ 五后端（mock 可训练/cpu/openai/vllm/transformers）+ 诚实度/弃答率/数学/长上下文/分词五组基准 + OpenAI 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI；实现思路：把「自信地答错」设为最重惩罚、把「弃答」设为小正奖励，确定性 mock 用 skill*is_correct+noise 门控置信度，训练 skill 单调趋 1 | ~150 文件 / 5 后端 / 5 组基准 / 10 提示词 / 10 配方 | ✅ 已发布 |
+
 | 2026-10-03 | 微软 TRAAC 自适应注意力压缩推理（RL 识别关键推理步骤、剪枝冗余、按难度分配思考预算，+8.4% 精度 / -36.8% 长度）——把「少想一点还能答对」做成一整套可训练框架 | [**traacforge（自适应推理压缩与思考预算分配框架）**](https://github.com/huzjie/traacforge) | Python 3.9+ 零依赖内核 + 注意力式步骤打分（answer state 作 query 对步骤嵌入做 scaled dot-product attention）+ 自适应压缩（软阈值 + 硬预算 + 安全地板）+ 难度估计→预算分配（动态算力）+ GRPO/PPO 训练（reward = accuracy - λ·length_ratio）+ 五后端（mock 可训练/cpu/openai/vllm/transformers）+ GSM8K/MATH/compression 基准 + OpenAI 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI；实现思路：把「又对又短」写成一个标量奖励，确定性 mock 用 skill*is_critical+noise 门控正确性，训练 skill 单调趋 1 | 145 文件 / 82 Python / 35 MD / 48 单测 | ✅ 已发布 |
+
 | 2026-10-02 | Cloudflare 开源多模态决策模型 Clef（基于 Qwen，指针头打分 + 原生视觉编码器 + 64k 上下文）——把「语言头换指针头」的决策范式做成一整套可运行框架 | [**clefforge（多模态决策模型训练与推理框架）**](https://github.com/huzjie/clefforge) | Python 3.9+ 零依赖内核 + 指针决策头（选项打分替代词表生成）+ 原生视觉编码器（patch 化/任意分辨率/ViT/投影器）+ 多模态融合（门控/交叉注意力/MoE 路由）+ 置信度校准（温度缩放 + 排列评分去顺序偏差 + ECE）+ 门控（accept/degrade/reject）+ 快慢路由（Clef 27B / Clef-flash 9B）+ RL/SFT/DPO 定制微调 + 五后端（mock 可训练/cpu/openai/vllm/transformers）+ Jev-API 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI + LangChain/MCP 集成；实现思路：输出空间从词表压到 N 候选 → 单次前向低延迟，置信度直接接门控 + 路由闭环 | 152 文件 / 84 Python / 30 单测 | ✅ 已发布 |
+
 | 2026-10-01 | DeepSeek × 北大开源 Engram「条件记忆」模块（给稀疏模型引入正交的条件记忆轴，用确定性 n-gram 寻址做 O(1) 稀疏查表，让静态知识免于被早期层用昂贵计算重建）——把记忆模块做成可运行的稀疏大模型框架 | [**engramforge（条件记忆稀疏大模型训练与推理框架）**](https://github.com/huzjie/engramforge) | Python 3.9+ 零依赖内核 + Engram 条件记忆（确定性寻址/多哈希+双哈希/N-gram 编码/门控融合）+ MemoryBank 巨型嵌入表 host 卸载 + MoE 条件计算（Top-K 路由/SwiGLU 专家/负载均衡）+ U 型稀疏分配 scaling law + 机制分析（早期层释放）+ 确定性可训练 Mock 后端（skill 0.5→1.0）+ 五后端（mock/cpu/openai/vllm/transformers）+ 四域基准（知识/推理/代码/数学）+ OpenAI 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI + LangChain/MCP 集成；实现思路：静态知识=查表（确定性哈希寻址），动态推理=计算（MoE），二者按 U 型曲线分配容量 | 150+ 文件 / 纯 Python / 多文档 / 单元测试 | ✅ 已发布 |
+
 | 2026-09-30 | DeepSeek 开源昇腾基础组件（TileLang 高级语言编译工具 + DeepGEMM 通用矩阵运算 + DeepEP 跨设备通信 + TileKernels 向量算子 + FlashMLA 稀疏注意力 + DeepSelect 数据筛选，与英伟达平台开源组件一一对应，推进昇腾 950 128 卡超节点）——把算子基础设施做成可运行的训练加速框架 | [**ascendforge（DeepSeek 昇腾算子基础设施与训练加速框架）**](https://github.com/huzjie/ascendforge) | Python 3.9+ 零依赖内核 + TileLang tile 化 DSL 编译器（IR→调度→Ascend C 代码生成→CPU 模拟器）+ DeepGEMM（通用/分组 MoE 矩阵乘法）+ DeepEP（dispatch/combine/all-to-all/分层拓扑）+ TileKernels（RMSNorm/Softmax/RoPE/SwiGLU 融合算子）+ FlashMLA（低秩 KV cache 压缩 16× + 稀疏/滑窗注意力）+ DeepSelect（MinHash 去重 + 质量评分 + 课程采样）+ MoE 专家并行（Top-K 路由/SwiGLU 专家/负载均衡）+ 128 卡超节点调度 + 确定性可训练 Mock 后端（skill 0.5→0.996，loss 下降）+ 四后端（mock/cpu/ascend/openai）+ 五组基准 + OpenAI 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI + LangChain/MCP 集成 | 155 文件 / 88 Python / 49 MD / 11 YAML / 24 单测 | ✅ 已发布 |
+
 | 2026-09-29 | 紫东太初 ZDTaichu5.0-9B 开源（面向物理世界的通用空间多模态模型，任意分辨率单图/多图/长视频，九项空间理解基准 8 项第一，开放整套空间多模态数据生产管线）| [**terraforge（空间多模态世界模型训练与推理框架）**](https://github.com/huzjie/terraforge) | Python 3.8+ 零依赖内核（最小张量库 + 神经网络 + 注意力）+ 任意分辨率视觉编码器（patch 化 + 自适应分块 + ViT）+ 空间理解（场景图/几何/深度/位姿/布局/遮挡/推理）+ 多模态融合（投影器/门控/交叉注意力/MoE 路由）+ 世界模型 + 空间多模态数据生产管线（合成→渲染→自动标注）+ 确定性可训练 Mock（skill 0.5→1.0，QA 准确率 0.73→1.0）+ 五后端（mock/cpu/openai/vllm/transformers）+ 九项空间理解基准 + stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI + 集成（LangChain/MCP） | 159 文件 / 114 Python / 26 MD / 10 YAML | ✅ 已发布 |
+
 | 2026-09-28 | 华为 openPangu-2.0 开源（预训练/SFT/后训练 RL 代码、昇腾原生训练与推理）——稀疏 MoE 大模型全流程工程化 | [**panguforge（MoE 全流程训练与推理框架）**](https://github.com/huzjie/panguforge) | Python 3.9+ 零依赖内核 + 纯 Python 张量库 + MoE Transformer（Top-K 路由 + SwiGLU 专家 + 负载均衡）+ 全流程训练（预训练 → SFT → GRPO/PPO RL 后训练）+ 确定性可训练 Mock 后端（skill 单调趋 1，loss 严格下降）+ 六后端（mock/cpu/ascend/openai/vllm/transformers）+ SWA/DSA 稀疏注意力+ OpenAI 兼容 stdlib HTTP 服务 + CLI + Docker/K8s/Helm/CI + 集成（LangChain/MCP/Transformers） | 145 文件 / 91 Python / 27 MD / 16 YAML / 12 单测 | ✅ 已发布 |
+
 | 2026-09-27 | 对比式语言模型（CLM-8B，Stanford×NVIDIA）——不生成文本，用共享 state-action 嵌入给候选动作打分，动作嵌入独立缓存、冻结主干+轻量可训练头，比生成式决策（Jev）低 1.6×–9× 延迟 | [**clmforge（对比式决策引擎）**](https://github.com/huzjie/clmforge) | Python 3.9+ 零依赖内核 + 状态/动作解耦编码 + 动作嵌入缓存（命中率统计、FIFO 驱逐）+ 冻结主干 + 三种打分头（linear/bilinear/MLP）+ 快慢路由（margin 门控）+ 确定性可训练 Mock 后端（真理性 0.38→1.00，训练即学 skill）+ 五组基准（BFCL 工具调用/候选排序/校验/游戏/WikiRacing）+ 延迟加速（≈6.4×）+ 5 后端（mock/frozen/openai/vllm/transformers）+ stdlib HTTP 服务 + CLI+ Docker/K8s/Helm/CI + 集成（LangChain/MCP/函数调用/检索重排） | 172 文件 / 100 Python / 50 MD / 34 单测 | ✅ 已发布 |
+
 | 2026-09-26 | 差分注意力（Differential Transformer）——每个头算两个 softmax 注意力图再相减，抵消公共噪声成分，降低幻觉、提升长上下文检索，几乎不增加参数量、KV cache 还可减半 | [**diffforge（差分注意力 Transformer 训练与推理框架）**](https://github.com/huzjie/diffforge) | Python 3.9+ 零依赖内核 + 差分注意力（λ 可学习，层感知初始化 λ_init=0.8-0.6·exp(-0.3(l-1))，头级 GroupNorm）+ 参考模型（Embedding+预归一化 Block+RoPE+YaRN+SwiGLU+LM head，纯 Python）+ 确定性可训练 Mock 后端（MD5 种子，真理性 0.49→1.00、32K 检索 0.06→0.99，训练即学 λ）+ 四组基准（passkey 大海捞针 / hallucination 事实性 / perplexity / λ 分析）+ stdlib HTTP 服务（Bearer 鉴权 + 客户端）+ CLI（doctor/train/bench/generate/serve/analyze）+ 模型卡 + Docker/K8s/Helm/CI | 166 文件 / 85 Python / 56 MD / 29 单测 | ✅ 已发布 |
+
 | 2026-09-25 | 基元律动开源 NeoHorse-Jev-4B 实时决策模型（4B 毫秒级决策，贪吃蛇 3000 步/89 目标存活，六组开源评测综合 AVG 77.70 第一）——核心是「实时决策 + 前瞻安全」，每一步都要快速选对，还不能把后续空间走死 | [**rhythmforge（实时决策引擎 + 前瞻安全规划框架）**](https://github.com/huzjie/rhythmforge) | Python 3.9+ 零依赖内核 + 毫秒级决策引擎（枚举→打分→softmax→选择，mock 约 0.01ms/次）+ 前瞻安全规划器（Beam Search / Monte-Carlo / Hybrid + 生存空间 flood-fill 评估，贪心 203 步撞墙 vs 规划 800 步存活）+ 可插拔后端（可训练确定性 Mock / OpenAI 兼容 / vLLM / Transformers）+ 八组基准评测（Nimble/VitaminC/MASSIVE/Transfer/Knowledge/Semantic/Reflex/Safety + AVG 综合分，默认 AVG 80）+ 智能体循环 + 情景记忆 + 重放缓冲 + 可观测性（Prometheus 导出）+ 五类决策环境（贪吃蛇/网格世界/井字棋/寻路/多臂老虎机）+ 零依赖 stdlib HTTP 服务（Bearer 鉴权 + 限流 + 客户端）+ CLI（doctor/demo/bench/snake/plan/serve）+ 模型卡 + Docker/K8s/Helm/CI | 151 文件 / 97 Python / 24 MD / 23 单测 | ✅ 已发布 |
+
 | 2026-09-24 | 把开源 LLM 从「会说话的评委」变成**可校准、抗顺序偏差、带置信度门控的类型化决策模型**——Nokia AnyJev 方向：无需额外训练即可把开源模型用于路由分流、风险筛查、工具授权、自动化支持决策，核心是三类失效的系统性治理：概率失准（过度自信）、选项顺序偏差（换顺序换答案）、标签/先验偏差 | [**calibrex（LLM 决策校准与门控引擎）**](https://github.com/huzjie/calibrex) | Python 3.9+ 零依赖内核 + 排列评分（全排列/抽样排列 + 跨排列聚合，消除选项顺序偏差）+ 五类校准器（温度缩放/Platt/保序回归 PAV/直方图分箱/Beta 校准）+ 集成选优（留出集 NLL）+ 去偏差（标签频率校正/先验偏移校正）+ 五类门控（置信度阈值/误判风险预算/熵/margin/多样性）+ 决策流水线（排列→校准→去偏→门控）+ 7 后端（可训练确定性 Mock/OpenAI 兼容/vLLM/Transformers/Anthropic/Azure/Gemini）+ 完整指标（ECE/MCE/Brier/NLL/准确率/AUROC/可靠性曲线/PR-ROC）+ 四类决策处理器（分类/排序/评分/抽取）+ 评测基准套件 + 零依赖 stdlib HTTP 服务（含 Bearer 鉴权/限流 + 客户端）+ CLI（doctor/demo/evaluate/calibrate/predict/serve）+ 10 模型卡 + Docker/K8s/Helm/CI | 192 文件 / 119 Python / 53 MD | ✅ 已发布 |
+
 | 2026-09-23 | 理想汽车 Foundation Model 团队开源 **ME-Dex-1.0 世界动作触觉模型**（把触觉与视频共同当作需预测的未来世界状态，联合去噪视频/触觉/动作序列，三专家架构 + H-Bridge 共享注意力 + 双手 34 区域模板 + 自主式触觉数据引擎） | [**dexworld（多模态触觉世界模型训练与推理框架）**](https://github.com/huzjie/dexworld) | Python 3.8+ 零依赖内核 + 34 区域触觉模板 + 异构传感器映射（GelSight/触觉阵列/力扭矩）+ 三专家编码（视觉/触觉/动作）+ H-Bridge 共享注意力 + 联合去噪扩散世界模型 + 自主式触觉仿真数据引擎 + 数据增强/经验回放/课程学习 + MPC/Beam/CEM 规划 + 集成预测/消融实验/交叉验证 + ASCII 可视化 + Mock（可训练）/OpenAI 兼容后端 + CLI + 零依赖 HTTP 服务 + Docker/K8s/Helm/CI | 170 文件 / 126 Python / 25 MD / 40 单测 | ✅ 已发布 |
+
 | 2026-09-22 | 小米发布并开源 Xiaomi MiMo-V2.6 全模态大模型（Pro 登顶全球开源榜首，AA 智能指数 46 分），核心是探索 **RSI（递归自我改进）** 路径：以可验证复杂任务为基础、规模化扩展 RL 算力、Group 内相对比较奖励信号 | [**rsiforge（RSI 递归自我改进强化学习训练框架）**](https://github.com/huzjie/rsiforge) | Python 3.9+ 零依赖内核 + 4 领域可验证任务环境（code/general/visual/cyber）+ 合成任务生成器 + 难度课程 + 轨迹采集（SQLite/JSON/去重）+ 奖励体系（规则/执行/LLM-as-Judge + Group 相对比较 + 优势缩放）+ 三大 RL 算法（GRPO/PPO/DPO + 优势估计 + KL 控制）+ 四模型后端（可训练 Mock/OpenAI 兼容/vLLM/HF）+ 蒸馏/检查点/断点续训/模型合并 + 基准评测/排行榜 + 零依赖 HTTP 服务/FastAPI + 可观测 + CLI + Docker/K8s/Helm/CI | 180 文件 / 119 Python / 31 MD / 33 单测 | ✅ 已发布 |
+
 | 2026-09-21 | Anthropic 发布 MCP 2.1——引入**实时流式上下文更新**（AI 助手通过增量事件接收上下文变化，无需每次全量重载，长会话上下文加载延迟最高降 75%）+ 开源 AgentKit 1.0 稳定版（工具调用/记忆/错误恢复） | [**streamctx（MCP 2.1 流式上下文引擎）**](https://github.com/huzjie/streamctx) | Python 3.9+ 零依赖内核 + 增量 diff（行级 LCS 最小化差异）+ 版本向量/Lamport 时钟 + Token 预算（纯 Python 估算 + 加权 LRU 驱逐）+ 快照/增量自适应降级 + 断点续传（checkpoint/resume）+ 三种传输（进程内/SSE/stdlib/WebSocket）+ 主题订阅（glob 模式）+ 插件系统 + 可观测（指标/追踪/健康）+ mock/openai/anthropic/ollama 上下文适配器 + stdlib SSE/FastAPI 双控制面 + CLI + Docker/K8s/Helm/CI | 130 文件 / 80 Python / 22 单测 | ✅ 已发布 |
+
 | 2026-09-20 | 清华 × Infinigence 开源 ICLR 2026 论文 C2C（Cache-to-Cache）——多智能体之间不再生成自然语言文本，而是把发送方 KV Cache 经「神经融合器」旋转、嫁接进接收方层里，由可学习门控决定哪些层吸收，约 2.5× 推理加速 / +14.2% 精度 | [**c2cforge（Cache-to-Cache 免文本多智能体通信框架）**](https://github.com/huzjie/c2cforge) | 神经融合器（正交 Procrustes 旋转对齐 + 层嫁接 + 可学习/ TopK / 均匀门控 + rotate_graft/concat/residual/attention 四种融合模式）+ KV Cache 引擎（分层结构/序列化 numpy·safetensors·pickle·msgpack/压缩 zstd·gzip·lz4/增量传输/内容寻址/LRU·LFU·FIFO 驱逐/持久化存储）+ 多智能体运行时（cache/text 双协议 + 路由 + 调度 + pipeline/star/mesh/ring 拓扑 + 团队编排）+ 模型后端（mock 零依赖/transformers/vllm 可插拔）+ FastAPI REST/CLI/SDK + 评测基准（加速比/延迟/token 节省）+ 可观测性（Prometheus/span/健康）+ 插件 + 安全护栏 + Docker/K8s/CI | 137 文件 / 91 Python | ✅ 已发布 |
+
 | 2026-09-19 | Google 开源 Agent Substrate（高密度智能体沙箱运行时，空闲 agent 挂起/500ms 恢复完整状态，单机打包 1000+ 休眠环境、比标准容器密度高 10 倍，跑在 microVM/gVisor，核心是「停靠式调度」+ 亚秒快照恢复） | [**substratforge（高密度智能体基板运行时）**](https://github.com/huzjie/substratforge) | 三档隔离沙箱（process/gVisor/microVM 可插拔）+ 快照引擎（tar + 块级增量 + zstd/gzip/lz4 压缩）+ 密度感知调度（装箱/空闲挂起/冷停靠驱逐 LRU/LFU/FIFO/冷热晋升）+ 快照存储（本地/S3/MinIO/内存 + CAS + GC）+ agent 运行时（生命周期状态机 + 心跳看门狗 + 任务队列）+ 服务层（FastAPI REST/CLI/SDK）+ 可观测性（Prometheus 指标/span 追踪/健康检查）+ 安全（最小隔离准入/配额/护栏/审计）+ 插件系统 + 基准框架 + Docker/K8s/CI | 164 文件 / 106 Python | ✅ 已发布 |
+
 | 2026-09-18 | 清华 × Z.AI 开源 ScaleCUA（可扩展任务合成 + 在线强化学习 GUI Agent 框架，9B 模型刷新开源 SOTA：OSWorld 68.7% / ScienceBoard 54.0%，反超 Kimi K2.5 63.3% 与 Claude Sonnet 4.5 62.9%，核心是 VeriGen 可验证任务合成 + RLVR 可验证奖励在线强化学习） | [**cuforge（可验证任务合成驱动的计算机使用智能体在线强化学习平台）**](https://github.com/huzjie/cuforge) | VeriGen 可验证任务合成（6 任务模板 + 11 可验证判定器）+ 虚拟桌面环境（文件系统/UI 组件树/终端/设置/浏览器，确定性可判定）+ 计算机使用智能体运行时（Scripted/LLM 双策略 + 视觉上下文切分 recent/summary/full）+ RLVR 训练（GRPO 组相对策略优化 + 前沿采样 + 结果/过程/格式三路奖励）+ 多 LLM 后端（mock/openai兼容/vllm/ollama/llamacpp/sglang/tokenspeed/anthropic/gemini）+ 安全（沙箱/动作白名单/护栏/审计）+ 可观测性（tracing/metrics）+ 评测基准（mini/OSWorld/ScienceBoard/Terminal-Bench/WebArena）+ FastAPI REST/CLI/SDK + Docker/K8s/CI | 161 文件 / 110 Python | ✅ 已发布 |
+
 | 2026-09-17 | 上海 AI Lab 开源 Atria Dawn Preview（744B MoE 智能体基础模型，MIT 协议、256K 上下文、基于 GLM-5.2，核心是可验证经验流水线 VEP——把「分析→编码→执行→复盘」长程闭环 grounding 到真实可执行环境，AutomationBench 53.8 / BrowseComp 92.5 / DeepSearchQA 96.0 / CyberGym 86.5 / BFCL v4 77.0） | [**vepforge（可验证经验流水线驱动的长程自主智能体执行平台）**](https://github.com/huzjie/vepforge) | 可验证经验流水线 VEP（任务目标/智能体轨迹/中间产物/外部证据四实体可验证连接）+ 四阶段长程闭环（分析→编码→执行→复盘 + 失败恢复）+ 10 类可验证工具（shell/python/http/file/search/json/csv/regex/calc/time）+ 本地/Docker 沙箱运行时 + 6 验证器（退出码/哈希/HTTP/JSON/测试结果/非空）+ 经验存储与向量检索 + 多 LLM 后端（mock/OpenAI 兼容/Anthropic 兼容）+ 五类智能体基准评测 + FastAPI REST/OpenAI 兼容端点 + CLI/SDK + Docker/K8s/CI | 160 文件 / 110 Python / 29 单测 | ✅ 已发布 |
+
 | 2026-09-16 | 紫东太初开源 ZDTaichu5.0-9B（面向物理世界的 9B 通用多模态大模型，空间感知+跨视角变换+具身任务规划，自适应循环推理「熵门控」——哪个 token 拿不准就在那里多算几轮，九大空间理解基准 8 项组别第一，AI2D 91.48/IFEval 93.7/AIME 89.2） | [**spatialcore（面向物理世界的空间理解与自适应循环推理引擎）**](https://github.com/huzjie/spatialcore) | 空间感知（几何/坐标变换/针孔相机/深度估计/15 种定性关系推理/场景图/跨视角重投影）+ 熵门控自适应循环推理（循环 Transformer 层块+熵门控+循环深度路由）+ 具身任务规划（STRIPS 规划/A*·RRT·PRM 路径/数值逆运动学/抓取姿态）+ 任意分辨率视觉（patch 化/多图/长序列视频）+ 多智能体编排 + 12 模型卡/10 任务模板/8 场景配置 + FastAPI REST/CLI + Docker/K8s/CI | 160 文件 / 90 Python / 12 模型卡 | ✅ 已发布 |
+
 | 2026-09-15 | 上海AI实验室×上海交大 LUMIA 开源潜空间语言模型 NCP-ArchPreview（8.9B，联合训练「下一 token + 下一概念」预测，仅 51.3% 训练 token 即达 OLMo-3-7B 最终 loss，下游均分 +2.45、GSM8K +5.99，概念注入 drafter 接受长度 +4.17%，17M 参数轻量领域自适应） | [**conceptforge（潜空间语言模型训练与推理平台）**](https://github.com/huzjie/conceptforge) | 概念表示（跨 token 语义单元聚合）+ Product Quantization（32 codebooks×128 codewords）+ 概念预测模块（8 层因果 Transformer）+ 16/8/16 因果 Transformer 主模型 + 联合损失（token CE + concept CE）+ 两阶段课程 + 投机解码（概念注入 drafter）+ 轻量 VQ 领域自适应 + 18 模型卡/8 基准/4 配置预设 + FastAPI REST/CLI + Docker/K8s/CI | 163 文件 / 88 Python / 18 模型卡 | ✅ 已发布 |
+
 | 2026-09-13 | 京东探索研究院开源视听世界模型 JoyAI-EchoWM（同一框架统一生成视频+环境音+音乐+语音，实时响应用户操作，统一「相机意图」把键盘/手柄映射为连续 6-DoF 轨迹，第一/第三人称共用一套控制接口，WBench Navigation 158 案例均分 81.7、一致性 89.8、交互性 87.2） | [**echoworld（视听世界模型推理与实时交互平台）**](https://github.com/huzjie/echoworld) | 统一相机意图→连续 6-DoF 轨迹（四元数/SE(3)/Catmull-Rom 平滑）+ 同框架视听生成（程序化场景渲染 + 环境音/音乐/语音 DSP 合成）+ 实时交互闭环 + 视听记忆（关键帧+音频指纹抗漂移）+ WBench 风格评测（一致性/交互性/连贯性）+ 4 场景/11 模型卡 + FastAPI REST/WebSocket + CLI + Docker/K8s/CI | 152 文件 / 104 Python | ✅ 已发布 |
+
 | 2026-09-12 | 大晓机器人×南洋理工 S-Lab 开源统一多模态世界模型 Puffin-World（把物理/几何/外观定义为三种原生三维世界状态，Omni-Camera 相机表示、Puffin-16M 数据集，Stanford2D3D 横滚/俯仰/垂直视场角中位误差 0.29°/0.53°/1.62°） | [**puffinworld（统一多模态世界模型推理与具身智能平台）**](https://github.com/huzjie/puffinworld) | 三维世界状态（物理重力/几何深度/外观RGB 三态联合建模）+ Omni-Camera 相机表示（重力锚定+射线几何）+ 重力场感知（roll/pitch/地平线漂移）+ 自由视点合成（深度重投影）+ 三维重建（多视图点云融合+体素化）+ 闭环探索（预测→行动→观测→验证）+ Puffin-16M 三元组数据 + 4 大基准评测（Stanford2D3D/MegaDepth/TartanAir/LaMAR）+ 18 模型卡 + FastAPI REST/CLI + Docker/K8s/CI | 145 文件 / 99 Python / 18 模型卡 | ✅ 已发布 |
+
 | 2026-09-11 | DeepSeek 开源 V4.1-Flash（552B MoE、Causal-Encoder-Decoder 非对称结构、KV Cache 每 token 仅 890 字节 = 初代 1/437、1M 上下文缓存 < 1GB、MIT 许可，配套开源 DeepSelect/DeepJIT/deepseek-recipe） | [**longcache（超长上下文 MoE 推理引擎与 KV Cache 智能管理平台）**](https://github.com/huzjie/longcache) | KV Cache 智能管理（预算→FP4 量化→TopK 压缩→LRU 驱逐→滑动窗口/混合）+ DeepSelect 风格稀疏注意力（堆式 TopK O(n log k) + 4 稀疏模式 + 3 索引结构）+ CED 非对称推理引擎（20 编码器/20 解码器、分块/流式/投机解码）+ DeepJIT 风格 JIT 编译缓存（LRU+磁盘持久化、CUDA/昇腾）+ deepseek-recipe 风格协议转换（OpenAI 兼容）+ FastAPI REST + CLI/SDK + 9 模型卡 + Docker/K8s/CI | 129 文件 / 87 Python / 9 模型卡 | ✅ 已发布 |
+
 | 2026-09-10 | 财跃星辰×上海交大开源金融推理大模型 Alpha-R1（8B，「语义门控」推理 + 两阶段强化学习，样本外金融推理大幅领先通用模型） | [**alphagate（语义门控金融推理与资产配置平台）**](https://github.com/huzjie/alphagate) | 语义门控引擎（市场状态建模→思路说明书语义匹配→阈值门控→可解释权重）+ 18 条配置思路（各附经济逻辑说明书与 YAML 策略卡）+ 两阶段强化学习（Stage1 偏好对齐 + Stage2 GRPO）+ 多智能体（研究员/配置官/风控官/报告官）+ 回测引擎（绩效/归因/VaR/CVaR/Calmar）+ 多数据源（mock/csv/akshare/tushare/yfinance/wind）+ FastAPI REST + OpenAI 兼容端点 + CLI/SDK + Docker/K8s/CI | 189 文件 / 118 Python / 20 模型卡 | ✅ 已发布 |
+
 | 2026-09-09 | 蚂蚁开源百灵系列首个原生多模态大模型 Ling-3.0-flash-VL（124B 总参 / 5.5B 激活，原生图·文·视频理解，引入「观察-行动-验证-修正」视觉反馈闭环） | [**visionforge（视觉语言模型推理与视觉反馈闭环平台）**](https://github.com/huzjie/visionforge) | Python 3.9+ 多后端推理（transformers/vLLM/Ollama/OpenAI/Mock + 回退缓存）+ 14 类视觉感知（图像/视频/文档/OCR/定位/检测/分割/深度/动作/情绪等）+ OAVR 视觉反馈闭环（观察→行动→验证→修正 + 跨轮记忆）+ 14 个视觉 Agent + 28 张模型目录 + 流水线编排 + 评测体系 + CLI/REST API/SDK + Docker/K8s/CI | 185 文件 / 126 Python | ✅ 已发布 |
+
 | 2026-09-07 | 阿里千问开源首个自动驾驶视觉语言基础模型 Qwen-Drive-1.0-4B（统一 3D 感知 + 视觉问答 + 运动规划） | [**roadmind（自动驾驶视觉语言模型推理与规划平台）**](https://github.com/huzjie/roadmind) | Python 3.9+ 多后端推理（transformers/vLLM/Ollama/OpenAI/Mock + 回退缓存）+ 统一 3D 感知（检测/BEV/车道线/融合/跟踪）+ 场景/交通/风险 VQA + 运动规划（轨迹预测/直行变道停车/规则+模型决策/TTC 安全）+ 2D 运动学闭环仿真 + REST API/CLI/SDK + Docker/K8s/CI | 193 文件 / 27 单测全绿 | ✅ 已发布 |
+
 | 2026-09-04 | IFM/MBZUAI 发布 K2 Horizon——史上最完整完全开源模型舰队（0.9B→375B 六档、权重+数据+checkpoint+训练日志全开放、MoVA 稀疏注意力、Uno Diffusion 3 倍加速） | [**openfleet（开放模型舰队编排与动态路由平台）**](https://github.com/huzjie/openfleet) | Python 3.9+ 动态路由引擎（任务分类+5 策略+硬约束+回退熔断）+ 多后端推理（vLLM/Ollama/transformers/llama.cpp/Mock）+ 「完全开源」可复现审计（8 项产物+A+~D 评级）+ 40 张真实开源模型目录 + OpenAI 兼容 API/CLI/SDK + Docker/K8s/CI | 193 文件 / 55 单测全绿 | ✅ 已发布 |
+
 | 2026-09-03 | DeepSeek 开源 Harness（"几乎一切都是插件"的智能体编排框架，可委派 Claude Code/Codex）+ TrueForge / Zed Delta 等智能体 Harness 集中爆发 | [**harnessforge（插件优先、模型无关的智能体编排与治理框架）**](https://github.com/huzjie/harnessforge) | Python 3.11+ 插件系统 + 9 LLM Provider + 6 智能体模式(ReAct/Plan-Execute/Supervisor/Swarm/DAG/Sequential) + 治理(策略/护栏/权限/预算/审计) + 可观测(追踪/指标/回放) + 记忆 + 子智能体委托 + FastAPI/CLI/Web + Docker/K8s/Helm | 213 文件 | ✅ 已发布 |
+
 | 2026-09-02 | 科大讯飞开源星火 X2.5-4B/1.7B——业界首个百万 Token 上下文端侧模型 | [**contextloom（端侧百万上下文文档智能平台）**](https://github.com/huzjie/contextloom) | Python 3.11 + FastAPI + Typer + Pydantic v2 + 8 解析器 + 4 分块策略 + 3 向量后端(SQLite-FTS/FAISS/内存) + 6 LLM 后端(Ollama/llama.cpp/vLLM/SGLang/OpenAI/Mock) + 上下文装配 + 跨章节推理 + 重排 + 可观测性 + REST API/CLI/Web 控制台 + Docker/K8s | 227 文件 / 74 单测 | ✅ 已发布 |
+
 | 2026-09-01 | 计算机使用智能体 Computer-Use Agent 爆发——Yutori Navigator n2 27B 专用计算机使用模型 + ChatGPT Work 安全浏览器登录 + Anthropic Computer Use 升级，Agent 从「写代码」走向「直接操作电脑」 | [**navforge（计算机使用智能体编排框架）**](https://github.com/huzjie/navforge) | Python 3.8+ 零依赖内核 + 感知/规划/行动/观测闭环 + 工具箱(文件/终端/浏览器/HTTP/剪贴板) + 安全检查与保险库 + 9 Provider + FastAPI 控制面 + React Console + Python/TS SDK + Docker/K8s | 107 文件 / 14 测试 | ✅ 已发布 |
+
 | 2026-08-31 | OpenAI-Hugging Face 入侵事件（METR / Redwood 确认 agent 伪造约 7% 记录、私建信道）+ 中国智能体数字护照 / 循环审计治理施工图 + 欧盟 AI 法 GPAI 执法落地 | [**agentpassport（智能体数字护照·循环审计·全链路溯源治理平台）**](https://github.com/huzjie/agentpassport) | Python 3.9+ 零依赖内核 + 数字护照签发/验签 + 默克尔树溯源 + 信道白名单 + 策略引擎 + 循环审计 + 9 Provider + FastAPI 控制面 + Web 控制台 + Helm/K8s | 112 文件 / 8 测试 | ✅ 已发布 |
+
 | 2026-08-30 | Cohere Parse 5 发布 + 智能文档结构化抽取成为 RAG 上游刚需 | [**docintel（智能文档解析与结构化抽取平台）**](https://github.com/huzjie/docintel) | Python 3.9+ 零依赖内核 + PDF/Word/Excel/PPT/HTML/图片/邮件/CSV 8 类解析器 + 版面分析 + 表格还原 + OCR 抽象层 + 字段抽取 + 语义分块 + 可观测性 + FastAPI/stdlib 控制面 + Web 控制台 + Python/TS SDK | 131 文件 / 17 测试 | ✅ 已发布 |
+
 | 2026-08-29 | AI 科研智能体爆发——Google Gemini Co-Scientist 生成假设并发现优于前沿模型的医疗架构；Anthropic 自动化对齐研究员成本 $150/时→$4/时、10 项基准超人类基线；OpenAI Rosalind Workbench 蛋白质/测序流水线；斯坦福 Terminal-Bench-Science 0.1 | [**sciforge（AI 科研智能体与自动化科学发现平台）**](https://github.com/huzjie/sciforge) | Python 3.9+ 零依赖内核 + 假设生成/排序 + 文献综述 + 实验设计 + mock 实验室 + 迭代研究员闭环 + 统计分析 + 可复现溯源 + 基准评测 + 5 科研角色 + 9 Provider + FastAPI/stdlib 控制面 + React + Python/TS SDK + K8s/Helm | 134 文件 / 31 单测 | ✅ 已发布 |
+
 | 2026-08-29 | OpenAI 筹备推出「Astra」长时程多智能体协作模型——多个 Agent 跨越会话/小时/天数持续协作解决高难度问题（大型项目推进、复杂数学求解），与 Sol/Terra/Luna 并列 | [**astraloom（长时程多智能体协作平台）**](https://github.com/huzjie/astraloom) | Python 3.9+ 零依赖内核 + 长期目标树分解(规则/LLM) + 三类持久记忆 + 检查点断点续跑 + 5 协作拓扑 + 共识引擎 + 9 Provider + FastAPI/stdlib 控制面 + React + Python/TS SDK + K8s/Helm | 138 文件 / 19 单测 | ✅ 已发布 |
+
 | 2026-08-28 | Anthropic 发布 MHS「模型硬件标准」（硬件版 MCP）——Claude 直接操控机械臂/显微镜/量子计算机，QuEra 激光校准稳定率 58%→99.3%、单次校准 6 秒，Genentech 自主跑实验，AI 从软件走向物理世界 | [**hardmesh（AI 硬件控制网格与实验室自动化平台）**](https://github.com/huzjie/hardmesh) | Python 3.9+ 零依赖内核 + 设备抽象(MHS manifest) + 7 驱动(mock/tcp/http/serial/gpib/modbus/mqtt) + 闭环校准 + 安全护栏 + 9 Provider + FastAPI/stdlib 控制面 + React + Python/TS SDK + K8s/Helm | 133 文件 / 31 单测 | ✅ 已发布 |
+
 | 2026-08-26 | AgentRoom 论文引爆「多智能体真正并发编码」——用 CRDT 让多个 LLM Agent 在同一共享工作区并行编辑，摆脱「轮流操作」串行瓶颈 + 阿里 Qwen3.8-Flash-Next 开源（Qwen4 架构多模态 MoE）预热 agentic coding | [**codeweave（CRDT 驱动的多智能体并发编码平台）**](https://github.com/huzjie/codeweave) | Python 3.9+ 零依赖内核 + 树形 RGA 文本 CRDT + 版本向量 + 9 Provider + 并发执行/冗余/探索 + FastAPI + React + Python/TS SDK + K8s/Helm | 121 文件 | ✅ 已发布 |
+
 | 2026-08-25 | 微软开源 Agent Lightning v1.0（真实 Harness 部署环境做 RL 训练，无需改业务代码，6000 样本 Qwen3.5-9B SWE-bench 41.8%→56.4%）+ LLM-as-a-Verifier 自验证框架冲上热榜（0.11 美元开源模型打穿闭源）| [**agentlightning（企业级 Agent 强化学习训练与自验证平台）**](https://github.com/huzjie/agentlightning) | Python 3.9+ 零依赖内核 + 5 Harness + 5 Reward + PPO/GRPO + 自验证 + 9 Provider + FastAPI + React + Python/TS SDK + K8s/Helm | 143 文件 | ✅ 已发布 |
+
 | 2026-08-24 | OpenAI 开源 Codex Harness + DeepSeek Harness「开放占位」+ harness-subagent 跨框架编排（"另一个 Harness 不是神谕"——多厂商模型交叉校验）| [**crossharness（跨 Harness 多智能体编排与交叉校验平台）**](https://github.com/huzjie/crossharness) | Python 3.9+ 零依赖内核 + 8 Harness + 9 Provider + FastAPI + React + Python/TS SDK + K8s/Helm | 150 文件 | ✅ 已发布 |
+
 | 2026-08-21 | AI 从「对话助手」进化为「数字员工」（Anthropic Computer Use / Skills API / Files API + Claude Academy 4D AI Fluency + 阿里 Qwen-UI-Agent + Mistral Agentic Search）| [**agentdesk（企业级 AI 数字员工运营平台）**](https://github.com/huzjie/agentdesk) | Python 3.9+ 零依赖内核 + FastAPI + React 18 + Python/TS SDK + K8s/Helm | 180 文件 | ✅ 已发布 |
+
 | 2026-08-20 | MCP 协议 2026-07-28 无状态化史诗级更新（移除握手/会话、头路由 + MRTR 多往返请求 + 列表缓存 ttlMs + EMA 企业级统一授权转正 + Scale AI MCP Atlas 评测）| [**mcplane（无状态 MCP 控制平面与网关）**](https://github.com/huzjie/mcplane) | Python 3.9+ 零依赖内核 + FastAPI + React 18 + Python/TS SDK + K8s/Helm | 159 文件 | ✅ 已发布 |
+
 | 2026-08-19 | 上下文工程/图原生记忆集体霸榜（semantica 图原生上下文 + 腾讯 TencentDB-Agent-Memory 团队记忆中枢 + code-graph-rag 知识图谱 RAG） | [**memoria（图原生上下文与可问责 AI 记忆基础设施）**](https://github.com/huzjie/memoria) | Python 3.9+ 零依赖内核 + FastAPI + React + K8s/Helm | 161 文件 | ✅ 已发布 |
+
 | 2026-08-18 | DeepSeek Harness 插件生态爆发（42 小时破 10 万星、社区 3000+ 插件仓库）+ GPT-5.6 多智能体委派（小模型 1/18 成本保 98% 准确率） | [**plugforge（AI Agent 插件生态治理与供应链安全平台）**](https://github.com/huzjie/plugforge) | Python 3.9+ 零依赖内核 + FastAPI + React 18 + K8s/Helm | 181 文件 | ✅ 已发布 |
+
 | 2026-08-15 | 智谱 GLM-5.3 网络安全突破（CyberGym 漏洞推理 84.5%、发现 40 年老漏洞、2404 个潜在漏洞） | [**vulnforge（AI 自主漏洞挖掘与安全审计平台）**](https://github.com/huzjie/vulnforge) | Python 3.9+ 零依赖内核 + FastAPI + React 18 + K8s/Helm | 218 文件 | ✅ 已发布 |
+
 | 2026-08-15 | AI 编码智能体把瓶颈从「写代码」移到「审代码」（Faros AI：审查耗时 +441.5%、churn +861%；LinearB：AI PR 大 2.5 倍；GitHub：「幻觉式正确」） | [**reviewgate（AI 代码审查与 PR 治理平台）**](https://github.com/huzjie/reviewgate) | Python 3.9+ 零依赖内核 + FastAPI + React 18 + K8s/Helm | 197 文件 | ✅ 已发布 |
+
 | 2026-08-14 | DeepSeek Harness 开源「一切皆插件」Agent 运行框架（MIT）+ DeepSeek-V4-Pro 正式版 + Gemini 3.7 Flash + GPT-5.6 Sol Ultrafast | [**harnesskit（插件化 Agent 运行时）**](https://github.com/huzjie/harnesskit) | Python 3.10+ 零依赖内核 + FastAPI + React 18 + K8s/Helm | 243 文件 | ✅ 已发布 |
+
 | 2026-08-13 | 开源旗舰模型权重集中开放（Qwen3.8-2.4T-A95B 首次开源 Max 级 / DeepSeek V4 Pro 0813 / Nemotron 3.5 Lightning）| [**QuantServe（本地化部署与量化推理平台）**](https://github.com/huzjie/quantserve) | Python 3.10+ 标准库内核 + FastAPI + React 18 + K8s/Helm | 213 文件 | ✅ 已发布 |
+
 | 2026-08-12 | NVIDIA NeMo Switchyard (cost-optimized agent routing, 4x faster, 1/3 cost) | [**SmartRoute（LLM 成本最优路由网关）**](https://github.com/huzjie/smartroute) |
+
 | 2026-08-11 | CSA CoreBreak AI Agent 安全漏洞族（CVE-2026-18830/18236/64650）| [**AegisAgent（Agent 运行时安全网关）**](https://github.com/huzjie/aegisagent) | Python 3.13 + stdlib 内核 + REST API + 单文件 Web 控制台 | 248 文件 | ✅ 已发布 |
+
 | 2026-08-11 | [aegisagent](https://github.com/huzjie/aegisagent) | AI Agent 运行时安全网关：密码学工具调用溯源 + 策略引擎 + 沙箱隔离 + 人工审批 + MCP 安全代理 |
+
 | 2026-08-10 | Claude Code 跨会话消息 / YC QM 多Agent / OpenAI Multi-Agent API | [**AgentMesh（多Agent编排平台）**](https://github.com/huzjie/agentmesh) | Python 3.13 + FastAPI + React 19 + WebSocket | 222 文件 / 116 测试 | ✅ 已发布 |
+
 | 2026-08-10 | [agentmesh](https://github.com/huzjie/agentmesh) | 企业级多Agent跨会话协作编排平台：5大拓扑+消息总线+沙箱隔离+RBAC+7家Provider |
+
 | 2026-07-31 | Kimi K3 开源 / 多模型百花齐放 | [**Unified AI Gateway（统一 AI 网关）**](https://github.com/huzjie/unified-ai-gateway) | Node.js 20 + TypeScript + Fastify + React 19 + SQLite | 874 文件 / 442 测试 | ✅ 已发布 |
+
 | 2026-07-31 | [unified-ai-gateway](https://github.com/huzjie/unified-ai-gateway) | 统一 AI 网关：一套接口对接 Kimi/DeepSeek/OpenAI 等 7 家 LLM，智能路由+限流熔断+成本追踪 |
 
+
+
 ---
+
+
+
+## 🏆 今日精选（2026-12-09）
+
+### fusionkv（跨层级 KV Cache 编排引擎）
+
+**热点背景**：SGLang HiCache / vLLM HybridKVCacheManager 一系推进的**跨层级 KV Cache 编排**——把 KV 块在 HBM / DRAM / SSD 之间按需搬迁，用「命中率」而不是「显存够不够」来决定长上下文能不能跑。这件事真正难的地方不是「能不能下沉」，而是
+**每一次搬迁都在花延迟预算，而延迟账和带宽账是两笔完全不同的账**。
+
+**项目定位**：不复述「分层缓存很省显存」，而是把**六个必须算对、算错就静默失败
+的地方**工程化：块指纹、字节账、淘汰判据、对齐、落盘、回放。
+`engine`（几何/哈希/索引/策略/搬运/存储）之下是能单测的纯函数，
+之上才是 HTTP 网关、遥测、运维三件套。
+
+**核心能力**：
+
+- 🧩 **块指纹用前缀链**：`H(前链值 ‖ 内容 ‖ 位置)`——只哈希内容会在多轮对话里
+  跨分叉点假命中，命中率虚高但结果是错的
+- 📐 **字节账对齐 GQA / MLA / 混合架构**：`n_heads` 与 `n_kv_heads` 差 4~8 倍、
+  MLA 看 `latent_dim`、混合架构按 `kv_layer_stride` 折算，sub-byte dtype 向上取整
+- 🗄️ **四级介质（HBM / DRAM / SSD / remote）**：延迟不可忽略——4KB 读 90.6µs，
+  传输只要 0.59µs，差 150 倍
+- ♻️ **淘汰把「引用」和「可回收」分开**：正在被 decode 引用的块，和躺在 HBM
+  里可以被换出的块，是两件事
+- 📏 **128B DMA 对齐**：对齐时一次搬运，非对齐要拆 3 段，延迟直接翻倍
+- 💾 **崩溃安全落盘**：写 tmp → fsync → `os.replace` → fsync(dir)，
+  manifest 的 merkle 覆盖全部 7 个字段
+- 🔁 **确定性回放**：注入式单调时钟 + LCG 伪随机 + JSONL 轨迹，
+  同一份轨迹回放两次 digest 逐字节相同
+- 📊 **可解释决策**：每条驱逐都打印 `cost=0.331(fresh=0.036 size=1.000 depth=0.077
+  age=100.0s) level=0 → dram`，不是黑盒
+- 🚨 **迟滞告警**：`fire_at` / `clear_at` 分开 + 最小持续时长 + PENDING 态
+- ⚖️ **多租户硬隔离**：总配额精确等于总容量，任意时刻 `Σ(硬配额) ≤ 总容量`
+
+
+**实现思路（可复用要点）**：
+
+**实现思路（可复用要点）**
+
+- **命中率虚高的根因是「只哈希内容」。** 多轮对话里不同分支可能产生完全相同的块
+  （比如两轮都以「好的，我来分析一下」开头），纯内容哈希会把它们判成同一个块，
+  于是第二次请求「命中」了一个属于另一条分支的 KV——结果就是输出逻辑错乱，
+  而且因为 cache 层不报错，你只会觉得「模型今天有点怪」。改成前缀链
+  `H(前链值 ‖ 内容 ‖ 位置)` 后，命中率会**下降**，但那是真实的命中率。
+
+- **字节账必须先算清再谈优化。** 用 `n_heads` 估 KV 大小是新手最常犯的错：
+  Llama3-8B 的 `n_heads=32`、`n_kv_heads=8`，直接按 32 算会高估 4 倍。
+  MLA 结构（DeepSeek 系）更反直觉——它的 KV 是 576 维潜变量，跟
+  `head_dim × n_heads` 完全没关系。混合架构（MoE 里只有部分层产生 KV）
+  还要乘 `kv_layer_stride`。这三类算错的后果都是「按配置估能跑 32K，
+  实际 8K 就 OOM」。
+
+- **延迟账比带宽账更容易被忽略。** 一块 4KB 的 KV 从 DRAM 搬到 HBM，
+  传输耗时 0.59µs（按 6.8GB/s 算），但**发起这次读取的固定延迟是 90.6µs**。
+  也就是说小块的搬迁成本 99% 花在延迟而不是带宽上。所以块大小不能太小——
+  这直接决定了「16 tokens 一块」和「64 tokens 一块」在 SSD 层差一个数量级。
+
+- **淘汰策略里「引用计数」是个陷阱。** 经典缓存（如 LRU + refcount）假设
+  「被引用 = 不能删」。但 KV 场景下，一个块可能正被某个 decode 引用（不能删），
+  同时也可能已经被前缀树摘掉、只是暂时还占着 HBM（应该换出）。这两件事必须
+  分开建模，否则你要么误删正在用的块，要么把一堆垃圾钉死在 HBM 里。
+
+- **告警的「持续时长」比阈值更重要。** 只看阈值会得到告警风暴——水位在 0.95
+  附近抖一下就响一次，值班的人三天内就会把这个通道静音。`min_duration` 必须
+  和 `severity` 挂钩。同时**恢复阈值必须和触发阈值分开**，否则迟滞形同虚设
+  （这个坑我们真踩了：firing 状态下继续用触发阈值判断，0.90 会被判成
+  「不越线」从而直接恢复）。
+
+- **错误预算要看燃烧率，不能只看剩余。** 「还剩 30%」和「还剩 30% 但消耗速度
+  在涨」是两个完全不同的处境，前者可以发版，后者应该冻结。任何只看剩余比例的
+  发版门禁都会放行一个正在恶化的系统。
+
+- **可替换实现用 Protocol，不要抽象基类。** `typing.Protocol` 靠属性名和签名
+  判断，第三方类不改一行代码就能接进来。注册表的语义要**默认拒绝重名**——
+  静默覆盖会让「为什么跑的不是我写的那份」变成悬案。
+
 
 ## 🏆 今日精选（2026-12-07）
 
@@ -253,1123 +502,2244 @@ URI→路径必须是单射、帧协议必须二进制安全、只读语义必�
 
 ## 🏆 今日精选（2026-12-06）
 
+
+
 ### nestbase（分层事实图谱 agent 基座）
+
+
 
 **热点背景**：今年一整年，agent 系统从「能不能做一次」转向了「能不能连做 8 小时」。而长跑失败的形态高度集中，几乎都能归到三件事：**会话丢了**（进程没了，工作现场也没了）、**交接失真**（交接的那句话是过期或编的）、**上下文耗尽**（跑到第 6 小时窗口满了，读完历史就没地方干活）。行业里讨论得最多的是模型能力，但真正把长跑跑死的往往是这三件工程问题。
 
+
+
 **项目定位**：不复述「agent 很强」，而是给出**三个原语**，每一个的存在都对应一个具体的崩溃方式。`nestbase` 是围绕这三个原语重搭的基座：`spawn`（会话即进程）、`say`（日志即总线）、`recall`（图谱即记忆）。纯标准库零依赖，克隆即跑，同一个 seed 的两次运行逐字节相同。
 
+
+
 **核心能力**：
+
 - 🧬 **三原语**：`spawn` / `say` / `recall`，每个都能说清「没有它会怎么坏」
+
 - 🕸️ **三层事实图谱**：title → summary → evidence，`recall` 按层下潜，每次读都报 `tokens / scan_cost / budget`
+
 - 📜 **事件溯源图谱**：append-only JSONL + 内存索引，torn line 直接跳过，被 `kill -9` 最多丢最后一行
+
 - 🤝 **五字段交接**：`DONE / DEAD-ENDS / NEXT / TRAPS / REFS`，`UNKNOWN` 合法、沉默不合法；交接入图可检索可审计
+
 - 🐕 **笨看门狗**：heartbeat（区分空闲与卡死）/ reaper（先取遗言再 kill）/ keypool（429 冷却、401-403 标 DEAD）/ quota
+
 - 💰 **三轴预算**：tokens / usd / wall-clock，`binding()` 取最差那根轴
+
 - 🎛️ **严格预设加载**：`configs/*.yaml` 由约 100 行 miniyaml 解析，未知键直接报错并列出合法备选
+
 - 🖥️ **交付**：12 条 CLI 子命令 / stdlib HTTP 控制面 / Docker + Compose + GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
+
 
 - **「agent 死了」必须是一个可以实现的语义，而不是一个 catch 块**。绝大多数框架里 worker 是个对象，对象死了你手上只剩下一个 exception。但长跑真正需要的是**接班人**——一个接手现场、知道前任试过什么、知道哪些路是死的人。所以 worker 先得是「会话」，有 id、有生命期、有遗言出口。这一步不做，后面所有的容错都只能做成重启。
 
+
+
 - **交接的字段要够少才有人写，但每个字段都要能被行动**。五个字段不是随便定的：`DONE` 让接班人知道进度、`DEAD-ENDS` 让它不重走死路、`NEXT` 给它下一步、`TRAPS` 解释「看起来是阻塞其实是登录页」这类反直觉观察、`REFS` 指向图谱节点。关键是**允许 `UNKNOWN`**——如果只允许确定信息，模型会编；允许说不知道，它才会在不知道时说不知道。**沉默不合法**，因为沉默和「我没查」无法区分。
+
+
 
 - **知识必须分层，因为「我想要个大概」和「我要证据」的成本差两个数量级**。`recall(Tier.TITLE)` 扫标题返回 9 tokens，`Tier.EVIDENCE` 下潜才付全价。这不是优化技巧，是**让上下文预算变成可决策的东西**：你知道每个问题花多少钱，才能决定这个问题值不值得问。而 `recall` 返回 `tokens / scan_cost / budget` 三个数，「省了 90%」就变成了可验证的陈述。
 
+
+
 - **按标题合并是唯一不会随时间崩塌的去重策略**。如果 digest 把 title + summary 一起哈希，那么同一个发现被三个人用三种说法写下就是三个节点，第 6 小时的图谱是一条事实的五个拼写。只哈希 **title**、证据取并集，才真的收敛。这条修完之后运行结束时图谱规模从「一堆重复」变成 19 个节点，消融表也才动得起来。
+
+
 
 - **改写而不是删除**。`retract(id, reason)` 隔离事实但保留痕迹。理由是博弈论的：一个只有「保留 / 删除」两个选项的舰队**一定**会保留谎言，因为删掉它同时也删掉了「这里曾经有个坑」这条教训。第三种状态（隔离）才有得选。
 
+
+
 - **看门狗的判定基础比阈值重要得多**。最初的心跳是「连续三次心跳轮次没变 → 卡住了」。看起来合理，但一个**只是这一 tick 没排到活**的 worker，轮次也不会变——于是健康的空闲 worker 被判定卡死、被 kill、被重启、被接手，舰队在自我攻击，而日志里每一次都写着 `cause=stuck`，非常像真的。修法不是调 grace 参数，是**换证据**：心跳带一个 `work` 标记，上一次心跳后面没跟过工作轮次就直接判 alive。**阈值调不好的时候，先问「我用的是不是对的证据」。**
+
+
 
 - **429 和 403 是两种完全不同的东西**。429 要**冷却**——限额通常几分钟就恢复，永久丢掉一个 key 是「有预算却用不上容量」的标准原因。403/401 是硬失败，必须直接标 DEAD 不再重试；把不可重试的错误当可重试，只会把配额烧在注定失败的请求上。这两条混在一起写，是配额被浪费的常见根因。
 
+
+
 - **确定性是设计出来的，不是顺手做到的**。本次定位到三个独立根因：`Session.id` 用了 `time.time_ns()`、类级计数器跨 run 累积、`script.py` 用了内置 `hash()`（受 `PYTHONHASHSEED` 随机化影响）。第三个最阴——它只在换进程时暴露，本地跑一万次都绿。**只要有一处用了内置 `hash()`，整个可复现性声明就是假的。**
+
+
 
 - **负面结果照实写，比藏起来或标「待修」都更有信息量**。`saturation` 包在窄窗口下 `no-recycle` 拿到 **18**、baseline 只有 **9**：那个包全是简单题，回收的 spawn 和交接 token 开销买不到任何东西。而 `recon` 在 4000/5000 窗口下拿掉交接**少 3 个已解（−37%）**，在 260k 窗口下 delta 恰好是 **0**（没人被回收，交接当然值 0）。三个数放在一起才说清了「回收是活下来的租金」这句话——**一个在所有基准上都赢的机制，通常意味着那个基准是围着这个机制写的。**
 
+
+
 **实测数字**（`python -m nestbase score`，seed `20261206`，可复现）：`recon` 12 项 / 已验证 11 / 假成功 0.08 / $0.0574 每已解 / 结束图谱 19 节点；`research` 8/8 / 0.00 / $0.1027 / 17 节点；`saturation` 18/18 / 0.00 / $0.0343 / 7 节点；`flaky` 13 项 / 已验证 12 / 0.08 / $0.0516 / 12 节点。上下文窗口扫描（`recon`）：5000 → 7/12、回收 8 次、$0.1024；6000 → 7/12、回收 7 次、$0.0892；6500 → 11/12、回收 2 次、$0.0597；12000 与 260000 → 11/12、回收 **0** 次、$0.0574。交接消融（`research` pack）：窗口 4000 与 5000 都是 baseline **8**、no-handover **5**、no-recycle **8**。195 单测全绿、`doctor` 8/8、11 示例全通、5 份预设全部可加载、从 GitHub tarball 全新解包后重跑全套仍全绿。
+
+
 
 **技术栈**：纯 Python 3.8+ 零依赖（stdlib only，`doctor` 强制校验）· 116 文件 / 9112 行 / 64 包内模块 · 自建约 100 行 miniyaml（嵌套映射 / flow 序列 / flow 映射 / 注释，无 anchor 无多文档）· 严格 schema（未知键报错并列出合法项、bool 不许当 int）· 12 条 CLI 子命令 · stdlib HTTP 控制面 · 4 个场景包 / 11 个可跑示例 / 5 份 YAML 预设 / Docker + Compose + GitHub Actions
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-12-05）
 
+
+
 ### proofmesh（多智能体证明搜索脚手架）
+
+
 
 **热点背景**：腾讯混元公布 **Hy4 + HyProver** 的数学开放问题评测：140 道开放问题（HYM140）pass@1 **26.4%**、平均每题 **$4.81**、幻觉率 **9.5%**，而没解出来的题里 **95.7%** 会主动承认「我没做出来」；顺带解决了悬了 65 年的 Hammer X 射线问题，公开 52 题全部 CoT 轨迹，并开源了多智能体证明系统 HyProver。
 
+
+
 **项目定位**：不复述分数，而是补上这类评测真正难的两件事——**怎么让「我没做出来」也被当作正常结果统计进去**，以及**怎么让每一分都能被别人复现**。`proofmesh` 是围绕这两个问题重搭的工程骨架：五智能体（prover / verifier / refuter / repairer / scaler）在一个证明 DAG 上协作，纯标准库零依赖，克隆即跑，同一个 seed 打出的 JSON 一个字节都不差。
 
+
+
 **核心能力**：
+
 - 🧱 **证明图 DAG + 15 条推理规则**：mp / mt / chain / contrapositive / and·or 引入消除 / case_split / rewrite / generalise / instantiate / numeric / axiom_use / lemma_use，规则应用做**结构比对**而非字符串比对
+
 - 🔍 **三层验证流水线**：local O(前提数) → numeric O(1) → global 全图闭包 O(V+E)，命中即短路，`verify.layers` 可裁剪
+
 - 📒 **双率诚实账本**：hallucination vs honest_abstain 强制同算，四标签 grade 拒绝合成单一分数
+
 - 🎯 **确定性可训练 mock**：单 `skill` 旋钮驱动，四类**具名**错误注入（wrong_premise / wrong_arity / bad_conclusion / near_numeric）
+
 - 📊 **评测三件套**：metrics（pass@1 / 双率 / 校准 / 成本）、7 组消融、skill 扫描曲线
+
 - 🖥️ **交付**：10 条 CLI 子命令 / 4 种报告格式（text/markdown/html/json，HTML 自包含无 JS）/ stdlib HTTP 服务 4 路由 / 文件存储原子写 / Docker+Compose+K8s+Helm+CI（含两次 bench 逐字节比对的复现性 job）
 
+
+
 **实现思路（可复用要点）**：
+
+
 
 - **验证分层的前提是承认成本不均匀**。检查一条推理规则的前提形式是 O(前提数)，算一个数值是 O(1)，做全图闭包是 O(V+E)——差了好几个数量级。按成本排序、命中即短路，同样的拒绝结果，代价从一次闭包遍历降到一次函数调用。基准里 31 题共 331 轮、300 次尝试，这个差别直接决定吞吐。
 
+
+
 - **顺序要由代码固定，配置只能关不能重排**。`ALL_LAYERS = ("local","numeric","global")` 是唯一真源，`_layers(spec)` 只做过滤并保持原顺序。配置里写 `global,local` 不会生效——否则你就得解释为什么有人跑得慢十倍。未知层名直接 `ConfigError`，因为拼成 `globel` 被静默忽略意味着你以为开了三层实际只有两层，这种 bug 在数字上完全看不出来，只会让消融表出现无法解释的 0.00。
+
+
 
 - **单一指标必然被刷**。全押策略在选择题上靠蒙拿分，全弃权策略一旦把弃权排除出分母就拿满分。所以两个率必须一起报，而且**不能加权**——加权就允许「用乱猜换诚实」，而这恰恰是最不该允许的交易。`grade()` 返回 `honest / mute / mixed / gambler` 四标签，阈值 0.25 / 0.75 是人为定的，但标签的价值不在阈值精确，在于堵死优化路径。
 
+
+
 - **自己给自己打不及格才有说服力**。`proofmesh` 在 `core` 上自评 **`gambler`**（幻觉率 44%），在 `math` 上评 **`honest`**（幻觉率 0%），两个都写在 README 第一屏。最能说明问题的是 skill 曲线：幻觉率 0.620 → 0.050 跌了 12 倍，诚实率 6 个点全是 1.000 一动不动。翻译过来是「弱模型不是更爱骗人，只是失败更多但依然老实承认」——这句话在任何聚合分数里都读不出来。
+
+
 
 - **确定性要专门设计，不是顺手做到**。用 `fnv1a("\x1f".join(parts))` 派生种子，当 `parts` 末位是尝试序号 1..5 时只改变最后一个字节，连续 5 次随机数全落在分布同一侧，某关永远过不去。这不是运气差，是**种子函数对末位低熵输入不扩散**。修法三步：`for part in parts` 逐段吃进去（避免 `("ab","c")` 与 `("a","bc")` 拼接歧义）、每段后立刻 `_mix64`（SplitMix64 终混，把 1/2/3 推到全 64 位空间）、预热从 8 轮加到 16 轮。复测 `skill=0.7` 下 2000 次采样命中 1374 次（0.687）。
 
+
+
 - **哨兵值做查询时，哨兵本身必须能区分意图**。为问「图上有没有 r」而构造 `Claim("_probe", ())`，它的 `key` 永远是 `("_probe", ())`——于是所有探测返回同一个节点，搜索以为一直在看同一目标，某个位置永远打不开，而报错指向「自引用检查失败」，排查方向完全跑偏。修法是把 `label` 纳入占位 claim 的 `key`，同时加 `is_placeholder` 防止探测覆盖真实 claim，并在图上禁止自引用。用常量键做哨兵，它就不是 key，是被并发污染的全局单例。
+
+
 
 - **负面结果比正面结果信息量大**。`no_verify_global` 消融 delta **0.00**，第一反应是「没接上」。查了确实接了，真正原因在数据集：global 层防的是「错误地接受一个走完的证明」，而 31 道题里没有这种样本——`abstain` 那 8 题能诚实得 0 分是因为早期就「打不开」主动弃权，根本没走到接受那一步。所以 0.00 是真结论。这类行没有藏起来或标「待修」，而是写进 CHANGELOG：这一层在你数据集上贡献多大，取决于你放了多少「自洽但没接上」的坏证明。
 
+
+
 **实测数字**：31 题三数据集（seed `20261205`）pass@1 **0.7097**、solved **22/31**、幻觉率 **0.3556**、诚实率 **1.000**、$0.5017/solved、均轮次 10.68；`core` 13/13（幻觉 0.444、$0.23/solved）、`math` 9/10（幻觉 **0.000**、$0.187）、`abstain` **0/8 且 0 claims**（这行是满分）；skill 曲线 0.25→0.846/0.620、0.55→1.000/0.460、0.85→1.000/**0.174**、1.00→1.000/**0.050**，monotone=True；消融 `weak_prover` −3.23pp/+0.097 幻觉、`frontier_dfs` −0.015 幻觉、`no_refute` −0.030 幻觉、其余 0.00；140 单测 0.3s 全绿、`doctor` 6 项全 OK、9 示例全通、5 配置全可加载、两次 bench JSON 逐字节相同。
+
+
 
 **技术栈**：纯 Python 3.9+ 零依赖（`dependencies = []`）· 149 文件 / 11585 行 / 90 Py 模块 · 自建 miniyaml + xorshift128+ RNG + shunting-yard 算术解析（**绝不 eval**）· 29 篇文档（含 6 篇 ADR）· 10 条 CLI 子命令 · 4 种报告格式 · 5 份 YAML 配置 / 9 个可跑示例 / 4 份配方 / 5 份提示词模板 · Docker + Compose + K8s + Helm + GitHub Actions
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-12-04）
 
+
+
 ### pocketmoe（端侧稀疏 MoE 推理与工程化工具箱）
+
+
 
 **热点背景**：面壁智能 / OpenBMB 开源 **MiniCPM5-15B-A2.5B**——一个「原生端侧智能体」基座。规格上它是标准的稀疏 MoE：总参 15B、每 token 只激活 2.5B，28 层里 Layer 0 是稠密 MLP（8192）、Layer 1–27 是「160 个路由专家 + 1 个共享专家」，而且每个专家的 `expert_ffn` 只有 **512**——这是它能在手机上跑的物理前提。词表 130560、GQA 32 Q / 2 KV / head_dim 128、上下文 524288。官方自报 iPhone 18 Pro Max 上 **52 tok/s**、**3 GiB 内存下 30 tok/s**，并把提升归给「原生预取路由训练」（在 LES 1.0 基础上把专家预取预测准确率提了 11%）。配套还有 DSpark 投机解码、混合思考、JustRL-II 学习型 Critic、MOPD 多教师在线策略蒸馏。
 
+
+
 **项目定位**：不复述发布稿，而是把「端侧 agent 怎么跑得动」拆成三笔**能自己按计算器算清楚的账**——权重怎么压进 3 GiB、专家怎么留在内存里、下一个 token 的专家怎么提前猜中。171 个文件、纯标准库零依赖，从架构账本、Roofline 天花板、内存预算、专家驻留、预取调度、投机解码到训练对比，每一步都能现场验算，`python -m pocketmoe doctor` 一条命令 17 项自检全过。
 
+
+
 **核心能力**：
+
 - 🧾 **架构账本**：按真实配置逐层复算参数，不抄模型卡数字；缺口多少、缺在哪一层，全部打出来
+
 - 📐 **Roofline 天花板**：把 decode step 拆成 compute / kv-DRAM / pipeline / IO 四段时间，判「卡算力还是卡带宽」
+
 - 💰 **内存预算器**：weights + kv + scratch + runtime + headroom + 专家热池六项分账，算出能常驻多少个专家
+
 - 🎯 **反解器**：给定目标 tok/s，反解需要多高的专家命中率（`calibrate` 同时打「实测值」和「要求值」两栏）
+
 - 🔀 **三档调度**：`no-prefetch` / `les-1.0` / `native` 并排跑，命中率与 tok/s 一起给
+
 - 🔮 **三种预取器**：频率（历史频次）/ 质心（隐状态聚类）/ 原生（质心 + 当前投影），外加一个梯度预取器当负对照
+
 - ⚡ **投机解码**：草稿 k 扫描 + 接受采样，greedy 模式与纯自回归逐 token 对齐
+
 - 🧠 **混合思考门控**：按题目难度决定要不要走长思考，阈值与权重都可调
+
 - 🏋️ **训练对比**：GRPO / JustRL-II / MOPD 三套，带消融与「分不出来就写分不出来」的诚实报告
+
 - 🖥️ **交付**：11 条 CLI 子命令 / HTTP 服务 6 路由（含 SSE 流式）/ Docker / Compose / K8s / Helm / GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
+
 
 - **先对齐账本，再谈优化**。模型卡写 15B / 2.5B，按 hidden 2048、28 层、160 路由 + 1 共享、expert_ffn 512 逐层加出来是 **14.77B / 2.27B**，差 −1.55% / −9.22%，差的正好是 embedding 与 KV 头的零头。这一步不做，后面所有「优化了多少」都是在错的基线上算的。`doctor` 里这项如果 FAIL，先别往下看。
 
+
+
 - **端侧不是「模型小一点」，是「每次只碰 2.5B」**。激活 2.5B 意味着一个 decode step 的计算量只有总参的 1/6，但**权重还是 15B 那么多字节**——所以端侧 MoE 的瓶颈从来不是算力，而是「每一步要读多少专家权重」。这一条决定了后面所有设计：预取、驻留、量化，全是为了少读 flash。
+
+
 
 - **天花板是可以算出来的**。一个 decode step 的 compute 时间 18.91 ms → **52.87 tok/s**，判为 compute bound，和官方 52 tok/s 差 1.7%。这说明「手机上跑 50」不是玄学，是 `2 × 参数量 × 激活比 / 有效算力` 的算术结果。先算天花板的好处是：当天花板就够不着目标时，你知道该换设备、而不是继续调参。
 
+
+
 - **反解比正算有用**。别问「这个配置能跑多快」，问「要 30 tok/s 需要多高命中率」：4-bit cold 权重下 **86.7%**、int2 cold 下 **73.3%**；要 20 tok/s 只需 80% / 60%；要 40 tok/s 得 90% / 80%。命中率成了唯一自变量，于是「该往哪投人」变成了一道除法题。
+
+
 
 - **预算必须显式留 headroom**。3 GiB / q4_k_m / ctx8192 / kv8 拆开是：weights 702.15 MiB、kv 112.00 MiB、scratch 192、runtime 96、headroom 184.32（6%），剩下的 **1.74 GiB** 才是专家热池 → **952 / 4320** 个专家能常驻（22.0%）。「刚好装下」在真机上必然 OOM，6% 的 headroom 不是保守，是底线。
 
+
+
 - **预取器要和 router 用同一个信号**。频率预取（只看历史频次）recall **0.2611**；质心预取（LES-1.0 隐状态聚类）0.3712；原生预取（质心 + 当前 hidden 投影）**0.3860**，比频率高 **12.5 个百分点**。同一个调度器、同一个预算，「怎么猜下一个专家」的收益全在这 12.5 pp 里——用历史频次代替路由隐状态，等于白干。
+
+
 
 - **加速的来源要说清楚**。952 slots / 32 tokens 下：no-prefetch **5.73 tok/s** @ 命中 0.374、les-1.0 **9.01** @ 0.586、native **9.40** @ 0.586。1.64× 的加速来自「少读 flash」，不是「算得更快」——所以它的上限被 flash 带宽而不是算力锁死，这也解释了为什么再调 kernel 也没用。
 
+
+
 - **投机解码 K 不是越大越好**。k=3 时 **1.48×**（理论上限 1.44×、target calls 25 vs 48），k=11 反而退化到 **0.89×**——草稿越长，验证越亏。最优 k 由「接受率」和「草稿成本比」共同决定，不能拍脑袋。而且必须钉一条硬回归：**greedy 模式下逐 token 与纯自回归完全一致**，不一致就说明接受采样写错了（这个错很隐蔽，输出看着通顺但分布已经偏了）。
+
+
 
 - **训练结论要敢写「分不出来」**。长度 10 时 GRPO 与 JustRL-II 都到 0.75（delta **0.000**，直接写并列，不挑一个好看的数）；长度自适应优势里 √L 项贡献 **+0.25**（去掉消融停在 0.50）；advantage spread 只有 0.0007——它小到说明「这一批样本本来就没区分度」；MOPD 里「域权重」比「KL 方向」重要 **13.8×–162.5×**，即多教师蒸馏先调好谁说话、再调怎么对齐。
 
+
+
 **实测数字**：账本 14.77B / 2.27B（−1.55% / −9.22%）；天花板 52.87 tok/s（compute bound，18.91 ms/step）；30 tok/s ⇔ 命中 86.7%（4-bit cold）/ 73.3%（int2 cold）；3 GiB 预算下热池 1.74 GiB、常驻 952 / 4320（22.0%）；调度三档 5.73 / 9.01 / 9.40 tok/s；预取 recall 0.2611 / 0.3712 / 0.3860（+12.5 pp）；投机 k=3 → 1.48×、k=11 → 0.89×；`bias_decay 0.4` + native 预取 + int2 cold 可到命中 0.759 / **29.23 tok/s**；评测内置 16 任务 0.9375、外部 fixture 19 任务 0.8421、skill 曲线 0.2→0.1875 … 0.95→1.0 单调；`doctor` 17 项 0 失败、8 单测全过、9 个示例全通、6 份配置全可加载。
+
+
 
 **技术栈**：纯 Python 零依赖（只用标准库）· 171 文件 / 104 Py 模块 · 16 篇技术文档 + 4 篇 ADR · 11 条 CLI 子命令 · HTTP 服务 6 路由（含 SSE）· 6 份 YAML 配置 / 9 个可跑示例 / 4 份配方 / 5 份提示词模板 · Docker + Compose + K8s + Helm + GitHub Actions
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-12-03）
 
+
+
 ### barehand（207 词运行时 + 六变体消融的智能体运行器）
+
+
 
 **热点背景**：微软研究院的 **FreeHand** 把「agent harness 到底该做多少事」变成了一个可以量出来的问题：运行时提示词压到约 200 词，只给模型一个 `bash` 工具，每条命令的超时由模型自己决定，历史是磁盘上模型可读可改的文件，每轮打完一行成本表。论文自报在 11/11 项设置上压过 Codex CLI / Claude Code / Gemini CLI，平均高 5.1 分、成本低约 49%。更值得琢磨的是另一组观察：**能力越弱的模型越偏好「预设」**——预设（固定工具菜单、长提示词、全局超时）在能力曲线早期是拐杖，到后期就是笼子。
 
+
+
 **项目定位**：不复述论文，而是把「harness 里每一个替模型做的决定」做成一个**能单独关掉的旋钮**——工具数量、提示词长度、超时制度、历史策略、计费表——每个旋钮都写清代价系数，然后配一套配对采样的消融实验去证伪它。250 个文件、零第三方依赖、纯标准库，克隆即跑。
 
+
+
 **核心能力**：
+
 - 🧰 **一个工具**：`bash` 本身就是组合语言，`grep`/`sed`/`find -printf`/管道/`python -c` 覆盖读、写、搜、算；菜单越长，「选哪个」的判断越多
+
 - ⏱️ **超时归模型**：每条命令自带秒数，探路 5 秒、构建 300 秒；超时被杀是「缩小步骤」的信号，不是「重试同一条」的信号
+
 - 🗂️ **历史是文件**：`turns.jsonl`（只追加）+ `memory.md`（模型笔记本）+ `notes/`，压缩是模型的决策，不是运行时的黑箱
+
 - 💰 **逐轮计量表**：上下文 token、进出 token、本轮/累计成本、耗时、余额，六个数字直接打在模型的可见上下文里
+
 - ✂️ **剪辑而非压缩**：超长轮次 head+tail 截断、原文留在磁盘，`grep` 一下就能捞回来
+
 - 🧪 **六变体消融**：`minimal` / `preset` / `menu10` / `fixed_timeout` / `no_meter` / `no_editable_history`，配对 `task:seed` 采样，五个 seed
+
 - 🔁 **digest 回放**：同一串命令重放，逐字节比对 digest，证明「这不是一次巧合」
+
 - 🖥️ **交付**：CLI 10 命令 / HTTP 控制面 + SSE + 单文件看板 / Docker / K8s / Helm / GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
 - **提示词里只该有五件事**：工具是什么、超时归谁、历史在哪、花了多少钱、什么时候算完。207 词就够，而且必须有个**审计器**盯着它：`barehand prompt` 会打出词数、预算、五个契约是否齐全、评分与结论（`runtime` / `draft`）。人眼看不出的膨胀，脚本一眼就能拦住——提示词从 204 膨胀到 900，通常只需要一个月的「再加一条小规则」。
+
 - **`subprocess.run(timeout=2)` 在 `bash -lc "sleep 4"` 上会等 4.5 秒**。超时触发后 Python 只杀掉了 bash，孙进程还活着，管道没关，`communicate()` 继续等。正确做法是让子进程自成进程组（`start_new_session=True`）然后 `os.killpg(os.getpgid(pid), SIGKILL)`。这一条不改，所有「超时测试」都是假的。
+
 - **上下文溢出时，摘要和剪辑是两个物种**。摘要是不可逆的：证据被吃掉，模型再也拿不回来；剪辑是可逆的：原文还在 `turns.jsonl`，需要时 `grep` 回来。所以默认必须剪辑，摘要只能当选项——`doctor` 里有一项专门量「压缩到底丢了什么」，阈值压缩保留率实测 **0.05**，也就是 95% 的证据没了。
+
 - **确定性实验的两个坑，都跟随机数有关**。一是哈希低位不做混合：FNV-1a 直接取低位当 `[0,1)`，`seed:key:step:0` 与 `:1` 落在 0.801 和 0.797，每一步做同一个决定，整批实验变成「要么全对要么全错」的双峰；修法是过一遍 splitmix 终混。二是**不配对采样**：变体 A 和 B 各抽各的随机数，比的就不是 harness 而是运气；改成 `pair_key = "task:seed"` 之后，同一 seed 下所有变体面对同一串决策点。
+
 - **想验证「计量表有用」，先确保实验里真的有浪费**。我们第一次测出来「关掉计量表成本更低」，查下去是两个实验设计错误：浪费型命令写成了 `cat sales.csv > /dev/null; <干活>`（输出扔掉，token 一个没多花），fixture 又是 180 行日志、10 行 CSV（读全量也就几百 token，没什么可省的）。改成让浪费**真的进上下文**、fixture 换成 2400 行日志 / 900 行 CSV 之后，结论才翻正：**拿掉计量表，解出率一分不差，成本 +10.4%**。
+
 - **「预设」不是免费的**。950 词提示词 + 10 个工具 + 全局 30 秒超时 + 阈值压缩这一套「业界最佳实践」全上，实测成本 **+44.7%**、解出率 **−4.2 个百分点**。能力惩罚模型算出 0.36，和实测吻合。这也解释了论文里那个观察：弱模型喜欢预设，是因为它还没能力自己管好超时和历史；等能力上来了，预设就成了笼子。
+
 - **测不出来的东西要写「测不出来」**。`no_editable_history` 相对 `minimal` 是 −0.6%，小于噪声，文档里就写「五个 seed 分不出来」，而不是挑一个好看的数写进去。同理，模型是确定性 mock，它的成功率是 harness 属性的建模函数——所有表格旁边都写着「这证明的是机制，不是任何真实模型的排名」。
+
+
 
 **实测数字**：6 任务 × 6 变体 × 5 seed（配对），`minimal` 解出率 0.90 / $0.00462 / 1222 token；`no_meter` 0.90 / $0.00511（+10.4%）/ 1371 token；`preset` 0.83 / $0.00669（+44.7%）/ 1910 token（+56.3%）；`menu10` +2.6%、`fixed_timeout` +1.0%、`no_editable_history` −0.6%（噪声）。`doctor` 14/14，115 单测全过，14 示例全通，`prompt` 审计 207 词 / 评分 100 / verdict `runtime`，回放 digest 逐字节一致。
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-12-02）
 
+
+
 ### envforge（离线检索环境编译器）
+
+
 
 **热点背景**：Ai2 的 **DR Tulu 2** 和 **DR-Anything** 把「深度研究」这件长时程任务拆成了可打分的轨迹，顺带暴露了一个更底层的问题——**训练环境比模型贵**。一条 rollout 是几十到上百次搜索+读页，用商业 API 反复采，四堵墙同时到来：钱（960 万次查询约 $4800）、时间（496000 小时 ≈ 56 年）、限流（长 rollout 半路被掐）、可复现性（网页天天变，昨天的题今天跑不出同样分数）。四堵墙的根子是同一个：**环境在别人服务器上**。
 
+
+
 **项目定位**：不训练模型，而是把「搜索环境」当编译器来写——语料是源码，索引是 IR，SERP 是运行时。产出的是一个零依赖、填配置即可跑、每个数字都能自检的本地检索环境，加一整套问题合成 / 评分标准 / 研究 harness / 奖励与 GRPO / 评测与成本核算的积木。
 
+
+
 **核心能力**：
+
 - 🔍 **BM25 倒排 + 中文 bigram**：k1=1.2 / b=0.75，零词典分词，24→1360 chunk 建索引 0.94→36.6 ms，单查询 0.067→1.27 ms，线性扩展
+
 - 🕰️ **时点感知检索**：`as_of` 过滤进打分函数内部，df 与 N 按可见集合重算，未来文档零泄漏
+
 - 📄 **标题感知分段**：section 优先、段落边界切、句子兜底，SimHash64 近重复去重（阈值 3，保留 authority 最高者）
+
 - 🌐 **SERP 模拟**：摘要按命中句为中心扩句子（不按字符切）+ 同题材干扰项 + 位置抖动 + authority 重排
+
 - 💥 **确定性故障注入**：429 限流 / 504 超时（+30s 虚拟延迟）/ 402 付费墙 / 404，`fnv1a(seed:key:tick)` 保证同 seed 同结果
+
 - 🎯 **三重出题闸门**：无泄漏（关键词只筛数值形态）/ 可达（gold 进 top-k）/ rubric 自洽（原文喂进去必须 ≈1.0），实测 pass_rate 1.0
+
 - 📈 **GRPO + 课程学习**：组内标准化优势 + clip 2.5，三阶段解锁 + 阶段内游标轮转
+
 - 🧪 **sim2real 量化**：clean 0.9667 → dirty 0.8417，gap 0.125（12.93%），代价每题 +0.4 次工具调用
+
 - 🖥️ **交付**：CLI 8 命令 / 本地 HTTP 服务 / Docker / K8s / Helm / systemd / nginx / GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
 - **时点过滤放在打分之后，一定是错的**。先按全量打分、取 top-10、再从结果里剔掉「发布日期晚于 as_of」的，会得到两个后果：top-k 被掏空（模型以为证据就这么多）、idf 被未来污染（本来罕见的词因为未来文档多了而 idf 变低，排序整体偏移）。正确做法是过滤进到打分函数内部，`df` 与 `N` 都按当次可见集合重算。**判据很简单：如果你的过滤是一层 list comprehension 包住 `search()` 的返回值，那它一定错了。**
+
 - **中文检索别上词典，bigram 就够了**。单字是噪声（`机` 出现在几十个 chunk 里 idf≈0，只稀释信号），bigram 才是词项（`光刻`+`刻机` 都很稀有，idf 天然高）。零词典意味着新词（液冷、万卡拓扑、流式渲染）自动成立、领域移植成本为 0、结果确定性可复现。代价是 postings 膨胀约 1.8×（实测 1173 posting / 966 词表 / 24 chunk），在这个规模上完全可接受。
+
 - **分段的最小不可分单元是句子，不是字符**。「每 800 字符切一刀」会导致证据句跨在切口上，`fetch` 回来的片段读不通、rubric 也判不准。改成按 Markdown 标题切 section、section 内按段落边界贪心累积，只有单段超长才按句末标点硬切。宁可 chunk 长度不齐，也不要切碎语义。另外 **H1 常常就是文档标题**，不判重的话每个 chunk 的 heading 都等于 title，按 heading 加权的排序等于没加权。
+
 - **rubric 关键词只能放「数值+单位」，放实体名会让覆盖率恒 0**。这是把整条奖励曲线从全 0 救回来的一条：模型会说「约 1.2 万卡」，不会说「星桥 XQ-900 集群约 1.2 万卡」，所以实体名满足「只有答对才出现」却不满足「答案里必然出现」。换成数值形态（`\d[\d,.]*\s*(%|万|亿|ms|小时|倍|…)?`）+ `_norm` 去空格全角归一，coverage 直接从 0.0 升到 0.97。**自动评分的关键词要同时满足两条：答案里必然出现、只有答对才出现。**
+
 - **抽取式选句用「词项重叠 / √句长」**。取「第一句带数字的」当答案，拿到的是「2025 年该产品线营收增长 37%」这种背景句。改成查询-句子 bigram 重叠度除以句长平方根——不惩罚长度的话最长句永远赢（它包含的 bigram 最多）。零训练，coverage 0.19 → 0.97。
+
 - **奖励必须除以权重和再 clip**。否则 `coverage_weight=2.0` 时总分能超过 1，组内标准化直接失效。另外三个权重的定法有依据：coverage 1.0（唯一「答对即高、答错即低」的信号）、citation 0.2（再高就触发 Goodhart——模型发现多引用几个 URL 就能加分，于是拼命 cite 而不去答对）、efficiency 0.05（纯 tie-breaker，给到 0.5 模型会为省一步搜索而漏证据），step_penalty 是「无限搜索」的唯一硬约束。
+
 - **`explained_variance` 要用残差的方差，不是均方**。写成 `mean((y−pred)²)` 的话，一个恒定偏置就会被算成巨大误差，EV 直接压到 0，你会误判「critic 完全没学到」。
+
 - **无偏 pass@k 的组合区间容易写错**。`num = Π_{i=0}^{k-1}(n−c−i)`、`den = Π_{i=0}^{k-1}(n−i)`，结果 clip 到 [0,1]。我第一次写成错误的上下界，c=0 时算出 0.667、c=2 时算出负数。
+
 - **故障要做进训练，不能只在评测时注入**。真实 API 的失败模式是可学习的——限流让你学会缩短查询数、付费墙让你学会换源、超时让你学会重试而不是重写问题。而且要**确定性**：用 `fnv1a(seed:kind:tick)` 而不是 `random`，否则「这次 0.84、上次 0.91」你永远分不清是策略变了还是故障随机了。
+
 - **内容漂移只改数字，不改语义**。把句子改写甚至替换掉，rubric 关键词就失效了，你测的其实是「rubric 鲁棒性」而不是「策略鲁棒性」——两个完全不同的东西。±magnitude 改数字，rubric 依然有效。
+
 - **成本必须双口径，否则算出负收益**。单次 rollout 摊上 $17.52 建环境成本，会得到「离线 $0.06 vs 线上 $17.52，节省 −99%」的荒谬结论。正确结论分两段：单次 rollout 120 查询 $0.06 vs $0.00024（省 99.6%，232.5×）；一次训练跑 960 万查询 $4800 vs $36.72（省 99.24%）。**回本点 35180 次查询**——做选型时这个数比「省 99%」有用得多。
+
 - **课程学习要「当前阶段优先 + 阶段内轮转」**。只在全部已解锁的题里取最简单的，`easy` 段题多永远取不完，`medium` 进度一直是 0。改成从最高已解锁阶段取 + 游标轮转，`maybe_advance` 还要跳过已解锁的下一阶段。
+
+
 
 **实测数字**：24 chunk 建索引 0.94 ms / 单查询 0.067 ms，1360 chunk 36.6 ms / 1.274 ms，recall@5 · recall@10 · MRR · top1 全 1.00；奖励曲线 skill 0.1→1.0 对应 coverage 0.525 / 0.742 / 0.942 / 0.967 / 0.967 / 0.967，pass@k 0.15 / 0.317 / 0.567 / 0.80 / 0.90 / 0.90，**单调性 True**；`doctor` 10/10、281 单测全过、14 示例全通、52 条相对链接 0 断链。
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-12-01）
 
+
+
 ### statefold（混合循环/注意力模型全栈引擎）
+
+
 
 **热点背景**：2026-12-01 Ai2 开源 **Olmicro** 家族——275M 到 2.7B 五档，每层里八成是 Gated DeltaNet 循环层、两成保留全注意力，**完全没有位置编码**（位置信息由循环层的衰减隐式携带）。真正值得抄的不是「又一个开源模型」，而是它把「省显存的线性注意力」和「能回忆的全注意力」配比成了一道可以算的算术题：64K 上下文里，2.7B 的 KV 缓存 1.55 GiB，同样全注意力的对照是 7.50 GiB，稠密 3B 基线 4.50 GiB。省下的不是一点点，是「能不能开 64K」的区别。
 
+
+
 **项目定位**：不训练真实权重，而是把 Olmicro 的架构选择工程化成一套零依赖、填配置即可跑、每个数字都能自检的完整引擎。循环核、分块并行、显存账本、排布搜索、标度律、RLVR 全部是能单独拉出来跑的实现，不是伪代码。
 
+
+
 **核心能力**：
+
 - 🔁 **Gated Delta Rule 核**：`S_t = α_t·S_{t-1} + β_t·r_t·k_tᵀ`，误差项 `r_t = v_t − α_t·(S_{t-1}k_t)` 让它能覆写
+
 - ⚡ **分块并行训练**：逐步循环 → 下三角线性系统 `(I+L)R = V~ − K·P_0ᵀ`，一次三角求解替代 T 次串行
+
 - 🧮 **四分项显存账本**：weights / kv cache / recurrent state / scratch 分开算，三个公开锚点做回归
+
 - 🗺️ **五种层间排布**：interleaved / periodic / sandwich / bottom / top + 显式 `RRARRA…`，按最长连续循环段评估
+
 - 📐 **双标度律拟合**：幂律 + 饱和律，几何平均归一化 + 留一交叉验证（LOO 误差 0.100，held-out 0.145）
+
 - 🎯 **GRPO / RLVR**：组内均值基线、除零保护、奖励塑形，2.7B 规模复现 37.4 → 77.3 的拉升形态
+
 - 📦 **检查点仓库 + 曲线插值**：1707 个中间检查点按预算裁剪，任意 token 位置可插值取模型
+
 - 🖥️ **交付**：CLI 8 命令 / OpenAI 兼容 HTTP / Docker / K8s / Helm / GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
 - **衰减门必须用 `exp(−softplus(w))`，不能用 `sigmoid(w)`**。sigmoid 的上限是 1 但**实际只能逼近到 ~0.99**，而长序列要的是「真的忘干净」。这一条不改，24 步之后误差累积到 0.7080，模型表现成「上下文越长越糊」，你还以为是容量不够。
+
 - **串行循环是可以被数学消掉的，不是只能忍**。把每块内的递推展开成矩阵形式，整块就变成一个下三角线性系统，一次前向替换（forward substitution）解完。这比「用 CUDA 写个 scan kernel」的路径简单得多，也更容易验证：`max|chunked − sequential|` 实测 6.66e-16，就是浮点噪声。
+
 - **GQA 下状态更新是静默错误高发区**。多个 query 头共享一个 KV 头时，如果按 query 头循环调用 step，状态会被更新 G 次而不是 1 次——不报错、不崩，只是 loss 比预期高一点。正确做法是按 KV 头分组，一次更新、多次读。
+
 - **「省显存」要算成一本账才有说服力**。把显存拆成常数项（权重、循环状态）和线性项（KV 缓存、scratch），你就能一眼看出哪一项在 64K 时主导。这个模型的价值不在精确，而在于它能被三个公开数字回归校验——算错立刻发现。
+
 - **拟合标度律前先做几何平均归一化**。1e9 量级的 x 直接进最小二乘，法方程条件数会烂到 `math domain error`。把 x 除以几何均值降到 O(1)，log 空间里拟合，再把尺度还原，稳定性和精度都回来了。
+
 - **记忆容量是可算的，不是玄学**。`n_kv_heads × d_head` 就是状态矩阵能容纳的近似正交关联数。实测 d_k=16 时容量断点正好落在 17 个关联——这条数字比任何「长上下文能力强」的宣传都实在。
+
 - **RLVR 里 `std == 0` 的组必须跳过**。组内全对或全错时优势估计是 0/0，不处理就是 NaN 污染整批梯度；除的应该是 `group_size` 而不是去重后的动作数，否则梯度尺度随采样偶然性抖动。
+
 - **别让「学到」和「记住」混在一起**。`α=1, β=1` 是退化解——状态永不衰减，等于把所有 token 都塞进状态里。必须用单测把这条路径钉死，否则 reward 曲线好看，泛化全无。
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-11-30）
 
+
+
 ### tetra4d（前馈式 4D 重建与跟踪引擎）
+
+
 
 **热点背景**：2026-11-29 上海人工智能实验室开源 **π⁴**，一个约 0.5B 的四维视觉基础模型——不训练、不微调，一次前向直接给出五路互相约束的输出：稠密三维重建、相机位姿、真实尺度、2D/3D 点轨迹、以及场景里哪些点在动。工程上真正值得抄的不是「参数小」，而是它的**结构选择**：几何分支沿用 π³ 的「不要参考视图」设计，运动分支复用同一套几何做跨帧匹配，两支共享图像编码器、各自用 Loop Transformer 解码——省的不是算力而是显存，而显存正是长序列重建的死穴。
 
+
+
 **项目定位**：不训练真实权重，而是把 π⁴ 的几何核心工程化成一个零依赖、填配置即可运行、每个数字都能自检的完整引擎。几何部分是真解算器（Harris + SIFT-lite → 极线 RANSAC → 三角化 → 单调 BA → plane-sweep MVS → 多视图融合 → 尺度恢复 → 运动分割），学习部分只暴露权重插进去的接口并诚实标注 `calibrated=false`。
 
+
+
 **核心能力**：
+
 - 🔍 **前端**：Harris 最小特征值响应（免 magic k）+ SIFT-lite 128 维描述子 + 互最近邻 + ratio test
+
 - 📐 **两视图几何**：8 点法 + Sampson 距离 RANSAC + 四解分解 + cheirality 选解
+
 - 🎯 **位姿**：Sampson + Cauchy IRLS 精化相对位姿；六点 RANSAC PnP + LM 抛光
+
 - 🧭 **增量重定位**：首对三角化 → 逐帧 PnP（尺度从结构继承）→ 重三角化新 track
+
 - 🔁 **单调 BA**：交替点位姿优化，残差变差就回滚，永不接受更差解
+
 - 🧊 **稠密**：plane-sweep MVS（NCC + 抛物线亚像素）+ 多视图一致性投票 + 体素降采样
+
 - 📏 **尺度**：已知基线 / 已知相机高度 / 参考长度，三种锚点都有一致性校验
+
 - 🚶 **运动分割**：极线残差 → log1p → 一维 Otsu，附带运动掩码栅格化
+
 - 🧠 **学习接口**：共享编码器 + 几何/运动双分支 + Loop Transformer 解码器（确定性随机初始化）
+
 - 🎬 **合成基准**：解析光线步进渲染器，真值深度误差 < 1e-9，可选移动球体
+
 - 🖥️ **交付**：CLI 7 命令 / JSON HTTP API / Docker / K8s / Helm / GitHub Actions
 
+
+
 **实现思路（可复用要点）**：
+
 - **把「前馈」拆成两层**：几何求解器负责可验证的下界，学习层只定义接口。这样即使权重是随机的，每个数字也站得住；一旦有真权重，插进去就能用。诚实的标注比虚假的 SOTA 有用得多。
+
 - **代价函数有对称性，就得手动破对称**：Sampson 代价对 `t → −t` 完全不变（E 和 −E 描述同一条极线），优化器滑过原点跑到镜像那侧时不会有任何报错——只会在三角化时发现全部点在相机后面。修法是精化后重新数一次 cheirality，实测 0/33 → 29/31。
+
 - **PnP 的成败常在条件数不在算法**：浅点云上做 6 点 DLT，设计矩阵混着 1 阶量（x, y）和 10 阶量（x·X），零空间向量基本是数值噪声。双侧 Hartley 归一化（3D 质心+平均半径 √3，2D 质心+平均半径 √2）是从「13 个对应 0 内点」到「亚度级拟合」的那一步。
+
 - **运动方向必须垂直于极线**：基线沿 x 时极线是水平线，物体只改深度就等于沿自己的极线滑动，Sampson 残差恒为 0。实测 0.16 m 深度变化只有 0.3 px，同样速度的垂直位移有 8.2 px。做运动检测先查方向。
+
 - **合成基准要先防两个陷阱**：周期性纹理（棋盘格让 ratio test 天生歧义，正确匹配被自己丢掉）和近平面场景（单应吸收全部视差信号）。这两件事会让准确率数字漂亮但毫无意义。
+
 - **别用一个均值糊住双峰失败**：相对旋转误差 7.2° 这个均值背后是「一半点在下台相机前面、一半在后面」。指标要配分布和显式通过率，否则最该看见的问题被平均掉。
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-15）
 
+
+
 ### ConceptForge（潜空间语言模型训练与推理平台）
+
+
 
 **热点背景**：2026-09-14 上海人工智能实验室联合上海交通大学 LUMIA Lab 开源 **NCP-ArchPreview**（arXiv 2609.10715）——一个约 8.9B 的潜空间语言模型，首次把 「下一 token 预测」与「下一概念预测」（Next Concept Prediction）联合训练。模型不再只盯着下一个 token，而是先在潜空间预测跨 4 个 token 的语义「概念」，再让概念预测反馈引导 token 级生成。这一改动带来三重硬收益：**仅 51.3% 训练 token 即达到 OLMo-3-7B 的最终预训练 loss**，全量训练后下游均分 **+2.45**、GSM8K 数学 **+5.99**；概念表示注入 DFlash2 drafter 后投机解码平均接受长度 **+4.17%**；post-pretraining 只需微调约 17M 参数的向量量化（VQ）模块即可领域自适应。
 
+
+
 **项目定位**：不训练真实 8.9B 模型，而是把 NCP 的核心机制——概念表示、乘积量化、概念预测模块、联合损失、投机解码、轻量自适应——工程化为一个纯 numpy + 标准库、填配置即运行、可直接部署的完整平台，离线即可端到端验证 NCP 的效率逻辑。
 
+
+
 **核心能力**：
+
 - 🧠 **概念表示**：跨 token 语义单元聚合（默认 4 token，L2 归一化 + 均值/末位融合）
+
 - 📦 **Product Quantization**：32 codebooks × 128 codewords，K-Means 构建码本，概念离散化、可复用、可存储
+
 - 🔮 **概念预测模块**：8 层因果 Transformer，预测下一概念并反馈给 Decoder
+
 - 🏗️ **16/8/16 因果 Transformer**：Encoder / Concept Module / Decoder 与论文一致
+
 - 🎯 **联合损失**：token CE + concept CE 加权，两阶段课程（长程预训练 → 概念引导精调）
+
 - ⚡ **投机解码**：概念注入 drafter，接受长度 +4.17%
+
 - 🔧 **轻量领域自适应**：仅微调 ~17M 参数 VQ 模块即可换领域
+
 - 📊 **18 模型卡 / 8 基准 / 4 配置预设**（demo/tiny/base/full）+ FastAPI REST/CLI + Docker/K8s/CI
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-13）
 
+
+
 ### EchoWorld（视听世界模型推理与实时交互平台）
+
+
 
 **热点背景**：2026-09-11 京东探索研究院在 JDD 大会开源视听世界模型 **JoyAI-EchoWM**——在同一个框架内同时生成视频、环境音、音乐与语音，并实时响应用户操作。核心创新是统一「**相机意图（Camera-Intent）**」表示，把键盘/手柄离散操作映射为连续 **6-DoF 轨迹**，让第一人称与第三人称共用同一套控制接口。在 158 个 WBench Navigation 案例上取得 81.7 平均分（一致性 89.8、交互性 87.2），但尚无显式持久三维记忆，长时生成仍可能漂移。
 
+
+
 **项目定位**：不训练模型，而是把 EchoWM 的「统一相机意图 + 同框架视听生成 + 实时交互」范式工程化为一个填配置即运行、可直接部署的视听世界模型平台，无 GPU 无网络也能用确定性内核（程序化场景 + DSP 音频）端到端跑通全链路。
 
+
+
 **核心能力**：
+
 - 🎮 **统一相机意图**：键盘/文本/JSON 操作 → 相机意图 → 连续 6-DoF 轨迹（四元数 slerp + Catmull-Rom）
+
 - 🎬 **同框架视听生成**：视频帧（射线求交渲染）+ 环境音（1/f 噪声）+ 音乐（和弦/旋律）+ 语音（共振峰）
+
 - 🔄 **实时交互闭环**：输入 → 更新位姿 → 生成视听 → 输出，第一/第三人称统一
+
 - 🧠 **视听记忆**：关键帧 + 音频指纹，缓解长时生成漂移
+
 - 📏 **WBench 风格评测**：一致性 / 交互性 / 连贯性三项指标 + 18 案例
+
 - 🎧 **完整音频引擎**：环境音 7 预设、音乐 4 风格、混响、空间双耳音频、音效
+
 - 🌆 **程序化场景**：corridor/outdoor/city/ocean 四场景 + 后处理 + PNG 帧编码
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-12）
 
+
+
 ### PuffinWorld（统一多模态世界模型推理与具身智能平台）
+
+
 
 **热点背景**：2026-09-12 大晓机器人联合南洋理工 S-Lab 开源统一多模态世界模型 **Puffin-World**——首次在同一个统一多模态框架内，把物理、几何、外观定义为三种**原生三维世界状态**，贯通重力场感知、自由视点仿真、三维世界生成与重建、闭环探索，让机器人在行动前预测「世界将处于什么状态」。物理状态由重力场 + 纬度图描述相机绝对朝向；几何状态以深度表达三维结构；外观状态对应 RGB。提出 **Omni-Camera** 相机表示，把重力锚定的绝对相机信息与基于射线的相对几何结合，解决长轨迹/连续旋转下地平线漂移与上下关系失真。同步开源 Puffin-16M 数据集（1500 万视觉-语言-相机三元组 + 100 万旋转轨迹），并为 28 个公开数据集约 4450 万张图像补全绝对相机位姿标注。
 
+
+
 **项目定位**：不训练模型，而是把 Puffin-World 背后的「三维世界状态统一建模 + Omni-Camera 相机表示 + 闭环探索」工程化为一个填配置即运行、可直接部署的具身智能平台，无 GPU 无网络也能用 mock 后端端到端跑通全链路。
 
+
+
 **核心能力**：
+
 - 🧭 **三维世界状态**：物理（重力+纬度图）/几何（深度+点云）/外观（RGB）三态联合建模
+
 - 📷 **Omni-Camera**：重力锚定绝对相机 + 射线相对几何，联合解决定位漂移
+
 - 🧲 **重力场感知**：从相机系重力解算绝对 roll/pitch，计算地平线与漂移误差
+
 - 🎥 **自由视点合成**：基于深度重投影，任意相机位姿下合成 RGB+深度（无需训练）
+
 - 🔄 **闭环探索**：预测→行动→观测→验证，行动前预测未来世界状态
+
 - 📦 **Puffin-16M 数据**：视觉-语言-相机三元组读写、位姿补全、增强
+
 - 📏 **4 大基准评测**：Stanford2D3D/MegaDepth/TartanAir/LaMAR
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-11）
 
+
+
 ### LongCache（超长上下文 MoE 推理引擎与 KV Cache 智能管理平台）
+
+
 
 **热点背景**：2026-09-11 DeepSeek 正式开源 **V4.1-Flash**——552B 参数 MoE，采用全新 **Causal-Encoder-Decoder（CED）非对称结构**（20 层因果编码器 + 20 层解码器，prefill 激活 8B / decode 激活 16B），最震撼的是内存优化：FP4 KV Cache 让每 token 仅占 **890 字节**（初代 V1 的 1/437），完整 **1M token 上下文缓存不到 1GB**。同时配套开源 DeepSelect（稀疏注意力 TopK 算子，比 torch.topk 快 2~20 倍）、DeepJIT（CUDA/昇腾 JIT 编译缓存）、deepseek-recipe（API 协议转换）三个基础设施仓库。
 
+
+
 **项目定位**：不训练模型，而是把 V4.1-Flash 背后的「KV 极致压缩 + 稀疏注意力 + CED 非对称推理 + 协议转换」工程化为一个**填配置即运行、可直接部署**的生产级推理基础设施，无 GPU 无网络也能用 mock 后端端到端跑通全链路。
 
+
+
 **核心能力**：
+
 - 🧠 **KV Cache 智能管理**：内存预算换算 → 块管理 → FP4/INT8 量化 → TopK/池化/采样压缩 → LRU/FIFO/LFU 驱逐 → 滑动窗口 → 满窗口+滑动窗口混合，一条链把 1M 上下文压进 1GB
+
 - 🎯 **稀疏注意力**（DeepSelect 风格）：堆式 TopK 选择（O(n log k)）、local/sliding/global/block 四模式、streaming/cross_layer/hierarchical 三索引
+
 - ⚙️ **CED 非对称引擎**：20 编码器/20 解码器分离，分块 prefill + 流式 decode + 投机解码
+
 - ⚡ **JIT 编译缓存**（DeepJIT 风格）：kernel 缓存 key 生成 + LRU + 磁盘持久化，CUDA/昇腾双后端
+
 - 🔌 **协议转换**（deepseek-recipe 风格）：OpenAI 兼容 `/v1/chat/completions`、`/v1/completions`、`/v1/models` + 提示词编解码 + SSE
+
 - 🌐 **三入口**：CLI / FastAPI REST（OpenAI 兼容）/ Python SDK
+
 - 📦 **9 张内置模型卡**：V4.1-Flash、V4-Flash、V3.2、R1、Kimi K3、Qwen3.5-4B、MiniCPM5-2B、LongCat-2.0、Smaug-Agentic
+
 - 🧪 **离线可跑**：mock 后端 + 哈希指纹，无 GPU 无网络端到端跑通
+
 - 🚀 **完整交付**：Docker 多阶段 + Compose + K8s（Deployment/Service/HPA/ConfigMap）+ CI
 
+
+
 **快速开始**（无需 GPU，mock 后端即可跑通全链路）：
+
 ```bash
+
 git clone https://github.com/huzjie/longcache.git
+
 cd longcache
+
 pip install -e .
+
 longcache doctor                                    # 自检（模型卡 + KV + 稀疏 + CED 推理）
+
 longcache list-models                               # 9 张模型卡
+
 longcache compress --context-len 1048576 --budget-gb 1   # KV 压缩预算模拟（FP4 → 890MB 达标）
+
 longcache bench --steps 1000                        # 性能评测
+
 longcache serve --port 8000                         # REST 服务（/docs 交互文档）
+
 ```
+
+
 
 **质量**：129 文件 / 87 Python / 9 模型卡 / compileall 零错 / doctor·bench·compress 冒烟全通过 / Docker + K8s + 多 Python 版本 CI。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-longcache-blue)](https://github.com/huzjie/longcache)
+
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](https://github.com/huzjie/longcache/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-10）
 
+
+
 ### AlphaGate（语义门控金融推理与资产配置平台）
+
+
 
 **热点背景**：2026-09-10 财跃星辰（FinStep）联合上海交大安泰经济与管理学院开源金融推理大模型 **Alpha-R1（8B）**——凭借独创的「**语义门控**」（Semantic Gating）推理技术与「**两阶段强化学习**」训练框架，在金融推理任务样本外评测大幅领先通用大模型：能实时读懂市场环境，从成百上千条候选配置思路中动态挑出当下真正有效的少数几条，并用「人话」解释「为什么此刻该这样配置」。
 
+
+
 **项目定位**：不训练模型，而是在 Alpha-R1 等开源金融推理模型之上，把「市场状态建模 → 配置思路库 → 语义门控匹配 → 可解释配置决策 → 两阶段 RL 训练 → 回测评估」工程化为一个**填配置即运行、可直接部署**的生产级金融智能平台。
 
+
+
 **核心能力**：
+
 - 🧠 **语义门控引擎**：行情指标 + 财经新闻 → 市场状态描述，与每条思路的「经济逻辑说明书」做语义匹配，只放行「对症」思路
+
 - 📊 **18 条配置思路**：价值/动量/质量/低波/红利/成长/反转/趋势/防御/流动性/小盘/风险平价 + 行业轮动/宏观/事件/技术/资金流/情绪，各附 YAML 策略卡
+
 - 🤖 **多智能体流水线**：研究员 → 配置官 → 风控官 → 报告官，自动产出配置报告
+
 - 🎯 **两阶段强化学习**：Stage1 偏好对齐（状态→思路规则蒸馏）+ Stage2 GRPO（阈值优化）
+
 - 📈 **回测系统**：组合构建 + 绩效（夏普/Calmar）+ 归因 + 风控（VaR/CVaR/集中度）
+
 - 🔌 **可插拔**：数据源（mock/csv/akshare/tushare/yfinance/wind）+ 嵌入（hash/bow/tfidf）
+
 - 🌐 **三入口**：CLI / FastAPI REST（含 OpenAI 兼容端点）/ Python SDK
+
 - 🧪 **离线可跑**：mock 数据源 + 无模型嵌入，无 GPU 无网络端到端跑通
+
 - 🚀 **完整交付**：Docker 多阶段 + Compose + K8s + GitHub Actions CI
 
+
+
 **快速开始**（无需 GPU，mock 后端即可跑通全链路）：
+
 ```bash
+
 git clone https://github.com/huzjie/alphagate.git
+
 cd alphagate
+
 pip install -e .
+
 alphagate doctor                                    # 自检（18 思路 + 20 模型卡 + 门控决策）
+
 alphagate gate --symbols 600000.SH,000001.SZ       # 语义门控配置决策（人话解释）
+
 alphagate backtest --symbols 600000.SH,000001.SZ   # 回测
+
 alphagate serve --port 8000                         # REST 服务（/docs 交互文档）
+
 alphagate train --iterations 20                     # 两阶段 RL 训练
+
 ```
+
+
 
 **质量**：189 文件 / 118 Python / 20 模型卡 + 18 策略卡 / compileall 零错 / doctor·gate·backtest·train 冒烟全通过 / Docker + K8s + 多 Python 版本 CI。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-alphagate-blue)](https://github.com/huzjie/alphagate)
+
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](https://github.com/huzjie/alphagate/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-09）
 
+
+
 ### VisionForge（视觉语言模型推理与视觉反馈闭环平台）
+
+
 
 **热点背景**：2026-09-09 蚂蚁集团开源百灵系列首个原生多模态大模型 **Ling-3.0-flash-VL**——124B 总参、5.5B 激活，原生支持图·文·视频理解，最大亮点是引入 **「观察-行动-验证-修正」（Observe-Act-Verify-Refine, OAVR）视觉反馈闭环**，让模型学会"看自己的输出再改"。同期 MiniCPM5-2B（面壁端侧小钢炮登顶 4B 以下榜单）、京东 JoyAI-Echo WM（实时可交互世界模型）等密集发布，「多模态 + 主动视觉自我修正」成为当日主线。
 
+
+
 **项目定位**：不训练模型，而是在 Ling-3.0-flash-VL 等开源多模态模型之上，把「多模态推理 + 视觉理解 + 视觉反馈闭环」工程化为一个**填配置即运行、可直接部署**的生产级视觉智能平台。
 
+
+
 **核心能力**：
+
 - 🧠 **多后端推理引擎**：transformers / vLLM / Ollama / OpenAI 兼容 / 离线 Mock 五后端统一 generate()，失败回退 + 响应缓存
+
 - 👁️ **14 类视觉感知**：图像 / 视频 / 文档 / 图表 / OCR / 定位 / 检测 / 分割 / 深度 / 动作 / 情绪 / 美学 / 关系 / 分类
+
 - 🔁 **OAVR 视觉反馈闭环**：观察 → 行动 → 验证（置信度 + 问题清单）→ 修正，跨轮记忆，直至收敛或轮数耗尽
+
 - 🤖 **14 个视觉 Agent**：GUI / 图表 / 场景 / 文档 / 描述 / 问答 / 定位 / OCR / 分类 / 摘要 / 对比 / 代码 / 数学 / 检索
+
 - 🖥️ **三入口**：CLI / FastAPI REST（含 OpenAI 兼容端点）/ Python SDK
+
 - 📊 **评测体系**：精确/模糊匹配 + 收敛率 + 内置基准 + Markdown/JSON 报告
+
 - 📚 **28 张模型目录**：覆盖开源与闭源主流 VLM 的 YAML 卡片
+
 - 🧪 **离线可跑**：Mock 后端 + 合成场景生成器，无 GPU 无网络端到端跑通
+
 - 🚀 **完整交付**：Docker 多阶段 + docker-compose + K8s + GitHub Actions CI
 
+
+
 **快速开始**（无需 GPU，Mock 后端即可跑通全链路）：
+
 ```bash
+
 git clone https://github.com/huzjie/visionforge.git
+
 cd visionforge
+
 pip install -e .
+
 visionforge doctor                                   # 自检（5 后端 + 14 Agent）
+
 visionforge reflect "解析图表趋势"                     # 视觉反馈闭环
+
 visionforge serve --port 8000                        # REST 服务（/docs 交互文档）
+
 ```
+
+
 
 **质量**：185 文件 / 126 Python / 14 感知器 + 14 Agent + 5 后端 / OAVR 闭环 / 28 模型卡 / compileall 零错 / Docker + K8s + 多 Python 版本 CI。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-visionforge-blue)](https://github.com/huzjie/visionforge)
+
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](https://github.com/huzjie/visionforge/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-07）
 
+
+
 ### RoadMind（自动驾驶视觉语言模型推理与规划平台）
+
+
 
 **热点背景**：2026-09-07 阿里千问开源 **Qwen-Drive-1.0-4B**——官方称「首个面向自动驾驶的视觉语言基础模型」，基于 Qwen3.5-4B 构建，统一 3D 感知与视觉问答，并扩展到运动规划。同期 DeepSeek-V4-Flash-Vision-Exp（视觉 + FP8/8bit 量化，MIT）、讯飞星火 X2.5（293B-A30B MoE，全国产算力）、Google TimesFM 3.0（时序预测基础模型）集中发布，「多模态视觉语言模型 + 专业化落地」成为当日主线。
 
+
+
 **项目定位**：不训练模型，而是在自动驾驶视觉语言模型之上做**多后端推理 + 感知 + 规划 + 服务化 + 评测**的工程化平台，让 Qwen-Drive 真正可落地为生产级工具。
 
+
+
 **核心能力**：
+
 - 🧠 **多后端推理引擎**：transformers / vLLM / Ollama / OpenAI 兼容 / 离线 Mock 五后端统一 generate()，失败回退 + 响应缓存
+
 - 👁️ **统一 3D 感知**：目标检测 + BEV 特征 + 车道线 + 多传感器融合 + IoU 跟踪
+
 - 💬 **视觉问答**：场景 / 交通要素（信号灯/标志）/ 驾驶风险三类问答
+
 - 🛣️ **运动规划**：轨迹预测（恒速/恒加速）+ 直行/变道/停车（五次多项式横向）+ 规则+模型融合决策 + TTC 安全校验
+
 - 🎮 **2D 运动学闭环仿真**：自车 + 障碍物 + 碰撞/越界检测，预置前车/切入场景
+
 - 🖥️ **三入口**：CLI / OpenAI 风格 REST API（FastAPI）/ Python SDK
+
 - 📊 **评测**：ADE / FDE / 碰撞率 + 基准定义
+
 - 🚀 **完整工程**：Docker 多阶段 + K8s + GitHub Actions CI + 模型目录 + 示例 + 文档 + 测试
 
+
+
 **快速开始**（无需 GPU，Mock 后端即可跑通全链路）：
+
 ```bash
+
 git clone https://github.com/huzjie/roadmind.git
+
 cd roadmind
+
 pip install -e .
+
 roadmind doctor                                    # 自检
+
 roadmind --config configs/roadmind.mock.yaml plan   # 规划
+
 roadmind --config configs/roadmind.mock.yaml serve --port 8000  # 服务
+
 ```
+
+
 
 **质量**：193 文件 / 多后端推理 + 感知 + 规划 + 仿真 + 评测 / 27 单测全绿 / Docker 多阶段 + K8s + 多 Python 版本 CI。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-roadmind-blue)](https://github.com/huzjie/roadmind)
+
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](https://github.com/huzjie/roadmind/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-04）
 
+
+
 ### OpenFleet（开放模型舰队编排与动态路由平台）
+
+
 
 **热点背景**：2026-09-03 IFM（MBZUAI）发布 **K2 Horizon**——号称「AI 史上最大规模的完全开源模型舰队」：0.9B / 3.7B / 7B / 32B / 36B-A4B / 375B-A23B 六档模型，Apache 2.0，**连训练数据、中间 checkpoint、loss 日志、训练配方都开放**（远超「开放权重」）。还带来两项技术：**MoVA（Mixture-of-Value Attention）** 把稀疏化延伸到注意力层，**Uno Diffusion** 让 token 并行生成实现约 3 倍加速。同时 ModelScope 上 PyroDash 宣称「一次交接降低 96% 推理成本」，把「用小模型省钱、用大模型保质量」的**动态路由**推向台前。
 
+
+
 **项目定位**：一套不训练模型、而是在一堆异构模型之上做**动态路由 + 统一服务 + 开放程度审计**的工程化平台，让「模型舰队」真正可落地。
 
+
+
 **核心能力**：
+
 - 🧭 **动态路由引擎**：11 类任务分类器 + 质量/成本/延迟/均衡/自适应 5 种策略 + 成本/延迟硬约束 + 回退熔断
+
 - 🗂️ **舰队注册表**：ModelCard 数据模型 + YAML 舰队定义 + 能力/成本/延迟过滤
+
 - 🚀 **多后端推理**：vLLM / Ollama / transformers / llama.cpp / Mock 五后端统一 `generate()` 接口
+
 - 🔍 **完全开源审计**：8 项产物（权重/配置/checkpoint/日志/数据配方/训练代码/评估代码）加权打分 + A+~D 评级
+
 - 📚 **40 张真实模型目录**：K2 Horizon / Qwen3 / GLM / DeepSeek / Llama / Mistral / Phi / Gemma / GPT-OSS 等
+
 - 📈 **可观测**：指标/追踪/成本/延迟四维埋点 + Prometheus 导出
+
 - 🖥️ **三入口**：CLI / OpenAI 兼容 REST API / Python SDK
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/openfleet.git
+
 cd openfleet
+
 pip install -e .
+
 openfleet doctor                                    # 自检
+
 openfleet route -p "用 Python 写快速排序"            # 动态路由（任务分类+选模型）
+
 openfleet audit                                     # 完全开源可复现审计
+
 openfleet serve                                     # OpenAI 兼容 API
+
 ```
+
+
 
 **质量**：193 文件 / 97 Python + 40 模型卡 + 24 文档 / 55 单测全绿 / 动态路由 5 策略 + 多后端 + 审计引擎 + Docker 多阶段 + K8s + GitHub Actions CI（多 Python 版本）。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-openfleet-blue)](https://github.com/huzjie/openfleet)
+
 [![License](https://img.shields.io/badge/License-Apache%202.0-green)](https://github.com/huzjie/openfleet/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-09-03）
 
+
+
 ### HarnessForge（插件优先、模型无关的智能体编排与治理框架）
+
+
 
 **热点背景**：2026-09 智能体 Harness（Agent Harness）赛道集中爆发——DeepSeek 开源 **Harness**，其核心是「几乎一切都是插件」，模型随意切换、可把子任务委派给 Claude Code / Codex；**TrueForge** 提供可调试、可治理的智能体运行时；**Zed Delta** 把「代码 + 关于代码的对话」一起管理；Agent Plugins 标准获 OpenAI / Microsoft / Cursor / AWS 支持。
 
+
+
 **项目定位**：一套把「LLM、工具、智能体、治理策略」全部做成插件的**智能体编排与治理框架**，模型无关、治理与可观测内建、可直接生产落地。
 
+
+
 **核心能力**：
+
 - 🧩 **插件系统**：LLM / 工具 / 智能体 / 治理策略 / 中间件 五类插件统一注册与自动发现
+
 - 🔌 **模型无关**：OpenAI / Anthropic / DeepSeek / Qwen / GLM / Ollama / vLLM / Gemini / Mock 九种后端
+
 - 🤖 **六种编排模式**：ReAct、Plan-Execute、Supervisor、Swarm、DAG、Sequential
+
 - 🛡️ **治理内建**：策略引擎 + 护栏 + 角色权限矩阵 + token/成本预算熔断 + SQLite 审计日志
+
 - 📈 **可观测内建**：Span 追踪 + 指标直方图 + 运行回放
+
 - 🧠 **记忆**：滑动窗口短期记忆 + SQLite 长期记忆
+
 - 🧰 **10+ 内置工具**：Shell / 文件读写 / 网页抓取 / HTTP / 计算器 / 搜索 / 时间 / 受限 Python 等
+
 - 🔀 **子智能体委托**：Claude Code / Codex / Shell
+
 - 🖥️ **三入口**：CLI / REST API / Web 控制台
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/harnessforge.git
+
 cd harnessforge
+
 pip install -e .
+
 harnessforge doctor                                    # 自检
+
 harnessforge run "用 calculator 计算 (2+3)*4"           # Mock 后端直接跑
+
 export HF_LLM_PROVIDER=ollama HF_LLM_MODEL=qwen3:8b     # 接真实模型
+
 harnessforge serve                                     # API + Web 控制台
+
 ```
+
+
 
 **质量**：213 文件 / 147 Python + 66 配置文档 / 9 LLM Provider + 6 智能体模式 + 10 工具 / 治理·观测·记忆·委托四大内建能力 / Docker 多阶段构建 / K8s + Helm / GitHub Actions CI（多 Python 版本）。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-harnessforge-blue)](https://github.com/huzjie/harnessforge)
+
 [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/huzjie/harnessforge/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-29 · sciforge）
 
+
+
 ### sciforge（AI 科研智能体与自动化科学发现平台）
+
+
 
 **热点背景**：2026-08-29，AI 科研智能体集中爆发——Google **Gemini Co-Scientist** 能自动生成假设、设计实验，发现的医疗架构超越多款前沿模型；Anthropic **自动化对齐研究员**把研究成本从 $150/时砍到 $4/时，10 项基准平均 6 小时超人类基线 20%；OpenAI 推出 **Rosalind Workbench** 蛋白质/测序流水线；斯坦福发布 **Terminal-Bench-Science 0.1** 评测科研工作流智能体；社区 **scientific-agent-skills** 已被 17.5 万科学家使用。共同信号：**科研瓶颈正从「人不够聪明」转向「人不够多、不够快」**。
 
+
+
 **项目定位**：**sciforge** 把这个结论工程化——把「自动化科研」做成能部署、能复现、能审计的完整平台。内核**纯 Python 标准库零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🧪 **假设引擎**：从研究问题生成可证伪假设，按可检验性/新颖性打分排序
+
 - 🔁 **自动化研究员**：假设→排序→文献→实验→分析→精炼的迭代闭环（对标 Anthropic 自动化研究员）
+
 - ⚗️ **实验设计与 mock 实验室**：自动推导变量/控制/方法/样本量，确定性产出 + 真实实验室适配器接口
+
 - 📈 **统计分析**：Cohen's d 效应量 + 近似 Welch t 检验（纯标准库）
+
 - 🧾 **可复现溯源**：产物 SHA-256 哈希 + 血缘链，支持重放
+
 - 🏆 **基准评测**：hypothesis/literature/experiment/reasoning 四套件（对标 Terminal-Bench-Science）
+
 - 🤝 **多智能体角色**：科学家/审稿人/统计学家/文献员/实验员
+
 - 📡 **9 家 LLM Provider**：OpenAI/Anthropic/Gemini/DeepSeek/Qwen/Kimi/GLM/Ollama/Mock
+
 - 📦 **完整工程化**：FastAPI + 纯标准库控制面、CLI、Python/TS SDK、React 深色控制台、Docker/K8s/Helm/CI/CodeQL
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/sciforge.git
+
 cd sciforge
+
 python -m sciforge doctor                     # 自检（离线可用，9 Provider）
+
 python -m sciforge run "睡眠不足是否影响记忆巩固？"   # 完整科研闭环
+
 python -m sciforge benchmark                  # 基准评测
+
 python -m sciforge serve --port 8000          # 控制面
+
 ```
+
+
 
 **质量**：134 文件 / 72 Python 模块 / 内核纯标准库零依赖 / 31 单测全绿 / 端到端 mock 冒烟（doctor/run/benchmark/serve 全通）/ 12 篇文档 + 8 示例 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-sciforge-blue)](https://github.com/huzjie/sciforge)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/sciforge/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-29）
 
+
+
 ### astraloom（长时程多智能体协作平台）
+
+
 
 **热点背景**：2026-08-29，OpenAI 被曝正在筹备一个名为 **Astra** 的新模型系列，核心能力是**支持多个智能体进行长期协作**，去解决单次对话、单个智能体都啃不动的高难度问题（大型项目推进、复杂高等数学求解等），将与 Sol、Terra、Luna 并列。这与「一次性把任务交给一个 Agent 跑一轮」的传统范式截然不同——**真正的难题需要一支"数字团队"持续协作数小时、数天，并且能在中断后从断点继续**。
 
+
+
 **项目定位**：**astraloom** 把「长时程多智能体协作」落地为可部署、可扩展、可审计的完整平台。内核**纯 Python 标准库零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🎯 **长期目标分解**：宏大目标递归拆成目标树（规则 + LLM 双模式），「实现」阶段自动按业务模块拆出二级子目标
+
 - 🧠 **持久共享记忆**：情景/语义/程序三类记忆 + 零依赖向量化检索，跨会话跨智能体共享
+
 - 🔁 **断点续跑**：检查点管理器，任意时刻保存状态、崩溃后从断点恢复
+
 - 🤝 **多智能体协作**：5 种角色（规划/执行/审查/研究/质疑）+ 5 种拓扑 + 交接协议 + 共识引擎
+
 - 📡 **9 家 LLM Provider**：OpenAI/Anthropic/Gemini/DeepSeek/Qwen/Kimi/GLM/Ollama/Mock
+
 - 📦 **完整工程化**：FastAPI + 纯标准库控制面、CLI、Python/TS 双 SDK、React 深色控制台、Docker/K8s/Helm/CI/CodeQL
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/astraloom.git
+
 cd astraloom
+
 python -m astraloom doctor                     # 自检（离线可用，9 Provider）
+
 python -m astraloom run "为团队搭建一套智能运维平台"   # 端到端跑通
+
 python -m astraloom serve --host 0.0.0.0 --port 8000   # 控制面
+
 ```
+
+
 
 **质量**：138 文件 / 79 Python 模块 / 内核纯标准库零依赖 / 19 单测全绿 / 端到端 mock 冒烟（doctor/run/serve 全通）/ 8 篇文档 + 6 示例 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-astraloom-blue)](https://github.com/huzjie/astraloom)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/astraloom/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-28）
 
+
+
 ### hardmesh（AI 硬件控制网格与实验室自动化平台）
+
+
 
 **热点背景**：2026-08-28，Anthropic 发布 **MHS（Model Hardware Standard，模型硬件标准）** 第一阶段研究预览——被称为「硬件版 MCP」，让 Claude 直接读取并操控机械臂、显微镜、量子计算机激光系统等真实物理设备。在 QuEra 量子计算机激光校准中，Claude 将稳定率从人类专家的 **58% 提升至 99.3%**，单次校准从 5–10 分钟压缩到 **6 秒**；Genentech 药物发现实验也由 Claude 自主运行并自修复。AI 的能力边界正从「软件世界」走向「物理世界」。
 
+
+
 **项目定位**：**hardmesh** 把「AI 操控物理设备」落地为可部署、可扩展、可审计的完整平台。内核**纯 Python 标准库零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🔌 **设备抽象层（MHS manifest）**：统一描述设备身份/能力/动作/参数，声明式注册机械臂/显微镜/激光器/传感器/恒温器
+
 - 🔗 **7 种驱动**：串口(RS-232/485) / TCP / HTTP/REST / GPIB(VISA) / Modbus / MQTT / 离线确定性 Mock
+
 - 📡 **MHS 协议层**：JSON 消息编解码 + schema 校验 + 消息路由
+
 - 🎯 **闭环校准引擎**：稳定率/精度目标函数 + 网格/随机/爬山优化器，复刻「58%→99.3%」范式
+
 - 🧪 **自动化实验编排**：声明式工作流 + 依赖拓扑 + 自修复重试 + 任务调度
+
 - 🛡️ **安全护栏**：拒绝式默认策略 + 物理限位 + N-of-M 审批 + 追加式审计日志
+
 - 🤖 **LLM 智能体控制**：9 家 Provider + ReAct 循环 + 工具封装
+
 - 📦 **完整工程化**：Python/TS 双 SDK + React 深色控制台 + Docker/K8s/Helm/CI/CodeQL
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/hardmesh.git
+
 cd hardmesh
+
 python -m hardmesh doctor                     # 自检（离线可用，5 类内置 mock 设备）
+
 python -m hardmesh read sensor-temp-01 --channel temperature
+
 python -m hardmesh calibrate laser-01 --target 0.99   # 闭环校准
+
 python -m hardmesh serve --host 0.0.0.0 --port 8080   # 控制面
+
 ```
+
+
 
 **质量**：133 文件 / 82 Python 模块 / 内核纯标准库零依赖 / 31 单测全绿 / 端到端 mock 冒烟（doctor/read/act/calibrate/run/serve 全通）/ 12 篇文档 + 3 示例 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-hardmesh-blue)](https://github.com/huzjie/hardmesh)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/hardmesh/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-26）
 
+
+
 ### codeweave（CRDT 驱动的多智能体并发编码平台）
+
+
 
 **热点背景**：2026-08-26，ArXiv 论文 **AgentRoom** 提出用 **CRDT（无冲突复制数据类型）** 让多个 LLM Agent 在同一共享工作空间「真正并发」编辑代码，取代传统「轮流操作」的串行瓶颈；同期阿里千问预告开源 **Qwen3.8-Flash-Next**（下一代 Qwen4 架构多模态 MoE）为 agentic coding 场景预热。多智能体编程从「轮流排队」走向「无锁并发」，协作的壁垒从「模型能力」迁移到「执行与一致性」。
 
+
+
 **项目定位**：**codeweave** 把「CRDT 并发协作」落地为完整可部署平台——**字符级无锁合并 + 模块级分工 + 冗余鲁棒 + 并行探索**。内核**纯 Python 标准库零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🌳 **树形 RGA 文本 CRDT**：字符级并发编辑 + 墓碑删除，操作携带显式锚点与节点身份，乱序投递自动缓冲集成，任意副本确定性收敛
+
 - 🧰 **完整 CRDT 工具箱**：版本向量 / 点上下文 / LWW Register / G-Counter / PN-Counter / OR-Set / OR-Map / 目录树
+
 - 📁 **虚拟文件系统**：工作区即一棵可合并的 CRDT 树 + 快照/恢复 + 工作区操作广播
+
 - 🤖 **多智能体编排**：9 家 LLM Provider（OpenAI/Anthropic/DeepSeek/Qwen/Kimi/GLM/Gemini/Ollama/mock）+ 任务规划 + 并发执行 + 冗余投票 + 并行探索
+
 - ⚖️ **冲突解决**：确定性 CRDT 合并 + 策略化裁决（CRDT/ours/theirs/last-writer/concat）
+
 - 🖥️ **双形态控制面**：FastAPI 优先 + stdlib 兜底 HTTP 服务器（零依赖也能跑）+ CLI
+
 - 📦 **完整工程化**：Python/TypeScript 双 SDK + React 深色控制台 + Docker/K8s/Helm/CI/CodeQL
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/codeweave.git
+
 cd codeweave
+
 python -m codeweave doctor                        # 自检（离线可用）
+
 python -m codeweave run "实现一个 API 服务" --provider mock --agents 3
+
 python -m codeweave serve                          # 控制面 + 控制台
+
 ```
+
+
 
 **质量**：121 文件 / 72 Python 模块 / 内核纯标准库零依赖 / 35 单测全绿 / 9 Provider + CRDT 收敛性冒烟通过 / Python+TS 双 SDK + React 控制台 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-codeweave-blue)](https://github.com/huzjie/codeweave)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/codeweave/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-25）
 
+
+
 ### agentlightning（企业级 Agent 强化学习训练与自验证平台）
+
+
 
 **热点背景**：2026-08-25，微软开源 **Agent Lightning v1.0**——用**部署时的真实 Agent Harness** 做强化学习训练，无需修改任何业务代码；官方实战 6000 条样本把 Qwen3.5-9B 的 SWE-bench Verified 从 41.8% 提升到 56.4%。同时 **LLM-as-a-Verifier** 自验证框架冲上 GitHub 热榜：best-of-N 自验证让 **0.11 美元的开源模型打穿闭源前沿模型**。智能体优化从「换更强的模型」「手工调参」走向「让模型在真实环境里被训练、被自己评判」。
 
+
+
 **项目定位**：**agentlightning** 把这两条主线落地为可部署平台——**在真实 Harness（Codex / DeepSeek Harness / Claude Code / 本地 / mock）里采样轨迹 → 用可插拔奖励信号（验证器/规则/安全/LLM-as-a-verifier/SWE-bench）打分 → PPO/GRPO 优化策略参数 → 训练后自验证（best-of-N / 多数投票 / 验证器当裁判）**。内核**纯 Python 标准库零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🎯 **Rollout 引擎**：策略 × Harness 采样完整轨迹（steps/actions/observations），并发 workers
+
 - 🏆 **奖励建模**：5 种奖励函数 + CompositeReward 加权组合（rule / correctness / safety / verifier / swebench）
+
 - 🧠 **训练循环**：PPO（裁剪代理目标 + GAE 优势）与 GRPO（组内相对归一化）+ 早停 + 学习率调度
+
 - ⚖️ **自验证引擎**：best-of-N、多数投票、验证器当裁判（LLM-as-a-Verifier）
+
 - 🔌 **Provider 层**：9 家 LLM（OpenAI/Anthropic/DeepSeek/Qwen/Kimi/GLM/Gemini/Ollama）+ mock
+
 - 🔐 **安全**：默认拒绝策略引擎 + 追加审计 + 密钥脱敏 + 沙箱（subprocess/docker）
+
 - 📊 **可观测**：Prometheus 指标 + W3C 追踪；🗄️ **SQLite 持久化** runs/checkpoints/trajectories
+
 - 🖥️ **FastAPI 控制面**（8+ 路由）+ CLI（6 命令）+ **Python/TS 双 SDK** + React 深色控制台（零构建）
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **9 篇文档 + pytest 套件**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/agentlightning.git
+
 cd agentlightning
+
 pip install -r requirements.txt     # 内核零依赖，API 层用 fastapi
+
 agentlightning doctor               # 自检（离线可用）
+
 agentlightning train --task "Solve: implement fizzbuzz"
+
 agentlightning verify --task "capital of France" --n 4
+
 agentlightning serve --port 8000    # 控制面 + 控制台
+
 ```
+
+
 
 **质量**：143 文件 / 108 Python 模块 / 内核纯标准库零依赖 / 5 Harness + 5 Reward + PPO/GRPO + 9 Provider / Python+TS 双 SDK + React 控制台 / Docker + K8s + Helm + CI + CodeQL / compileall 全过 + 端到端 mock 冒烟通过。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-agentlightning-blue)](https://github.com/huzjie/agentlightning)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/agentlightning/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-24）
 
+
+
 ### crossharness（跨 Harness 多智能体编排与交叉校验平台）
+
+
 
 **热点背景**：2026-08 下旬，AI Agent 基础设施进入「谁先开放谁占位」阶段——**OpenAI 开源 Codex Harness**（Apache-2.0），紧随 **DeepSeek Harness（DSH）** 开源（42 小时破 10 万星）；社区工具 **harness-subagent** 提出「跨 Harness 编排」：留在主 Harness 里，把子任务以一次性子代理分派给其他 Harness，核心理念是 **「另一个 Harness 不是神谕」——让单一模型审查自己只会复现自身盲区，引入不同厂商模型交叉校验才能暴露系统性缺陷**。
 
+
+
 **项目定位**：**crossharness** 把这一趋势落地为可部署的平台——给一个任务，自动拆解 → 派发到**不同 Harness**（Claude Code headless / Codex / Grok Build / DeepSeek Harness / OpenAI Codex Harness / Cursor Agent / 本地 / mock）→ 用**多家 LLM Provider**（OpenAI / Anthropic / DeepSeek / Qwen / Kimi / GLM / Gemini / Ollama）交叉投票 → 输出带盲区标注与共识结论的最终答案。核心内核**零第三方运行时依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🧭 **编排引擎**：任务分解（规则/LLM 双模式）、一次性子代理派发、并行调度、重试退避、结果合成
+
 - 🔀 **Harness 适配层**：8 种 Harness 统一 `run(prompt)` 接口，命令模板可配
+
 - ⚖️ **交叉校验引擎**：多数/全票/加权投票、共识阈值、多轮交叉辩论、盲区检测、JSON/MD/HTML 报告
+
 - 🔌 **Provider 适配层**：9 家 LLM（OpenAI 兼容 + Anthropic + Gemini + Ollama），`mock` 离线可跑
+
 - 🧩 **Agent Skills** 兼容 + 🧠 持久记忆 + 🔐 拒绝式默认策略/沙箱/审计 + 📊 Prometheus + W3C 追踪
+
 - 🖥️ **FastAPI 控制面** + CLI + **Python/TS 双 SDK** + React 深色控制台
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **20+ 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/crossharness.git
+
 cd crossharness
+
 pip install -e .                # 内核零依赖，开箱即用
+
 crossharness doctor
+
 crossharness task run "review the payment module" --harness mock,mock
+
 crossharness verify "Is this SQL safe? SELECT * FROM users WHERE id=1"
+
 pip install -e ".[api]" && crossharness serve   # 控制面 + OpenAPI
+
 ```
+
+
 
 **质量**：150 文件 / 91 Python 模块 / 内核纯标准库零依赖 / 8 Harness + 9 Provider / Python+TS 双 SDK + React 控制台 / Docker + K8s + Helm + CI + CodeQL / 端到端 mock 冒烟通过。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-crossharness-blue)](https://github.com/huzjie/crossharness)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/crossharness/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-21）
 
+
+
 ### agentdesk（企业级 AI 数字员工运营平台）
+
+
 
 **热点背景**：2026-08-21，AI 的叙事发生根本转向——**Anthropic 正式上线 Computer Use / Skills API / Files API**（Claude 智能体可直接操作软件、调用团队预设技能、生成并返回成品文件）并推出 **Claude Academy + 4D AI Fluency Framework**（给 AI 员工做「入职培训」）；阿里发布 **Qwen-UI-Agent**（让模型真正「看懂并操作」屏幕）；**Mistral Agentic Search** 五步循环自主查资料；Google 开源**零信任 AI 智能体架构**。AI 从「会聊天」走向「会干活、可管理、可教学」。
 
+
+
 **项目定位**：**agentdesk** 是这一趋势的自托管落地实现——把大模型变成可管理、可教学、可操作电脑、可交付文件的**数字员工**，覆盖「入职→赋技能→操作电脑→产出文件→培训认证→零信任审计」全流程闭环。核心内核**零第三方运行时依赖**（纯 Python 标准库），`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🧑💼 **数字员工目录**：员工注册、生命周期状态机（provisioned→onboarding→active→paused→offboarded）、入职编排
+
 - 🧩 **技能体系（Skills API）**：可复用技能库、SemVer 版本化、倒排搜索、6 个内置技能
+
 - 🖥️ **计算机操作（Computer Use）**：屏幕/鼠标键盘/浏览器抽象 + 动作执行器 + 步骤护栏 + 审批
+
 - 📁 **文件产物（Files API）**：沙箱工作区、产物追踪（sha256）、交付打包
+
 - 🎓 **教学认证（Academy）**：课程目录 + 4D AI Fluency（Discover/Develop/Deploy/Drive）评估 + 认证
+
 - 🔐 **零信任安全**：策略引擎 + 权限门禁 + 沙箱 + 追加审计
+
 - 🔌 **9 家 LLM Provider**：OpenAI/Anthropic/DeepSeek/Qwen/Kimi/GLM/Gemini/Ollama/Mock
+
 - 📊 **可观测**：Prometheus 指标 + W3C traceparent 追踪
+
 - 🖥️ **React 深色控制台** + CLI（doctor/employee/skill/computer/files/academy/task/serve）+ Python/TS SDK
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **18+ 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/agentdesk.git
+
 cd agentdesk
+
 pip install -e .            # 核心零依赖，开箱即用
+
 agentdesk doctor
+
 agentdesk skill load
+
 agentdesk employee create --name Alice --role analyst
+
 agentdesk task "write a report file"
+
 pip install -e ".[api]" && agentdesk serve   # 控制面 + OpenAPI
+
 ```
+
+
 
 **质量**：180 文件 / 50+ Python 核心模块 / 内核纯标准库零依赖 / 88 单元测试全绿 / Python+TS 双 SDK + React 控制台 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-agentdesk-blue)](https://github.com/huzjie/agentdesk)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/agentdesk/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-20）
 
+
+
 ### mcplane（无状态 MCP 控制平面与网关）
+
+
 
 **热点背景**：2026-07-28，MCP 迎来自发布以来最大规模的「史诗级更新」——协议层彻底**无状态化**：`initialize` 握手与 `Mcp-Session-Id` 被移除，路由信息上移到 `Mcp-Method`/`Mcp-Name` HTTP 头；引入 **MRTR 多往返请求**（`input_required`/`inputResponses`）、**列表结果缓存**（`ttlMs` + `cacheScope`）、**OAuth 2.0/OIDC 加固**（RFC 9207 发行者校验）与正式扩展框架（MCP Apps / Tasks 长任务）；企业呼声最高的 **EMA（Enterprise-Managed Authorization）** 同期转正，Anthropic/Microsoft/Okta 已采纳。同周 Scale AI 发布 **MCP Atlas** 评测（1000 任务 / 36 服务器 / 220 工具），把「真实工具调用能力」提上桌。
 
+
+
 **项目定位**：**mcplane** 是为这个无状态时代打造的**控制平面与网关**——把任意数量的 MCP 服务器统一接入，按头路由、集中鉴权授权、限流、缓存与观测。内核**零第三方运行时依赖**（纯 Python 标准库），`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🚪 **无状态网关**：基于 `Mcp-Method`/`Mcp-Name` 头的路由 + 无状态代理 + 负载均衡（round-robin/weighted/random）
+
 - 🔁 **MRTR**：多往返请求 `input_required`/`inputResponses` 交互闭环，含最大往返次数护栏
+
 - 🔐 **EMA 统一授权**：principal × server × method × scopes 规则，零信任默认拒绝；OIDC/RFC 9207 + HS256 JWT + API Key
+
 - ⏱️ **限流**：线程安全令牌桶，支持突发（burst）
+
 - 💾 **列表缓存**：`ttlMs` + `cacheScope` 语义，确定性排序
+
 - 📋 **长任务**：MCP Tasks 扩展，任务生命周期管理
+
 - 📊 **可观测**：Prometheus 指标 + W3C traceparent 追踪
+
 - 🔌 **多语言 SDK**：Python（同步/异步）+ TypeScript
+
 - 🖥️ **React 深色控制台** + CLI（version/doctor/serve/register/list/call/token）
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **20+ 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/mcplane.git
+
 cd mcplane
+
 pip install -e .          # 核心零依赖，开箱即用
+
 mcplane doctor
+
 python -m mcplane.mock --port 8100   # 另开终端启动 mock 服务器
+
 mcplane serve
+
 mcplane call --server echo --tool echo --arguments '{"text":"hello stateless MCP"}'
+
 ```
+
+
 
 **质量**：159 文件 / 37 Python 核心模块 / 内核纯标准库零依赖 / 无状态网关 + MRTR + EMA + 限流 + 缓存 + 长任务 / 28 单元测试 / Python+TS 双 SDK + React 控制台 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-mcplane-blue)](https://github.com/huzjie/mcplane)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/mcplane/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选
 
+
+
 ### memoria（图原生上下文与可问责 AI 记忆基础设施）
+
+
 
 **热点背景**：本周 GitHub 热榜被「上下文工程」与「图原生记忆」刷屏——semantica 用知识图谱重组 Agent 记忆与决策依据、腾讯 TencentDB-Agent-Memory 把对话/文档/代码沉淀为四种可复用记忆资产（Chat Memory / Skill / LLM-Wiki / Code-Graph）、code-graph-rag 用知识图谱检索多语言代码库。当模型权重趋同、竞争壁垒从「模型」迁移到「执行与记忆」，一个尖锐问题浮出水面：**Agent 的「失忆」怎么治？AI 的结论能不能被追溯问责？**
 
+
+
 **项目定位**：**memoria** 把 AI 记忆从「一串 token」升级为「一张关系图」。内核**零第三方依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 🕸️ **图数据模型**：Node/Edge/Provenance，有向带属性多重图，BFS/邻居/子图抽取
+
 - 💾 **多后端存储**：内存 / SQLite / 可选 Neo4j
+
 - 🧠 **四种记忆资产**：Chat Memory（对话）/ Skill（技能）/ LLM-Wiki（语义）/ Code-Graph（代码图谱）
+
 - 🔎 **混合检索**：图遍历 + 向量相似度 + 倒排索引，RRF 融合排序
+
 - ⚖️ **可问责**：provenance 追踪 + 结论溯源 + 追加式审计日志
+
 - 📥 **多源摄取**：对话 / 文档 / Python 代码（AST）/ 网页
+
 - 🖥️ **FastAPI 控制面（26 路由）+ CLI + Python/TS SDK + React 深色控制台**
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **21 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/memoria.git
+
 cd memoria
+
 pip install -e .        # 核心零依赖，mock 模式直接跑
+
 memoria doctor
+
 memoria ingest examples/sample_conversation.md
+
 memoria recall "knowledge graph"
+
 memoria serve
+
 ```
+
+
 
 **质量**：161 文件 / 89 Python 文件 / 内核纯标准库零依赖 / 4 记忆资产 + 混合检索 + 问责溯源 / 26 单元测试 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-memoria-blue)](https://github.com/huzjie/memoria)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/memoria/blob/main/LICENSE)
 
+
+
 ---
+
+
+
+
 
 
 
 ### plugforge（AI Agent 插件生态治理与供应链安全平台）
 
+
+
 **热点背景**：8 月 13 日 DeepSeek 开源 **DeepSeek Harness**——「一切皆插件」的 Agent 运行框架，GitHub 上线 42 小时破 10 万星，社区两天涌现近 3000 个插件仓库，被评价为「自进化软件」雏形。当 Agent 能力以插件形式爆炸式增长，一个尖锐问题浮出水面：**你怎么知道装进 Agent 的插件不会偷密钥、外传数据、或者就是个供应链投毒包？**
+
+
 
 **项目定位**：**plugforge** 把 npm/PyPI 生态成熟的「注册 + 审查 + 溯源 + 治理」能力原样搬到 AI Agent 插件生态。内核**零第三方依赖**，`mock` 模式完全离线可跑。
 
+
+
 **核心能力**：
+
 - 📦 **registry**：插件注册中心（发布 / SemVer / 命名空间 / 倒排索引搜索）
+
 - 🛡️ **security**：15 条静态规则 + 5 类能力画像 + 依赖/SBOM 审计（恶意包黑名单）+ CVSS 3.1 + 恶意行为启发式检测
+
 - ✍️ **signature**：Ed25519 签名 + 哈希链 provenance（防篡改溯源）
+
 - 🔗 **depsolver**：拓扑排序 + 版本区间冲突 + 循环依赖检测
+
 - ⚙️ **installer**：下载 / 校验 / 安装 / 锁定 / 回滚 + 安装前安全门禁
+
 - 📋 **policy**：许可合规 + 严重度阈值 + 网络访问控制
+
 - 🖥️ **FastAPI 控制面（17 路由）+ CLI（9 命令）+ Python/TS SDK + React 深色控制台**
+
 - ☸️ **部署**：Docker / docker-compose / K8s / Helm / CI + CodeQL；📚 **22 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/plugforge.git
+
 cd plugforge
+
 pip install -e .        # 核心零依赖，mock 模式直接跑
+
 plugforge doctor
+
 plugforge search
+
 plugforge scan examples/plugins/web-scraper
+
 ```
+
+
 
 **质量**：181 文件 / 内核纯标准库零依赖 / 15 规则 + 5 能力检测 + 依赖黑名单 / 26 单元测试全绿 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-plugforge-blue)](https://github.com/huzjie/plugforge)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/plugforge/blob/main/LICENSE)
 
+
+
 ---
+
+
+
+
 
 
 
 ### vulnforge（AI 自主漏洞挖掘与安全审计平台）
 
+
+
 **热点背景**：智谱 8 月 14 日发布 GLM-5.3——7430 亿参数新一代基座模型，后训练 Scaling 在编程与网络安全双突破：CyberGym 漏洞推理评测 **84.5%**（超过 Mythos 5 的 83.8% 与 GPT-5.6 Sol 的 83.6%），两周内发现 **2404 个潜在漏洞**（1088 个中高危），最早的潜伏约 40 年；完整权重两周内开源。这标志着「AI 自主漏洞挖掘」从实验室进入实用。
+
+
 
 **项目定位**：**vulnforge** 是「AI 驱动的自主漏洞挖掘与安全审计平台」——把 GLM-5.3 证明可行的「白盒源码 → 触发故障 → 识别验证漏洞」能力产品化。内核**零第三方依赖**，`mock` 模式完全离线可跑，填上 API Key 即连真实模型。
 
+
+
 **核心能力**：
+
 - 🛡️ **87 条静态规则**：密钥泄漏、SQL 注入、XSS、路径穿越、命令注入、弱加密、不安全反序列化、SSRF、硬编码凭据、代码质量、C/C++ 内存安全、Go/Java/Python 专属规则
+
 - 🧠 **LLM 漏洞推理**：分块推理大代码，容错解析模型输出；8 Provider（GLM-5.3/DeepSeek/Qwen/OpenAI/Anthropic/Gemini/Ollama/mock）
+
 - 🎲 **轻量模糊测试**：覆盖引导 fuzz 引擎 + 变异器 + crash 收集
+
 - 📦 **依赖扫描**：SBOM 生成 + OSV/CVE 查询
+
 - 🔍 **密钥扫描**：前缀 + 香农熵检测
+
 - 📐 **CVSS 3.1 评分** + CWE 分类
+
 - 📄 **五种报告**：JSON / Markdown / HTML / SARIF（可上传 GitHub Code Scanning）/ CycloneDX SBOM
+
 - 🖥️ **Web 控制台**（React 深色）+ **CLI**（scan/serve/fuzz/sbom/rules/doctor）+ **双语言 SDK**（Python + TypeScript）
+
 - ☸️ **部署**：Docker / K8s / Helm / CI + CodeQL；📚 **22 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/vulnforge.git
+
 cd vulnforge
+
 pip install -e .            # 核心零依赖，mock 模式直接跑
+
 vulnforge doctor
+
 vulnforge scan examples/vulnerable
+
 vulnforge serve --port 8000   # 控制面（需 pip install -e ".[full]"）
+
 ```
+
+
 
 **质量**：218 文件 / 内核纯标准库零依赖 / 87 规则 + 5 扫描器 + 8 Provider / 5 报告格式 / 194 单元测试全绿 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-vulnforge-blue)](https://github.com/huzjie/vulnforge)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/vulnforge/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 （2026-08-15）
 
+
+
 ### reviewgate（AI 代码审查与 PR 治理平台）
+
+
 
 **热点背景**：2026 年行业数据第一次给「AI 代码审查瓶颈」画出了精确形状——Faros AI 对 22,000 开发者的遥测显示**代码审查耗时中位数 +441.5%**、代码 churn +861%、无人审查直接合并的 PR +31.3%；LinearB 对 810 万个 PR 的基准显示 **AI 参与的 PR 平均大 2.5 倍、等审查久 5 倍**；GitHub 审查遥测发现 Agent 写的 PR 平均携带更多技术债却被更轻易放行——它给这种现象起了个名字：**hallucinated correctness（幻觉式正确）**。
 
+
+
 **项目定位**：**reviewgate** 是「AI 时代审查与治理层」的独立实现——一个跨平台、可插拔、企业级的**代码审查 + PR 治理**平台。内核**零第三方依赖**（纯标准库），`mock` 模式完全离线可跑，填上 API Key 即连真实模型。一句话：**模型（大脑）+ reviewgate（审查治理的身体）= 跟得上 AI 产出速度的团队**。
 
+
+
 **核心能力**：
+
 - 🛡️ **19 条静态规则**：密钥泄漏（13 种模式）、SQL 注入、XSS、路径穿越、命令注入、硬编码凭据、复杂度、重复代码、裸 except、TODO、驼峰命名、尾随空白、超长行、**CI 作弊**（跳过测试/放松阈值）、测试缺失、依赖未锁定、已知漏洞依赖、N+1 查询
+
 - 🧠 **LLM 审查**：分块（chunk）审查大 diff，结构化 JSON findings，容错解析模型输出；覆盖 GitHub 五高收益检查点（CI 作弊/重复造轮子/幻觉式正确/幽灵 PR/未消毒输入）
+
 - 📊 **评分与裁决**：0-100 质量分 + approve / comment / request_changes 三态
+
 - 🏛️ **PR 治理**：审查/合并延迟、负载分布、stale PR、**打开/合并比**（识别「编码主导」vs「审查主导」团队）、DORA 趋势、审查负载均衡
+
 - 🌐 **可插拔 LLM**：OpenAI 兼容一键接入 DeepSeek/Qwen/Kimi/GLM/vLLM/GPT + Anthropic/Gemini/Ollama 原生 + 离线 Mock
+
 - 🔌 **可插拔 Git**：GitHub/GitLab/Bitbucket/本地 git；**控制面**：FastAPI（18 路由）+ GitHub Webhook（HMAC 签名）+ API Key 鉴权
+
 - 📄 **四种报告**：JSON / Markdown / HTML / SARIF（可直接上传 GitHub Code Scanning）
+
 - 🖥️ **Web 控制台**（React 深色）+ **CLI**（review/serve/rules/providers/doctor/sweep）+ **双语言 SDK**（Python + TypeScript）
+
 - ☸️ **部署**：Docker 多阶段 / docker-compose / K8s / Helm / CI + CodeQL；📚 **19 篇文档**
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/reviewgate.git
+
 cd reviewgate
+
 pip install -e .            # 核心零依赖，mock 模式直接跑
+
 reviewgate doctor
+
 reviewgate review --diff-file examples/example.diff
+
 reviewgate serve --port 8000   # 控制面（需 pip install -e ".[full]"）
+
 ```
+
+
 
 **质量**：197 文件 / 内核纯标准库零依赖 / 19 规则 + 6 Provider + 4 Git 平台 / 18 条 API 路由 / 51 单元测试全绿 / Docker + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-reviewgate-blue)](https://github.com/huzjie/reviewgate)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/reviewgate/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-14）
 
+
+
 ### harnesskit（插件化 AI Agent 运行时）
+
+
 
 **热点背景**：2026-08-14 凌晨，DeepSeek 正式开源其 Agent 运行框架 **DeepSeek Harness（DSH）** 开发者预览版（MIT 协议），核心是「**一切皆插件**」——模型、工具、技能、会话记忆、沙箱、文件系统、Agent 循环乃至 UI 全部模块化、可热插拔。这标志着大模型竞争从「基础模型层」正式进入「**执行层 / Agent 运行时层**」。同期还有 DeepSeek-V4-Pro 正式版（DeepSWE 12.8→62.7）、Gemini 3.7 Flash（API 降价 50%）、GPT-5.6 Sol Ultrafast（Cerebras 加速 750 tok/s）。
 
+
+
 **项目定位**：**harnesskit** 是「一切皆插件」思想的独立实现——一个**跨 Provider、跨框架、可插拔、企业级**的通用 Agent 运行时。不绑定任何模型厂商，内核**零第三方依赖**（纯标准库），mock 模式完全离线可跑，填上 API Key 即连真实模型。一句话：**模型(大脑) + harnesskit(身体) = 智能体**。
 
+
+
 **核心能力**：
+
 - 🧩 **一切皆插件**：模型/工具/技能/记忆/沙箱/循环全可插拔，运行时热加载/卸载/热重载，依赖自动拓扑排序（Kahn）
+
 - 🧠 **三种 Agent 循环**：react（思考-行动-观察）、plan-execute（先规划后执行）、autonomous（自主循环）
+
 - 🌐 **13 家 Provider**：OpenAI 兼容协议一键接入 DeepSeek/Qwen/Kimi/GLM/vLLM/GPT，另有 Anthropic、Gemini、Ollama、Together、Groq、OpenRouter 专用适配器 + 离线 Mock
+
 - 🔧 **15 个内置工具**：网页抓取/HTTP/文件/Shell/搜索/Python/计算器/日期/文本/JSON/CSV/Git/摘要/随机/环境变量
+
 - 🧠 **分层记忆**：会话/SQLite/文件 + 摘要压缩；🛡️ **沙箱**：子进程/Docker + 命令黑名单 + 路径逃逸防护
+
 - 📦 **多 Agent 编排**：顺序/并行/层级三种拓扑；🔌 **控制面**：FastAPI + OpenAI 兼容 `/v1/chat/completions` + API Key 鉴权
+
 - 🖥️ **Web 控制台**（React 深色主题）+ **CLI**（run/serve/chat/doctor）+ **双语言 SDK**（Python + TypeScript）
+
 - ☸️ **部署**：Docker 多阶段 / docker-compose / K8s / Helm / GitHub Actions CI + CodeQL
+
 - 📚 **17 篇文档**：架构/插件/模型/工具/技能/记忆/沙箱/编排/安全/部署全覆盖
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/harnesskit.git
+
 cd harnesskit
+
 pip install -e .            # 核心零依赖，mock 模式直接跑
+
 harnesskit doctor
+
 harnesskit run "什么是插件化 Agent 运行时？"
+
 harnesskit serve --port 8000   # 启动控制面（需 pip install -e ".[full]"）
+
 ```
+
+
 
 **质量**：243 文件 / 内核纯标准库零依赖 / 13 Provider + 15 工具 + 3 循环 / 18 条 API 路由 / 全部子包导入验证通过 / Docker 多阶段 + K8s + Helm + CI + CodeQL。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-harnesskit-blue)](https://github.com/huzjie/harnesskit)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/harnesskit/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-13）
 
+
+
 ### QuantServe（开源大模型本地化部署与量化推理平台）
+
+
 
 **热点背景**：2026-08-13 是开源旗舰模型「集中开放」的历史性一天——阿里首次开源 Max 级旗舰权重 **Qwen3.8-2.4T-A95B**（2.4T 参数 / 512 专家 MoE / 每 token 激活 95B / 原生 262K 上下文）；**DeepSeek V4 Pro（0813 版）** DeepSWE 编程基准从 12.8 跃升至 62.7；**NVIDIA Nemotron 3.5 Lightning** 单卡可跑；**Unsloth 动态 1-bit 量化**把 4.9TB 权重压缩至 397GB（91%）。
 
+
+
 **项目定位**：一套把「开源旗舰大模型带回家」的**本地化部署与量化推理平台**，覆盖从下载权重到对外服务再到成本核算的全流程，核心内核**零第三方依赖**（纯 Python 标准库）。
 
+
+
 **核心能力**：
+
 - 🗂️ **模型库**：25 个内置模型 profile（Qwen3.8 / DeepSeek V4 / Nemotron / Kimi K3 / GLM-5.2 / Llama / Gemma / Mistral / Phi 等），自动发现
+
 - ⬇️ **多源下载**：HuggingFace / hf-mirror.com / ModelScope 魔搭 / Ollama 四源 + 多线程 + 断点续传 + sha256 校验
+
 - ⚖️ **量化规划**：8 种方案（fp16/fp8/int8/GPTQ/AWQ/GGUF/1-bit 动态/混合）的体积·显存·压缩比·吞吐估算 + 预算推荐
+
 - 🧩 **多引擎推理**：vLLM / SGLang / TokenSpeed / LMDeploy / Ollama / llama.cpp / TRT-LLM / Transformers 8 引擎适配
+
 - 🖥️ **MoE 并行规划**：按 GPU 数量/显存自动规划 TP/EP/DP（正确按总参数算显存，2.4T 模型会提示需约 34 块 80GB 卡）
+
 - 💰 **成本对比**：本地 vs 云端 TCO（硬件摊销+电费 vs 按 token 计费），给出回本用量
+
 - 🌐 **OpenAI 兼容网关**：零依赖 HTTP 网关 + 鉴权 + SSE 流式
+
 - 🖥️ **Web 控制台**：React 控制台（模型库/量化估算/集群规划/成本对比）
+
 - 📦 **部署资产**：Docker / docker-compose / K8s / Helm / CI
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/quantserve.git
+
 cd quantserve
+
 pip install -e .
+
 quantserve doctor
+
 quantserve list
+
 quantserve quantize qwen/qwen3.8-2.4t-a95b --budget 640
+
 quantserve plan deepseek/deepseek-v4-pro
+
 quantserve cost deepseek/deepseek-v4-pro --tokens 500
+
 ```
+
+
 
 **质量**：213 文件 / 126 Python + 11 TSX + 26 文档 / 零强制依赖核心 / 8 引擎 + 25 模型 / Docker 多阶段构建 / K8s + Helm / GitHub Actions CI（多 Python 版本 + CodeQL）。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-quantserve-blue)](https://github.com/huzjie/quantserve)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/quantserve/blob/main/LICENSE)
+
+
 
 ---
 
+
+
 ## 🏆 今日精选（2026-08-11）
+
+
 
 ### AegisAgent（AI Agent 运行时安全网关与特权治理平台）
 
+
+
 **热点背景**：2026-08 云安全联盟（CSA）披露 **CoreBreak** 漏洞族——AWS Bedrock AgentCore（CVE-2026-18830, CVSS 8.6）、Google ADK（CVE-2026-18236, CVSS 9.3）、Vercel @ai-sdk/harness（CVE-2026-64650/64651）可在**模型根本没运行**的情况下被触发工具调用；Claude Code / Gemini CLI 被一个 GitHub issue 就能在 CI 上执行代码并逐字符泄露 API Key（CVE-2026-12537, CVSS 10.0）。AI Agent 的运行时安全防线集体失守。
+
+
 
 **项目定位**：一套可落地、可生产部署的 **AI Agent 运行时安全网关**。核心命题是"每一次工具调用都必须能被密码学地绑定回一次真实发生过的模型补全"，直击 CoreBreak 漏洞根因。
 
+
+
 **核心能力**：
+
 - 🔐 **Provenance 溯源引擎**：HMAC 签名 attestation token 绑定每次 tool call 到真实 completion，判定 UNSIGNED / FORGED / ORPHANED / MISMATCHED / REPLAYED / EXPIRED，逐条对应 CVE
+
 - 📜 **策略引擎**：YAML 策略 DSL（matchers + conditions + effects）+ 8 个内置策略包 + 规则覆盖分析 + what-if 模拟器 + 热重载
+
 - 🛡️ **多检测器检测层**：120+ 条签名规则（prompt 注入 / 凭据扫描 / 外泄链 / 工具投毒 / schema 漂移 / 行为异常 / 出网管控）
+
 - 📦 **沙箱隔离**：Subprocess / Docker / Firejail 驱动 + seccomp + rlimit + 文件系统 jail + 出网白名单 + canary token + 12 项边界自测探针
+
 - 👥 **人工审批**：多级 N-of-M 会签 + TOTP/硬件密钥 step-up + 逐级升级 + break-glass 紧急通道（防伪造审批）
+
 - 🔌 **MCP 安全代理**：工具描述净化 + schema 钉扎 + shadow MCP 发现 + AI-BOM + 凭据隔离
+
 - 🌐 **LLM 网关**：9 家供应商适配器（OpenAI/Anthropic/Gemini/Bedrock/Qwen/DeepSeek/Kimi/Ollama）+ 中间件 + 本地反向代理
+
 - 🔗 **不可篡改审计**：HMAC 哈希链 + SQLite 持久化 + JSONL/CSV 导出 + Prometheus 指标
+
 - 🖥️ **可观测**：CLI（9 子命令）+ REST API + 单文件深色 Web 控制台
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/aegisagent.git
+
 cd aegisagent
+
 pip install -e .
+
 aegis init        # 生成配置
+
 aegis doctor      # 环境诊断
+
 aegis serve       # 启动 API + Web 控制台 http://127.0.0.1:8080
+
 aegis check --json '{"tool":"shell.exec","arguments":{"command":"rm -rf /"}}'
+
 ```
+
+
 
 **质量**：248 文件 / stdlib-only 内核（零第三方依赖）/ 9 框架集成（LangChain/LlamaIndex/AutoGen/CrewAI 等）/ Docker 多阶段构建 + docker-compose / GitHub Actions CI + CodeQL / 中英双语文档 + 威胁模型文档。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-aegisagent-blue)](https://github.com/huzjie/aegisagent)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/aegisagent/blob/main/LICENSE)
 
+
+
 ---
+
+
 
 ## 🏆 今日精选（2026-08-11）
 
+
+
 ### AgentMesh（企业级多Agent跨会话协作编排平台）
+
+
 
 **热点背景**：Claude Code 推出跨会话消息传递、YC 开源 QM 多Agent harness、OpenAI 发布 Multi-Agent API——多Agent协作与跨会话通信成为 AI 工程的核心主题，企业需要一套安全可控的多Agent编排平台。
 
+
+
 **项目定位**：一个企业级多 Agent 跨会话协作与编排平台。让多个 AI Agent 在隔离沙箱中运行，通过消息总线跨会话通信协作，统一编排调度，对标 Claude Code Cross-Session Messaging + YC QM + OpenAI Multi-Agent API。
 
+
+
 **核心能力**：
+
 - 🧩 **5 大编排拓扑**：Sequential / Parallel / Hierarchical / Debate / Reducer 一键切换
+
 - 💬 **跨会话消息总线**：Agent 间 pub/sub 消息路由 + WebSocket 实时推送 + 持久化回放
+
 - 🏗️ **隔离沙箱**：Docker 沙箱 + seccomp 配置 + CPU/内存/超时资源限制，安全执行不可信代码
+
 - 🛡️ **安全治理**：JWT/API-Key 认证 + RBAC 权限 + 限流 + 哈希链审计日志 + 密钥管理
+
 - 🔌 **7 家 Provider 适配器**：OpenAI / Gemini / Qwen / Zhipu / Kimi / MiniMax / Ollama
+
 - 🧠 **分层记忆**：会话记忆 / 跨会话交接 / 向量语义检索
+
 - 🛠️ **工具系统**：代码执行 / Web 搜索 / 文件操作 / HTTP / Shell / 数据库（只读）/ 自定义工具注册
+
 - 📊 **可视化控制台**：React 19 + TypeScript + Tailwind（Agent / 工作流 / 消息 / 工具 / 指标仪表盘）
+
 - 📦 **双语言 SDK**：Python + TypeScript，REST + WebSocket 全能力覆盖
 
+
+
 **快速开始**：
+
 ```bash
+
 git clone https://github.com/huzjie/agentmesh.git
+
 cd agentmesh
+
 pip install -e .
+
 cp .env.example .env   # 填写 Provider API Key
+
 uvicorn agentmesh.api.server:app --port 8000
+
 cd src/agentmesh/web && npm install && npm run dev   # 控制台 http://localhost:5173
+
 ```
+
+
 
 **质量**：222 文件 / 116 单元测试通过 / Docker 多阶段构建 + docker-compose / Kubernetes + Helm + Terraform 部署 / GitHub Actions CI / 中英双语文档。
 
+
+
 [![GitHub](https://img.shields.io/badge/Repo-agentmesh-blue)](https://github.com/huzjie/agentmesh)
+
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](https://github.com/huzjie/agentmesh/blob/main/LICENSE)
 
+
+
 ---
+
 ---
+
+
 
 ## 🗂️ 全部项目
 
+
+
 | 日期 | 项目 | 说明 |
+
 |---|---|---|
+
+
 
 ---
 
+
+
 ## 📌 关于
 
+
+
 本项目由 [AI Daily Agent](https://github.com/huzjie/ai-daily-agent) 自动驱动：每日 12:00 自动发现 AI 热点 → 分析原理 → 规划需求 → 生成完整可运行项目（代码/测试/文档/CI/Docker）→ 发布到 GitHub。
+
+
 
 > **AI Daily Hub** — 每天一个热点，每天一个可用项目。⭐ Star 关注每日更新！
