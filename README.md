@@ -406,6 +406,57 @@
 
 - **估值与账本是两套东西。** `valuation.value_spans` 的输出永远不写进 `ledger.jsonl` —— 账本里每条账目都必须可证伪。报告脚注里给区间，账本里给确定数（ADR-0018）。
 
+## 🏆 今日精选（2026-12-19）
+
+### agentlens（把 AI Agent 的成本做成一本能验的账：哈希链、锁文件、对账，一条命令）
+
+**热点背景**：2026-11 起，OpenTelemetry GenAI 语义约定迁到独立仓库 semantic-conventions-genai（v0.1.0），用量字段改名、缓存与 reasoning 变成子集口径；与此同时 FinOps 的 FOCUS 规范在把 AI 推理成本纳入统一账单模型。规范在变，但「钱算错」的方式一直很稳定：模型名归一失败 → 成本静默变 0；缓存 token 被当成额外输入 → 重复计费；未知模型按 0 算 → 报表看起来完整；对账对不上却说不清是哪一类差异。。
+
+**项目定位**：不复述「AI 成本要可观测」。这条路上真正的硬问题有三个：一，钱要用 Decimal 且序列化成字符串（float 下 0.1+0.2 != 0.3，几千条 span 之后差 1 分钱）；二，模型名有十几种写法（厂商前缀/日期后缀/@），归一之后才能命中价目表，命中不了必须返回 None 而不是 0；三，账本要能自证——哈希链让「改一个字节」必被发现，周期锁让「换了价目表」必被看见，对账把差异分成四类而不是一个布尔值。AgentLens 把这些口径写死在代码里，用 17 项自检 + 87 条单测 + 10 个可跑示例锁住。
+
+仓库：[https://github.com/huzjie/agentlens](https://github.com/huzjie/agentlens)
+
+**核心能力**：
+
+💰 **Decimal 金额 + 字符串序列化**：账本层所有金额用 `Decimal`、6 位小数、`ROUND_HALF_UP`，出 JSON 用字符串 `"1.234567"` —— JSON number 到别的语言又变回 float。`amount_str(0.1+0.2) == "0.300000"` 由单测锁死（ADR-0013）
+🔍 **模型名归一 + 三级匹配**：`Anthropic/Claude-Sonnet-4@20250514` → `claude-sonnet-4`（去厂商前缀 / 日期后缀 / `@:_` 折叠）；价目查询按 精确 → 基线 → **尾部通配** 三档；未知模型返回 `None` 而不是 0，并带 `reason` 进 rejected（ADR-0014）
+🔗 **哈希链账本（只增不改）**：一条记录 = 一个周期，`digest = sha256(canonical(记录去掉 digest))`，第 n 条 `prev` = 第 n-1 条 digest，首条 prev 全 0。改一个金额 → `verify` 立刻报「内容被改过」；删一条 → 报断号（ADR-0015）
+🔐 **周期锁 + 规则指纹**：`cost.lock.json` 带 `ledger_head`（绑住链头）与 `rules_digest`（价目表指纹）；手改总额验不过，换价目表旧锁「规则不一致」；`diff` 给出 entries/total/models 变化（ADR-0016）
+⚖️ **对账四类差异 + 双容差**：matched / mismatch / missing_right / missing_left；容差两条任一满足（1 微美元 或 0.5%），都要求可传参；`alignment_rate` 给 CI 当阈值；`top_diffs` 可改按「比例」排序（ADR-0017）
+🚨 **审计规则 + 钱包防线**：R-WINDOW（超上下文窗口）/ R-BLOWOUT（单 span 爆单）/ R-SPIKE（单 trace 离群）/ R-NO-USAGE（有耗时无 token）/ R-UNKNOWN（未知模型，error）；`gate` 按钱包上限 / 一致率 / 新鲜度返回退出码 2/3/4（ADR-0018）
+🧮 **审计估值只出区间、绝不入账**：无 token 的 span 按 50/90/150 token/s 三档给 `[low, high]`，只进报告脚注；未知模型估不出来返回 None
+📈 **趋势 / 矩阵**：按日聚合、补缺口（gap 标记，不拿 0 充数）、环比（分母 0 → None）、移动平均；`matrix` 给「周期 × 维度」透视 + 相邻期 delta
+📤 **三种导出**：CSV（BOM，Excel 能开）/ FOCUS 风格行（BilledCost / ConsumedQuantity / ChargeCategory）/ JSON（保持 entry 原形状）
+₍₎ **缓存 ROI**：宁可给出「省多少 + 盈亏平衡点 N* = cache_write / (input − cache_read)」；gpt-4o 10 万 token × 100 次 = 省 $12.3750，第 2 次调用起回本
+⚡ **一站式 flow**：一份 span JSON 进去，出来 ledger.jsonl / cost.lock.json / entries.csv / entries.json / report.md / audit.json / flow_summary.json；同 period 再跑幂等不重复关账
+🏗️ **22 个模块 + 17 项自检 + 10 个示例**：`agentlens/ledger/` 只依赖 contract 层（层号 3，AST 门禁校验方向）；`ledger doctor` 17/17；`examples/17~26` 覆盖钱/链/对账/锁/趋势/审计/导出/缓存/估值/flow
+
+**实现思路（可复用要点）**：
+
+- **单位换算写错 1000 倍比写错 2 倍更难看出来。** 估值的输出速度最初写成 `SPEED_KTPS = {"low": 0.05}`（k-token/ms），0.05 k-token/ms = 50,000 token/s —— 2 秒的 gpt-4o 调用被估成 $1.0（真实约 $0.001）。数字落在「看着像真的」量级里，所以很难被发现。修法：档位名直接写单位（`SPEED_TPS` = token/s），并在 ADR-0018 把错误写法留作反面教材。
+
+- **哈希链的 digest 必须排除自己再算。** `payload = {k: v for k, v in record.items() if k != "digest"}` —— 这是最经典的自洽陷阱：如果 digest 把自己算进去，写完摘要内容就变了，验链永远 False。同理 canonical JSON 要排序键 + 无空格 + ensure_ascii=False，否则同一份内容在两个进程里哈希不同（ADR-0015）。
+
+- **未知模型返回 None 而不是 0。** 0 会让报表「看起来完整」，实际漏算，而且永远不会被发现。未知模型一路冒泡到 `rejected`（带 reason），`audit` 再报 `R-UNKNOWN` error。这一条与「模型名归一」是同一条链：不归一 → 找不到价 → 成本 0（ADR-0014）。
+
+- **对账的匹配键是 trace_id，不是 span_id。** 同一 trace 多条 entry 先求和再比 —— span 粒度会在重试时重复计数，把「重试 3 次」变成「对不上账」。差异分四类而不是一个布尔值：`mismatch` 是 error，`missing_*` 是 warn，否则流水线只会告诉你「不对」不告诉你「哪类不对」（ADR-0017）。
+
+- **锁的粒度是周期不是单条。** 一条条锁会让锁文件变成账本副本；按周期锁才能回答「这个月是用哪版价目表算的」。`rules_digest` 覆盖价目表全量 + 规则种子 —— 换价目表后旧锁「规则不一致」是**特意的**提醒，不是 bug（ADR-0016）。
+
+- **`export_json` 摊平字段后 `normalize` 读不到 cost → 汇总全 0。** 最早导出用 CSV 那种列名（`cost_usd`），再喂回 `normalize` 就找不到 `cost`，汇总静默变 0。修法：导出的 JSON 保持 entry 原形状（`usage` 嵌套、`cost` 字段），导回去还能算（已写进 export.py 的 docstring）。
+
+- **argparse 的全局 flag 写在子命令后面会报 unrecognized。** `ledger close ... --json` 一开始直接报错。修法：父 parser 与每个子 parser 都注册（`parents=[common]`），于是 `--json/--prices/--price` 写在子命令前后都认；主 CLI 再捕获 `SystemExit` 透传退出码。
+
+- **ledger 必须是独立层。** 账本要能在一台只有 JSONL 的机器上验，所以 `ledger` 只 import `contract`（层号 3），不 import semconv/collector/store。`tools/check_layers.py` 用 AST 校验方向，并保留「扫到 0 条 import 就 FAIL」的防沉默检查器机制（ADR-0019）。
+
+- **「报告里不做计算」是有意的。** `report.py` 的数字全部来自 `summary`/`trend`/`totals`，报告层只拼字符串 —— 这样报告里的数字与单测验证的数字永远是同一套代码算出来的，报告不会成为唯一一个没人能验证的地方。
+
+- **给规则引擎写语料，不要给正则写单测。** 账本层的三条铁律（未知模型 None / cache 是 input 子集 / reasoning 是 output 子集）都先写成 `checks.py` 的检查项，再由示例跑出来 —— 示例即语料：10 个 `examples/17~26` 每个都断言一个具体数字，比单测更早暴露出「单位的坑」。
+
+- **时间一律 UTC 日字符串。** 账本要跨机器可复现：`day_of(ts)` 用 `datetime.fromtimestamp(ts, tz=timezone.utc)`，不用本地时区；锁文件 `sealed_at` 也是 UTC ISO 串（`YYYY-MM-DDTHH:MM:SSZ`）。
+
+- **估值与账本是两套东西。** `valuation.value_spans` 的输出永远不写进 `ledger.jsonl` —— 账本里每条账目都必须可证伪。报告脚注里给区间，账本里给确定数（ADR-0018）。
+
 ## 🏆 今日精选（2026-12-18）
 
 ### agentlens（按 OpenTelemetry GenAI 语义约定验收你的 AI Agent 埋点：评分、算账、归因，一条命令）
