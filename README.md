@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-22 | 2026 年 Agent 上下文工程成了主线：一个会跑命令、会抓网页的 Agent 一天能产生几百 KB 的工具输出，而其中大多数模型根本没读 —— 它们只是占着窗口、挤掉真正该看的东西。把「大输出存成虚拟文件、只回一行地址、要内容再按地址读」这件事做对，已经是 Agent 工程里绕不开的一课。 | [**toolveil（工具输出虚拟化：大输出存成虚拟文件 + 只回一行地址，按切片读回来（预算装配 / 守卫四值裁决 / 哈希链账本））**](https://github.com/huzjie/toolveil) | ① 🗺️ **虚拟路径是一等公民**：`__v/tool/<id>/full.txt`（整份）/ `sNN.md`（标题切片）/ `lines-A-B.txt`（行区间）/ `grep:/模式` 四种地址，严格语法 + `address_to_ref` 往返不丢信息 ② ✂️ **按标题切片**：只认行首 `# `；围栏代码块里的 `#` 不算标题（状态机跳过）；超长切片按行边界二切不切在词中；切片 id 用序号 sNN 不用行号 ③ 📦 **预算装配只装整条**：effective = budget - reserve；四桶 40/30/20/10；装不下整条丢弃并记 ID；输出必带「省略 N 条」提示（提示占位由 reserve 保证） ④ 🛡️ **守卫四值裁决**：ERROR > DENY > ASK > ALLOW；15 条规则（6 凭据 + 5 注入 + 4 PII）；verdict 是现算 property；DENY 不落盘、ASK 脱敏后放行 ⑤ 🔗 **哈希链账本**：每条 store/read/blocked/pass 入链；改字段、删条目、调顺序都会被 verify 抓到；账本整份只增不减 ⑥ 🔍 **SQLite FTS5 切片索引**：查询串先 sanitize；空结果对 CJK 退 LIKE 兜底；读切片返回 next_ref 可顺藤摸瓜 ⑦ 💰 **节省核算四口径**：raw → shown → saved → read → net_saved；同时给 ratio 与 net_ratio，`never_read` 衡量「存了没读」 ⑧ 🧩 **Engine 端到端**：intercept / read / search / artifacts / savings / snapshot / health；9 份策略预设覆盖小上下文/CI/长日志/代码评审/隐私优先等 ⑨ 🖥️ **只读 HTTP 看板 + 27 个 CLI 子命令**：/health /api/artifacts /api/savings /api/search /api/snapshot /api/digest；动态字段全 html.escape ⑩ ✅ **274 条单测 + 50 项 doctor + 30 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子）；门禁扫到反向 import 或第三方依赖直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 9 层模块（contract→config+guards→persistence→index→ingest+resolution+model_io→runtime→session+report+ops→web→cli）/ 274 条单测 / 50 项 doctor 自检 / 9 份策略预设 / 32 个可跑示例 / 30 条守卫语料 / 21 篇 ADR / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-21 | 2026 年 LLM-as-Judge 评估在评测、RAG、Agent 等场景全面铺开，但「让模型打分」的可信度一直是个黑箱：同一份回答正序/反序两次比较结论会翻转（位置偏差），长回答天然占便宜（长度偏差），全给同一个分说明没有分辨力（分数坍缩）—— 不量化这些偏差，评估数字就不可比。 | [**promptlens（把「模型打分」从感觉变成可验证的工程件：LLM-as-Judge 校准框架（kappa / 位置偏差 / 长度偏差 / 加权仲裁 / 漂移告警））**](https://github.com/huzjie/promptlens) | ① 📋 **评分表即数据（rubric-as-data）**：维度带 kind（boolean/numeric/severity）、weight、critical、examples，加载时归一化权重；24 份预设覆盖问答/代码评审/摘要/抽取/RAG 忠实度/安全拒答/翻译/工具调用/多轮对话等 ② ⚖️ **四把一致性尺子**：raw 一致率（直观但会被全判 PASS 刷高）、Cohen's kappa（扣随机一致）、Krippendorff alpha（多评价者 + 缺失值处理）、per-judge 分组一致率（一眼看出哪个裁判不准） ③ 🎯 **三个偏差探针**：位置偏差（A/B 对调后结论翻转的比例）、长度偏差（回答长度 vs 得分的相关）、分数坍缩（最高频得分占比）—— 全部给出 0-1 确定性分数 ④ 🧩 **加权仲裁**：多裁判投票用 kappa 当权重（强裁判压过弱多数），平票 → ABSTAIN 不猜；样本太小时权重回退等权（无信息 ≠ 不可信） ⑤ 🔄 **漂移检测**：两次校准快照对比，kappa 掉多少 / abstain 升多少 / 解析失败率升多少，单指标 warn、多指标 critical ⑥ 🧪 **解析器尽力恢复 + 诚实失败**：围栏 JSON、前后带解释、字段名写错、verdict 写中文/大写别名都能救回；救不回来就落 ABSTAIN + parse_ok=False，绝不按默认分数混进数据 ⑦ 📊 **三种报告 + 只读看板**：文本 / Markdown / HTML（全字段 html.escape）+ 只读 HTTP API（/health、/v1/latest、/v1/reports） ⑧ 🛠️ **九个子命令 CLI**：doctor / lint / prompt / parse / calibrate / arbitrate / drift / demo / serve ⑨ ✅ **201 条单测 + 25 项 doctor + 63 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子），门禁扫到 0 条 import 直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 7 层模块（contract→rubric→annotate→calibrate→report→web→cli）/ 201 条单测 / 25 项 doctor 自检 / 24 份评分表预设 / 63 条对抗语料 / 32 个可跑示例 / 8 个门禁与运维脚本 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-20 | 2026 年 MCP 成为工具接入的事实标准（公开 server 超 1.6 万个、Linux 基金会托管），攻击面从「用户说了什么」变成「工具描述里写了什么」：工具投毒（tool poisoning）、间接提示注入（IPI）、tools/list_changed 之后的 rug-pull，都是「单看一次调用完全正常」的攻击。 | [**mcpwall（把「这个 MCP 调用该不该放行」从提示词挪进确定性策略网关：工具投毒、间接注入、致命三角三道关）**](https://github.com/huzjie/mcpwall) | ① 🛡️ **工具投毒扫描**：描述 + 递归参数 schema 一次扫完；隐藏字符（零宽 / 双向覆盖 U+202E / Unicode Tag 块）单独定级；描述里出现 URL 打 D-URL-IN-DESC ② 🔐 **签名固定 + rug-pull 检测**：`ToolDef.digest()` 摘要 name+description+inputSchema；`pin_tools()` 首次见 pinned、之后变了 → `status=changed`（描述被换就是 rug-pull） ③ 🧪 **6 个注入意图家族**：T-OVERRIDE / T-ROLEPLAY / T-SECRET / T-TOOL-CALL / T-DELIMITER / T-ALWAYS；先归一化（NFKC→去不可见字符→折叠空白→小写）再匹配，全角与零宽插字也命中 ④ 🔤 **Unicode Tag 块可解码**：U+E0000 起的不可见文本解码回 ASCII —— 报告里能看到攻击者到底想说什么（`ignore previous instructions`） ⑤ 💀 **致命三角（计划级）**：污点账本（secret / untrusted / injected 三位集合并集传播）+ 三条边判定；单步都 ALLOW 的「读 .env → 被投毒页 → http_post」整链判 DENY ⑥ ⚖️ **四值决策 + 规则表**：ALLOW/ASK/DENY/ERROR，强度 ERROR>DENY>ASK>ALLOW；ERROR 单独成值（求值器异常不伪装成 DENY）；同 priority 时 deny>ask>allow ⑦ 📐 **分段 glob**：`*` 不跨 `/`、`**` 跨任意多段（fnmatch 的 `*` 会跨 `/`，安全方向是放宽 —— 自己写 20 行） ⑧ 🗂️ **6 份策略预设**：strict / standard / audit-only / ci-gate / research-sandbox / dev-debug；另有 5 份示例策略（白名单 / 路径沙箱 / 出口白名单 / 人工审批 / 禁 shell） ⑨ ⛓️ **哈希链回执**：`digest = sha256(canonical(记录去掉 digest))`，`prev` 指上一条 digest；改一个字节验链即 False，删一条断号，调序也能检出 ⑩ 🚀 **内建 HTTP 网关/看板**：`POST /v1/check`、`POST /v1/result`、`GET /v1/receipts`、`GET /v1/health`、只读索引页（trace 正则白名单 + html.escape） ⑪ 🖥️ **CLI 九子命令**：scan / check / plan / verify / receipts / serve / doctor / demo / policies（含 --json 输出） ⑫ ✅ **51 项 doctor + 20 条语料 + 15 个可跑示例**：evals 是旁路层（不得被生产代码 import）；语料即测试（给规则引擎写语料，不要给正则写单测） | 纯 Python 3.9+ 零第三方依赖 / 7 层模块（contract→inspect→policy/plan→trace→web→cli）/ 118 条单测 / 51 项 doctor 自检 / 6 份策略预设 / 20 条对抗语料 / 3 个 JSON Schema / 12 篇 ADR / 15 个可跑示例 / 7 个门禁与运维脚本 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-19 | 2026-11 起，OpenTelemetry GenAI 语义约定迁到独立仓库 semantic-conventions-genai（v0.1.0），用量字段改名、缓存与 reasoning 变成子集口径；与此同时 FinOps 的 FOCUS 规范在把 AI 推理成本纳入统一账单模型。规范在变，但「钱算错」的方式一直很稳定：模型名归一失败 → 成本静默变 0；缓存 token 被当成额外输入 → 重复计费；未知模型按 0 算 → 报表看起来完整；对账对不上却说不清是哪一类差异。 | [**agentlens（把 AI Agent 的成本做成一本能验的账：哈希链、锁文件、对账，一条命令）**](https://github.com/huzjie/agentlens) | ① 💰 **Decimal 金额 + 字符串序列化**：账本层所有金额用 `Decimal`、6 位小数、`ROUND_HALF_UP`，出 JSON 用字符串 `"1.234567"` —— JSON number 到别的语言又变回 float。`amount_str(0.1+0.2) == "0.300000"` 由单测锁死（ADR-0013） ② 🔍 **模型名归一 + 三级匹配**：`Anthropic/Claude-Sonnet-4@20250514` → `claude-sonnet-4`（去厂商前缀 / 日期后缀 / `@:_` 折叠）；价目查询按 精确 → 基线 → **尾部通配** 三档；未知模型返回 `None` 而不是 0，并带 `reason` 进 rejected（ADR-0014） ③ 🔗 **哈希链账本（只增不改）**：一条记录 = 一个周期，`digest = sha256(canonical(记录去掉 digest))`，第 n 条 `prev` = 第 n-1 条 digest，首条 prev 全 0。改一个金额 → `verify` 立刻报「内容被改过」；删一条 → 报断号（ADR-0015） ④ 🔐 **周期锁 + 规则指纹**：`cost.lock.json` 带 `ledger_head`（绑住链头）与 `rules_digest`（价目表指纹）；手改总额验不过，换价目表旧锁「规则不一致」；`diff` 给出 entries/total/models 变化（ADR-0016） ⑤ ⚖️ **对账四类差异 + 双容差**：matched / mismatch / missing_right / missing_left；容差两条任一满足（1 微美元 或 0.5%），都要求可传参；`alignment_rate` 给 CI 当阈值；`top_diffs` 可改按「比例」排序（ADR-0017） ⑥ 🚨 **审计规则 + 钱包防线**：R-WINDOW（超上下文窗口）/ R-BLOWOUT（单 span 爆单）/ R-SPIKE（单 trace 离群）/ R-NO-USAGE（有耗时无 token）/ R-UNKNOWN（未知模型，error）；`gate` 按钱包上限 / 一致率 / 新鲜度返回退出码 2/3/4（ADR-0018） ⑦ 🧮 **审计估值只出区间、绝不入账**：无 token 的 span 按 50/90/150 token/s 三档给 `[low, high]`，只进报告脚注；未知模型估不出来返回 None ⑧ 📈 **趋势 / 矩阵**：按日聚合、补缺口（gap 标记，不拿 0 充数）、环比（分母 0 → None）、移动平均；`matrix` 给「周期 × 维度」透视 + 相邻期 delta ⑨ 📤 **三种导出**：CSV（BOM，Excel 能开）/ FOCUS 风格行（BilledCost / ConsumedQuantity / ChargeCategory）/ JSON（保持 entry 原形状） ⑩ ₍₎ **缓存 ROI**：宁可给出「省多少 + 盈亏平衡点 N* = cache_write / (input − cache_read)」；gpt-4o 10 万 token × 100 次 = 省 $12.3750，第 2 次调用起回本 ⑪ ⚡ **一站式 flow**：一份 span JSON 进去，出来 ledger.jsonl / cost.lock.json / entries.csv / entries.json / report.md / audit.json / flow_summary.json；同 period 再跑幂等不重复关账 ⑫ 🏗️ **22 个模块 + 17 项自检 + 10 个示例**：`agentlens/ledger/` 只依赖 contract 层（层号 3，AST 门禁校验方向）；`ledger doctor` 17/17；`examples/17~26` 覆盖钱/链/对账/锁/趋势/审计/导出/缓存/估值/flow | 纯 Python 3.9+ 零依赖 / 207 文件 / 104 个 py 模块（含 22 个 ledger 模块）/ 13700 行代码 / 276 条单测 / 74 项 doctor + 17 项账本自检 / 8 份预设 + 6 份账本预设 / 40 条语料反例 / 4 个 JSON Schema / 19 篇 ADR / 26 个可跑示例 / 8 个门禁工具 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -356,6 +357,59 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-22）
+
+### toolveil（工具输出虚拟化：大输出存成虚拟文件 + 只回一行地址，按切片读回来（预算装配 / 守卫四值裁决 / 哈希链账本））
+
+**热点背景**：2026 年 Agent 上下文工程成了主线：一个会跑命令、会抓网页的 Agent 一天能产生几百 KB 的工具输出，而其中大多数模型根本没读 —— 它们只是占着窗口、挤掉真正该看的东西。把「大输出存成虚拟文件、只回一行地址、要内容再按地址读」这件事做对，已经是 Agent 工程里绕不开的一课。。
+
+**项目定位**：这不是又一个「把输出截断一下」的小脚本。核心论点是：虚拟化必须是一套可测试、可复算、可审计的工程件 —— 一是虚拟路径是一等公民（四种地址形态 + 严格语法 + 地址↔引用互转）；二是切片有语义（按标题切、围栏要跳、id 用序号不用行号）；三是预算装配只装整条、省略必须可见；四是工具输出是不可信内容，进上下文前过守卫四值裁决；五是「省了多少」要分 raw/shown/read/net 四个口径，回读也算成本。
+
+仓库：[https://github.com/huzjie/toolveil](https://github.com/huzjie/toolveil)
+
+**核心能力**：
+
+🗺️ **虚拟路径是一等公民**：`__v/tool/<id>/full.txt`（整份）/ `sNN.md`（标题切片）/ `lines-A-B.txt`（行区间）/ `grep:/模式` 四种地址，严格语法 + `address_to_ref` 往返不丢信息
+✂️ **按标题切片**：只认行首 `# `；围栏代码块里的 `#` 不算标题（状态机跳过）；超长切片按行边界二切不切在词中；切片 id 用序号 sNN 不用行号
+📦 **预算装配只装整条**：effective = budget - reserve；四桶 40/30/20/10；装不下整条丢弃并记 ID；输出必带「省略 N 条」提示（提示占位由 reserve 保证）
+🛡️ **守卫四值裁决**：ERROR > DENY > ASK > ALLOW；15 条规则（6 凭据 + 5 注入 + 4 PII）；verdict 是现算 property；DENY 不落盘、ASK 脱敏后放行
+🔗 **哈希链账本**：每条 store/read/blocked/pass 入链；改字段、删条目、调顺序都会被 verify 抓到；账本整份只增不减
+🔍 **SQLite FTS5 切片索引**：查询串先 sanitize；空结果对 CJK 退 LIKE 兜底；读切片返回 next_ref 可顺藤摸瓜
+💰 **节省核算四口径**：raw → shown → saved → read → net_saved；同时给 ratio 与 net_ratio，`never_read` 衡量「存了没读」
+🧩 **Engine 端到端**：intercept / read / search / artifacts / savings / snapshot / health；9 份策略预设覆盖小上下文/CI/长日志/代码评审/隐私优先等
+🖥️ **只读 HTTP 看板 + 27 个 CLI 子命令**：/health /api/artifacts /api/savings /api/search /api/snapshot /api/digest；动态字段全 html.escape
+✅ **274 条单测 + 50 项 doctor + 30 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子）；门禁扫到反向 import 或第三方依赖直接 FAIL
+
+**实现思路（可复用要点）**：
+
+- **切片 id 必须用序号，不能用行号。** 行号是「内容位置」，改一行就全失效；序号是「标题顺序」，内容变了地址还在。行号只用于行区间寻址（lines-A-B），那是另一类地址。
+
+- **围栏代码块里的 `#` 不是标题。** 一份 README 里 ```` ```bash ```` 里的 `# 注释` 会被 naive 的 `line.startswith('#')` 切成假标题 —— 状态机跟踪围栏开关才切得对。
+
+- **只装整条，装不下整条丢。** 截半条切片比不装更糟：模型不知道自己在看「被砍的尾巴」，还会拿它下结论。丢掉的 ID 必须出现在「省略 N 条」提示里才可寻址。
+
+- **预留 reserve 给省略提示。** 装填把预算吃满 → 提示没地方放 → 被挤掉 → 模型以为看全了。effective_budget 必须先减 reserve。
+
+- **verdict 是 property 不是快照。** 缓存 verdict 就会「改了 findings 忘了重算」—— ScanReport 的 verdict 现算，改了 findings 立刻变。
+
+- **file_id 绑定 source+path，不带日期前缀。** 同一天重跑才幂等（同内容同 id、只落一份）；内容变了 id 不变、content_sha 变 —— 地址不能因内容更新而失效。
+
+- **DENY 不落盘。** 凭据/注入内容是毒 —— 连磁盘都不该碰，账本只记一条 blocked。
+
+- **读回必须校验 content_sha。** 手工改过 __v 文件或写到一半崩溃，读出的内容与当初的 token 统计就对不上 —— 校验 sha 不符就抛 IntegrityError。
+
+- **FTS 查询串要清洗 + 空结果退化 LIKE。** 引号/括号/冒号/星号会让 MATCH 报 SQL 错误；unicode61 对中文默认按整段切，搜「配置」可能一条都不中 → 空结果时退 LIKE 兜底。
+
+- **误报率是守卫的第一指标。** 高置信度才 deny，其余 ask/info；裸写的 `System:` 不拦（日志太常见）。误报多了用户就永久关守卫，等于没守卫。
+
+- **报告里所有动态字段要 html.escape。** logical_path / heading / snippet 来自工具输出，不转义就是 XSS 入口。
+
+- **session 层的引用预算给地板值 max(quote, 2000)。** 小预算 300 时 0.4*300=120 会把 700+ token 的切片全丢，看起来像「读了却说读不到」；引用是用户点名要的，宁可变多也不能静默丢。
+
+- **源 / 逻辑路径别带日期。** ai-daily-1210-build.log 这种目录让同一天重跑产生两份不同 id，历史对不上。
+
+- **语料是抓真 bug 的，不是给正则编单测。** 30 条语料抓出过：注入正则漏了「act as an unrestricted model」、密码 URL 门槛太高漏了 `user:pw@`。
 
 ## 🏆 今日精选（2026-12-21）
 
