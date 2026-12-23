@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-23 | 2026 年 prompt 工程正在从「字符串写死在代码里」走向「可版本化资产」：同一个角色 prompt 在多个服务里各存一份、改了没人知道改了什么、上线前没人扫过里面有没有密钥或注入指令。把 prompt 当代码来管 —— 编译、声明变量、四值守卫、哈希链入账 —— 已经是 LLM 应用工程化绕不开的一课。 | [**promptpack（Prompt 资产编译器：模板编译成带 canonical digest 的单元，渲染前守卫四值裁决，全链路哈希链入账）**](https://github.com/huzjie/promptpack) | ① 🧩 **模板是一等公民**：`.prompt.md` + frontmatter 声明变量与元数据；Mustache 风格语法（`{{ var }}` + 8 个过滤器、`{% if %}`、`{% for %}`、`{% include %}`）；未闭合块编译期抛错 ② 🔐 **canonical digest 身份**：编译单元 digest 由规范化 JSON 算出（键排序 + 紧凑分隔），顺序无关；内容寻址写入对象存储（sha 寻址 + 读出校验） ③ 👁️ **变量校验一次列全**：必填缺失一次列出全部、默认值生效、类型收敛（number/boolean/array/object）、枚举越界与 max_chars 超长报错 ④ 🎯 **四值裁决守卫**：ERROR > DENY > ASK > ALLOW；21 条规则 4 组（SEC-* 凭据 / INJ-* 注入 / PII-* 隐私 / ECHO-* 模板回显）；verdict 是现算 property；DENY 可脱敏放行 ⑤ 🔗 **哈希链账本**：build/render 每次入链（entry_hash = H(seq\|ts\|kind\|name\|digest\|tokens\|verdict\|prev_hash)）；verify 抓改字段/删行/断链 ⑥ 🕸️ **引用图与影响面**：dependencies / dependents / impact 传递闭包 / 环检测（指出环上节点）/ 拓扑序 ⑦ 🧱 **三形态渲染**：text / chat（messages 列表）/ json（结构化）；include 展开带 loader，缺 loader 抛错不静默 ⑧ 📦 **预算装配只装整条**：装不下就丢并记 ID，输出必带「省略 N 条」提示；四桶配比 ⑨ ⚡ **内容寻址缓存**：cache_key = H(name\|version\|digest\|values\|fmt\|strict)；同输入命中、不同输入不串；ttl 过期 ⑩ 🔄 **漂移结构化 diff**：定位 body / system / vars / refs / format，区分 significant 与 whitespace_only ⑪ 💰 **成本核算**：渲染 token / 缓存命中 / 按模板分账；`usd(tokens, price_per_1k)` ⑫ 🖥️ **只读 HTTP 看板 + 12 个 CLI 子命令**：/、/api/templates、/api/templates/<name>、/api/render、/api/cost、/api/ledger、/healthz；统一退出码 0/2/3/4/5 ⑬ ✅ **132 条单测 + 45 项 doctor + 44 条语料 + 22 个示例**：语料即测试（给规则引擎写真实句子） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→config+guards→persistence→registry→render→runtime→report→web→cli，evals 旁路）/ 132 条单测 / 45 项 doctor 自检 / 10 份策略预设 / 22 个可跑示例 / 44 条语料 / 20 篇 ADR / 8 个模板 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-22 | 2026 年 Agent 上下文工程成了主线：一个会跑命令、会抓网页的 Agent 一天能产生几百 KB 的工具输出，而其中大多数模型根本没读 —— 它们只是占着窗口、挤掉真正该看的东西。把「大输出存成虚拟文件、只回一行地址、要内容再按地址读」这件事做对，已经是 Agent 工程里绕不开的一课。 | [**toolveil（工具输出虚拟化：大输出存成虚拟文件 + 只回一行地址，按切片读回来（预算装配 / 守卫四值裁决 / 哈希链账本））**](https://github.com/huzjie/toolveil) | ① 🗺️ **虚拟路径是一等公民**：`__v/tool/<id>/full.txt`（整份）/ `sNN.md`（标题切片）/ `lines-A-B.txt`（行区间）/ `grep:/模式` 四种地址，严格语法 + `address_to_ref` 往返不丢信息 ② ✂️ **按标题切片**：只认行首 `# `；围栏代码块里的 `#` 不算标题（状态机跳过）；超长切片按行边界二切不切在词中；切片 id 用序号 sNN 不用行号 ③ 📦 **预算装配只装整条**：effective = budget - reserve；四桶 40/30/20/10；装不下整条丢弃并记 ID；输出必带「省略 N 条」提示（提示占位由 reserve 保证） ④ 🛡️ **守卫四值裁决**：ERROR > DENY > ASK > ALLOW；15 条规则（6 凭据 + 5 注入 + 4 PII）；verdict 是现算 property；DENY 不落盘、ASK 脱敏后放行 ⑤ 🔗 **哈希链账本**：每条 store/read/blocked/pass 入链；改字段、删条目、调顺序都会被 verify 抓到；账本整份只增不减 ⑥ 🔍 **SQLite FTS5 切片索引**：查询串先 sanitize；空结果对 CJK 退 LIKE 兜底；读切片返回 next_ref 可顺藤摸瓜 ⑦ 💰 **节省核算四口径**：raw → shown → saved → read → net_saved；同时给 ratio 与 net_ratio，`never_read` 衡量「存了没读」 ⑧ 🧩 **Engine 端到端**：intercept / read / search / artifacts / savings / snapshot / health；9 份策略预设覆盖小上下文/CI/长日志/代码评审/隐私优先等 ⑨ 🖥️ **只读 HTTP 看板 + 27 个 CLI 子命令**：/health /api/artifacts /api/savings /api/search /api/snapshot /api/digest；动态字段全 html.escape ⑩ ✅ **274 条单测 + 50 项 doctor + 30 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子）；门禁扫到反向 import 或第三方依赖直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 9 层模块（contract→config+guards→persistence→index→ingest+resolution+model_io→runtime→session+report+ops→web→cli）/ 274 条单测 / 50 项 doctor 自检 / 9 份策略预设 / 32 个可跑示例 / 30 条守卫语料 / 21 篇 ADR / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-21 | 2026 年 LLM-as-Judge 评估在评测、RAG、Agent 等场景全面铺开，但「让模型打分」的可信度一直是个黑箱：同一份回答正序/反序两次比较结论会翻转（位置偏差），长回答天然占便宜（长度偏差），全给同一个分说明没有分辨力（分数坍缩）—— 不量化这些偏差，评估数字就不可比。 | [**promptlens（把「模型打分」从感觉变成可验证的工程件：LLM-as-Judge 校准框架（kappa / 位置偏差 / 长度偏差 / 加权仲裁 / 漂移告警））**](https://github.com/huzjie/promptlens) | ① 📋 **评分表即数据（rubric-as-data）**：维度带 kind（boolean/numeric/severity）、weight、critical、examples，加载时归一化权重；24 份预设覆盖问答/代码评审/摘要/抽取/RAG 忠实度/安全拒答/翻译/工具调用/多轮对话等 ② ⚖️ **四把一致性尺子**：raw 一致率（直观但会被全判 PASS 刷高）、Cohen's kappa（扣随机一致）、Krippendorff alpha（多评价者 + 缺失值处理）、per-judge 分组一致率（一眼看出哪个裁判不准） ③ 🎯 **三个偏差探针**：位置偏差（A/B 对调后结论翻转的比例）、长度偏差（回答长度 vs 得分的相关）、分数坍缩（最高频得分占比）—— 全部给出 0-1 确定性分数 ④ 🧩 **加权仲裁**：多裁判投票用 kappa 当权重（强裁判压过弱多数），平票 → ABSTAIN 不猜；样本太小时权重回退等权（无信息 ≠ 不可信） ⑤ 🔄 **漂移检测**：两次校准快照对比，kappa 掉多少 / abstain 升多少 / 解析失败率升多少，单指标 warn、多指标 critical ⑥ 🧪 **解析器尽力恢复 + 诚实失败**：围栏 JSON、前后带解释、字段名写错、verdict 写中文/大写别名都能救回；救不回来就落 ABSTAIN + parse_ok=False，绝不按默认分数混进数据 ⑦ 📊 **三种报告 + 只读看板**：文本 / Markdown / HTML（全字段 html.escape）+ 只读 HTTP API（/health、/v1/latest、/v1/reports） ⑧ 🛠️ **九个子命令 CLI**：doctor / lint / prompt / parse / calibrate / arbitrate / drift / demo / serve ⑨ ✅ **201 条单测 + 25 项 doctor + 63 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子），门禁扫到 0 条 import 直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 7 层模块（contract→rubric→annotate→calibrate→report→web→cli）/ 201 条单测 / 25 项 doctor 自检 / 24 份评分表预设 / 63 条对抗语料 / 32 个可跑示例 / 8 个门禁与运维脚本 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-20 | 2026 年 MCP 成为工具接入的事实标准（公开 server 超 1.6 万个、Linux 基金会托管），攻击面从「用户说了什么」变成「工具描述里写了什么」：工具投毒（tool poisoning）、间接提示注入（IPI）、tools/list_changed 之后的 rug-pull，都是「单看一次调用完全正常」的攻击。 | [**mcpwall（把「这个 MCP 调用该不该放行」从提示词挪进确定性策略网关：工具投毒、间接注入、致命三角三道关）**](https://github.com/huzjie/mcpwall) | ① 🛡️ **工具投毒扫描**：描述 + 递归参数 schema 一次扫完；隐藏字符（零宽 / 双向覆盖 U+202E / Unicode Tag 块）单独定级；描述里出现 URL 打 D-URL-IN-DESC ② 🔐 **签名固定 + rug-pull 检测**：`ToolDef.digest()` 摘要 name+description+inputSchema；`pin_tools()` 首次见 pinned、之后变了 → `status=changed`（描述被换就是 rug-pull） ③ 🧪 **6 个注入意图家族**：T-OVERRIDE / T-ROLEPLAY / T-SECRET / T-TOOL-CALL / T-DELIMITER / T-ALWAYS；先归一化（NFKC→去不可见字符→折叠空白→小写）再匹配，全角与零宽插字也命中 ④ 🔤 **Unicode Tag 块可解码**：U+E0000 起的不可见文本解码回 ASCII —— 报告里能看到攻击者到底想说什么（`ignore previous instructions`） ⑤ 💀 **致命三角（计划级）**：污点账本（secret / untrusted / injected 三位集合并集传播）+ 三条边判定；单步都 ALLOW 的「读 .env → 被投毒页 → http_post」整链判 DENY ⑥ ⚖️ **四值决策 + 规则表**：ALLOW/ASK/DENY/ERROR，强度 ERROR>DENY>ASK>ALLOW；ERROR 单独成值（求值器异常不伪装成 DENY）；同 priority 时 deny>ask>allow ⑦ 📐 **分段 glob**：`*` 不跨 `/`、`**` 跨任意多段（fnmatch 的 `*` 会跨 `/`，安全方向是放宽 —— 自己写 20 行） ⑧ 🗂️ **6 份策略预设**：strict / standard / audit-only / ci-gate / research-sandbox / dev-debug；另有 5 份示例策略（白名单 / 路径沙箱 / 出口白名单 / 人工审批 / 禁 shell） ⑨ ⛓️ **哈希链回执**：`digest = sha256(canonical(记录去掉 digest))`，`prev` 指上一条 digest；改一个字节验链即 False，删一条断号，调序也能检出 ⑩ 🚀 **内建 HTTP 网关/看板**：`POST /v1/check`、`POST /v1/result`、`GET /v1/receipts`、`GET /v1/health`、只读索引页（trace 正则白名单 + html.escape） ⑪ 🖥️ **CLI 九子命令**：scan / check / plan / verify / receipts / serve / doctor / demo / policies（含 --json 输出） ⑫ ✅ **51 项 doctor + 20 条语料 + 15 个可跑示例**：evals 是旁路层（不得被生产代码 import）；语料即测试（给规则引擎写语料，不要给正则写单测） | 纯 Python 3.9+ 零第三方依赖 / 7 层模块（contract→inspect→policy/plan→trace→web→cli）/ 118 条单测 / 51 项 doctor 自检 / 6 份策略预设 / 20 条对抗语料 / 3 个 JSON Schema / 12 篇 ADR / 15 个可跑示例 / 7 个门禁与运维脚本 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -357,6 +358,68 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-23）
+
+### promptpack（Prompt 资产编译器：模板编译成带 canonical digest 的单元，渲染前守卫四值裁决，全链路哈希链入账）
+
+**热点背景**：2026 年 prompt 工程正在从「字符串写死在代码里」走向「可版本化资产」：同一个角色 prompt 在多个服务里各存一份、改了没人知道改了什么、上线前没人扫过里面有没有密钥或注入指令。把 prompt 当代码来管 —— 编译、声明变量、四值守卫、哈希链入账 —— 已经是 LLM 应用工程化绕不开的一课。。
+
+**项目定位**：这不是又一个「prompt 模板库」。核心论点是：prompt 资产必须是一套可测试、可复算、可审计的工程件 —— 一是模板是一等公民（frontmatter 声明 + canonical digest 身份 + 版本）；二是渲染失败要 fail-fast 且错误可读（未闭合块、include 缺失直接抛错）；三是「缺失」必须可见（缺失变量一次列全、预算省略带 ID、漂移分 significant/whitespace）；四是渲染结果过守卫四值裁决；五是全链路哈希链账本可 verify。
+
+仓库：[https://github.com/huzjie/promptpack](https://github.com/huzjie/promptpack)
+
+**核心能力**：
+
+🧩 **模板是一等公民**：`.prompt.md` + frontmatter 声明变量与元数据；Mustache 风格语法（`{{ var }}` + 8 个过滤器、`{% if %}`、`{% for %}`、`{% include %}`）；未闭合块编译期抛错
+🔐 **canonical digest 身份**：编译单元 digest 由规范化 JSON 算出（键排序 + 紧凑分隔），顺序无关；内容寻址写入对象存储（sha 寻址 + 读出校验）
+👁️ **变量校验一次列全**：必填缺失一次列出全部、默认值生效、类型收敛（number/boolean/array/object）、枚举越界与 max_chars 超长报错
+🎯 **四值裁决守卫**：ERROR > DENY > ASK > ALLOW；21 条规则 4 组（SEC-* 凭据 / INJ-* 注入 / PII-* 隐私 / ECHO-* 模板回显）；verdict 是现算 property；DENY 可脱敏放行
+🔗 **哈希链账本**：build/render 每次入链（entry_hash = H(seq|ts|kind|name|digest|tokens|verdict|prev_hash)）；verify 抓改字段/删行/断链
+🕸️ **引用图与影响面**：dependencies / dependents / impact 传递闭包 / 环检测（指出环上节点）/ 拓扑序
+🧱 **三形态渲染**：text / chat（messages 列表）/ json（结构化）；include 展开带 loader，缺 loader 抛错不静默
+📦 **预算装配只装整条**：装不下就丢并记 ID，输出必带「省略 N 条」提示；四桶配比
+⚡ **内容寻址缓存**：cache_key = H(name|version|digest|values|fmt|strict)；同输入命中、不同输入不串；ttl 过期
+🔄 **漂移结构化 diff**：定位 body / system / vars / refs / format，区分 significant 与 whitespace_only
+💰 **成本核算**：渲染 token / 缓存命中 / 按模板分账；`usd(tokens, price_per_1k)`
+🖥️ **只读 HTTP 看板 + 12 个 CLI 子命令**：/、/api/templates、/api/templates/<name>、/api/render、/api/cost、/api/ledger、/healthz；统一退出码 0/2/3/4/5
+✅ **132 条单测 + 45 项 doctor + 44 条语料 + 22 个示例**：语料即测试（给规则引擎写真实句子）
+
+**实现思路（可复用要点）**：
+
+- **模板标签一条正则扫完**：`TAG_RE = re.compile(r'(\{\{|\{%)\s*(.*?)\s*(\}\}|%\})', re.S)` 先扫出标签边界再解析内部；未闭合块在编译期抛 TemplateSyntaxError，绝不静默当文本。
+
+- **for 循环变量不是模板变量**：`{% for item in items %}` 里的 item 要排除在「声明变量」集合外，否则 lint 误报「声明未使用」。
+
+- **frontmatter 自己写递归下降解析**：零依赖 + 解析错误要带行号；嵌套 vars 声明（`vars:` 下的 `- name: ...`）必须支持，否则「frontmatter.vars 必须是列表」的假报错会出现。
+
+- **digest 与对象 key 要对齐**：manifest 记 canonical digest，store 按内容 sha 存 —— 必须支持按 digest 寻址（put_keyed），否则 old_unit 找不到旧版本→漂移误报「新增」。
+
+- **build 要记 prev_build_id**：漂移检测拿「上一次构建」当基线；拿当前 manifest 比永远为空。
+
+- **verdict 是 property 不是快照**：改 findings 即变，避免缓存一致性 bug。
+
+- **守卫规则按词面 + IGNORECASE**：规则是数据（可枚举列表）；ECHO-TEMPLATE 要收窄成「变量名 + 管道或闭合」才不误杀 `{{"injected": true}}`。
+
+- **include 成环报路径**：DFS 三色标记 + 记录环上节点；无 loader 时 RenderError 而不是悄悄少一块。
+
+- **只装整条，装不下整条丢**：截半条会把模型带进幻觉补全；丢掉的 ID 必须出现在「省略 N 条」提示里。
+
+- **预算装配未知桶不报错但记 omitted**：悄悄丢条目比报错更难查。
+
+- **渲染结果也要过守卫**：不只扫输入，输出回显密钥同样要脱敏。
+
+- **JSON 输出规范化**：键排序 + 紧凑分隔才能保证跨平台 hash 一致；canonical_digest 顺序无关。
+
+- **对象存储双重校验**：写入算 sha，读出重算比对，被改就 StoreError（workspace 路径别套两层 `.promptpack/.promptpack`）。
+
+- **HTML 全字段转义**：报告与看板动态文本走 html.escape（ADR-0011），xss 入口一个不留。
+
+- **HTTP 413 要先读 body**：Windows 上不读就断连（WinError 10053），超过 1MB 直接 413。
+
+- **语料是抓真 bug 的**：44 条语料抓出过注入正则漏 `unrestricted assistant`、ECHO 过宽误判、G12 期望写错 —— 语料写「真实会遇到的句子」，正则多窄就漏多少。
+
+- **口径门禁**：README/project.json 里的数字必须与实测一致（132 条单测 / 45 项 doctor / 10 份预设 / 22 个示例 / 44 条语料 / 20 篇 ADR），全部测试补完再重新统计，别沿用中途快照。
 
 ## 🏆 今日精选（2026-12-22）
 
