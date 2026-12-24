@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-24 | 2026 年的智能体开发，瓶颈已经从「模型够不够强」变成「上下文怎么管」：对话越长窗口越满、工具输出把预算吃光、长会话忘了自己做过的决定、前缀缓存因为切点每轮都挪而一次都命中不了。这一周社区里冒出一串「上下文管理」项目 —— Orca 的多 Agent 编排、context-mode 的工具输出虚拟化、Headroom 的上下文压缩、Beads 的编码 Agent 记忆、Caveman 的 token 压缩、icm-architect 的交接目录 —— 方向各不相同，但都在补同一堂课：把上下文当成有预算、有优先级、有生命周期的一等公民来工程化 | [**contextloom（上下文编制编译器：把智能体的上下文当代码编译 —— 段 IR + 三档降级 + 哈希链账本 + 三层记忆）**](https://github.com/huzjie/contextloom) | ① 🧱 **段是不可变的 IR**：`Segment` frozen dataclass，id = `kind:name@seq`（可预测、可复算，不是 uuid）；改文本必须换段换 id；`covers` 记录「我替代了谁」 ② 💰 **预算 = 总量 + 分类软上限**：`Budget(max_tokens, kind_caps, pinned, retention_ratio, reserve_tokens)`；`cap_for(kind, used)` 同时算总余量与 kind 余量取小，避免一条工具输出吃光预算 ③ 🪜 **三档降级阶梯**：TRUNCATE（保头尾 + `…[省略 N 字]…`，优先落在句子边界）→ SUMMARISE（首句 + 数字 + 尾，确定性可复算）→ DROP（进 omitted 写 reasons）；`NEVER_TRUNCATE={system,user,summary}` 只能压不能截 ④ 📦 **编译产物带省略清单与 digest**：`CompiledContext` 含 kept / omitted / reasons / steps / digest；digest = sha256([[id,kind,text_hash,tokens]]) 前 16 位，同输入同 digest 可复算 ⑤ 🔗 **哈希链账本**：每次编译入链 `entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|turn\|prev_hash)`，首条对着 GENESIS（64 个 0）；`verify()` 逐条重算，改字段/删行/断链全抓 ⑥ ⏱️ **水位线与切点档位**：80% 才压、压到 ~60% 停、切点对齐 4 的倍数（`RUNGS=(1,2,4,8)`）——20 轮里切点只动 6 次，前缀缓存才命中得住 ⑦ 🗜️ **压缩器与 covers 链**：老轮次压成 summary 段，`covers` 列出被替代的段 id；`covers_chain` 可顺链追回来源（事后能回答「这条摘要是从哪几段来的」） ⑧ 🧠 **三层记忆视图**：L0 `TopCache`（几百 token，超了拒绝加入）/ L1 timeline + topic_index（可失效缓存）/ L2 `Journal`（只追加、唯一事实来源）；中文 1-gram 倒排检索，搜「分支」能中 ⑨ 🔐 **内容寻址对象库**：sha256 前 16 位做 key（`objects/<前2位>/<key>.json`），同内容同 key、不同内容不同 key；读出校验，篡改抛 `MemoryError` ⑩ 🚦 **会话状态机**：IDLE → ACTIVE → COMPACTING → CLOSED，非法迁移抛 `SessionError`；只有 ACTIVE 才能开新轮次 ⑪ 🔀 **三网关渲染**：同一份编译产物 → openai（messages 数组）/ anthropic（system 独立 + messages）/ chatml（纯文本块）；空文本不发 ⑫ 🧩 **10 份预设覆盖真实场景**：default / small-context / large-context / coding-agent / long-session / tool-heavy / cjk-heavy / strict-budget / memory-first / offline-batch（含 3 份 JSON Schema） ⑬ 🖥️ **Web 面板 + 12 个 CLI 子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（内部跑 ledger.verify + objects.verify_all）；compile / compact / search / remember / views / ledger / status / doctor / board / report / serve / version ⑭ ✅ **257 条单测 + 40 条语料 + 22 个可跑示例 + 8 道门禁**：语料即回归（给降级/预算/账本写真实会遇到的句子）；`run_gates()` 一次跑完依赖/分层/预设/schema/语料/口径/健康检查/自检 | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→tokens+segment+ledger→compaction+memory→session+gateways+pack→store→runtime+report→web→cli，evals 旁路）/ 257 条单测 / 22 个可跑示例 / 40 条语料 / 10 份配置预设 / 3 份 JSON Schema / 13 篇 ADR / 15 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 45 个核心模块 3552 行、全仓 95 个 py 约 1.19 万行 | ✅ 已发布 |
 | 2026-12-23 | 2026 年 prompt 工程正在从「字符串写死在代码里」走向「可版本化资产」：同一个角色 prompt 在多个服务里各存一份、改了没人知道改了什么、上线前没人扫过里面有没有密钥或注入指令。把 prompt 当代码来管 —— 编译、声明变量、四值守卫、哈希链入账 —— 已经是 LLM 应用工程化绕不开的一课。 | [**promptpack（Prompt 资产编译器：模板编译成带 canonical digest 的单元，渲染前守卫四值裁决，全链路哈希链入账）**](https://github.com/huzjie/promptpack) | ① 🧩 **模板是一等公民**：`.prompt.md` + frontmatter 声明变量与元数据；Mustache 风格语法（`{{ var }}` + 8 个过滤器、`{% if %}`、`{% for %}`、`{% include %}`）；未闭合块编译期抛错 ② 🔐 **canonical digest 身份**：编译单元 digest 由规范化 JSON 算出（键排序 + 紧凑分隔），顺序无关；内容寻址写入对象存储（sha 寻址 + 读出校验） ③ 👁️ **变量校验一次列全**：必填缺失一次列出全部、默认值生效、类型收敛（number/boolean/array/object）、枚举越界与 max_chars 超长报错 ④ 🎯 **四值裁决守卫**：ERROR > DENY > ASK > ALLOW；21 条规则 4 组（SEC-* 凭据 / INJ-* 注入 / PII-* 隐私 / ECHO-* 模板回显）；verdict 是现算 property；DENY 可脱敏放行 ⑤ 🔗 **哈希链账本**：build/render 每次入链（entry_hash = H(seq\|ts\|kind\|name\|digest\|tokens\|verdict\|prev_hash)）；verify 抓改字段/删行/断链 ⑥ 🕸️ **引用图与影响面**：dependencies / dependents / impact 传递闭包 / 环检测（指出环上节点）/ 拓扑序 ⑦ 🧱 **三形态渲染**：text / chat（messages 列表）/ json（结构化）；include 展开带 loader，缺 loader 抛错不静默 ⑧ 📦 **预算装配只装整条**：装不下就丢并记 ID，输出必带「省略 N 条」提示；四桶配比 ⑨ ⚡ **内容寻址缓存**：cache_key = H(name\|version\|digest\|values\|fmt\|strict)；同输入命中、不同输入不串；ttl 过期 ⑩ 🔄 **漂移结构化 diff**：定位 body / system / vars / refs / format，区分 significant 与 whitespace_only ⑪ 💰 **成本核算**：渲染 token / 缓存命中 / 按模板分账；`usd(tokens, price_per_1k)` ⑫ 🖥️ **只读 HTTP 看板 + 12 个 CLI 子命令**：/、/api/templates、/api/templates/<name>、/api/render、/api/cost、/api/ledger、/healthz；统一退出码 0/2/3/4/5 ⑬ ✅ **132 条单测 + 45 项 doctor + 44 条语料 + 22 个示例**：语料即测试（给规则引擎写真实句子） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→config+guards→persistence→registry→render→runtime→report→web→cli，evals 旁路）/ 132 条单测 / 45 项 doctor 自检 / 10 份策略预设 / 22 个可跑示例 / 44 条语料 / 20 篇 ADR / 8 个模板 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-22 | 2026 年 Agent 上下文工程成了主线：一个会跑命令、会抓网页的 Agent 一天能产生几百 KB 的工具输出，而其中大多数模型根本没读 —— 它们只是占着窗口、挤掉真正该看的东西。把「大输出存成虚拟文件、只回一行地址、要内容再按地址读」这件事做对，已经是 Agent 工程里绕不开的一课。 | [**toolveil（工具输出虚拟化：大输出存成虚拟文件 + 只回一行地址，按切片读回来（预算装配 / 守卫四值裁决 / 哈希链账本））**](https://github.com/huzjie/toolveil) | ① 🗺️ **虚拟路径是一等公民**：`__v/tool/<id>/full.txt`（整份）/ `sNN.md`（标题切片）/ `lines-A-B.txt`（行区间）/ `grep:/模式` 四种地址，严格语法 + `address_to_ref` 往返不丢信息 ② ✂️ **按标题切片**：只认行首 `# `；围栏代码块里的 `#` 不算标题（状态机跳过）；超长切片按行边界二切不切在词中；切片 id 用序号 sNN 不用行号 ③ 📦 **预算装配只装整条**：effective = budget - reserve；四桶 40/30/20/10；装不下整条丢弃并记 ID；输出必带「省略 N 条」提示（提示占位由 reserve 保证） ④ 🛡️ **守卫四值裁决**：ERROR > DENY > ASK > ALLOW；15 条规则（6 凭据 + 5 注入 + 4 PII）；verdict 是现算 property；DENY 不落盘、ASK 脱敏后放行 ⑤ 🔗 **哈希链账本**：每条 store/read/blocked/pass 入链；改字段、删条目、调顺序都会被 verify 抓到；账本整份只增不减 ⑥ 🔍 **SQLite FTS5 切片索引**：查询串先 sanitize；空结果对 CJK 退 LIKE 兜底；读切片返回 next_ref 可顺藤摸瓜 ⑦ 💰 **节省核算四口径**：raw → shown → saved → read → net_saved；同时给 ratio 与 net_ratio，`never_read` 衡量「存了没读」 ⑧ 🧩 **Engine 端到端**：intercept / read / search / artifacts / savings / snapshot / health；9 份策略预设覆盖小上下文/CI/长日志/代码评审/隐私优先等 ⑨ 🖥️ **只读 HTTP 看板 + 27 个 CLI 子命令**：/health /api/artifacts /api/savings /api/search /api/snapshot /api/digest；动态字段全 html.escape ⑩ ✅ **274 条单测 + 50 项 doctor + 30 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子）；门禁扫到反向 import 或第三方依赖直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 9 层模块（contract→config+guards→persistence→index→ingest+resolution+model_io→runtime→session+report+ops→web→cli）/ 274 条单测 / 50 项 doctor 自检 / 9 份策略预设 / 32 个可跑示例 / 30 条守卫语料 / 21 篇 ADR / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-21 | 2026 年 LLM-as-Judge 评估在评测、RAG、Agent 等场景全面铺开，但「让模型打分」的可信度一直是个黑箱：同一份回答正序/反序两次比较结论会翻转（位置偏差），长回答天然占便宜（长度偏差），全给同一个分说明没有分辨力（分数坍缩）—— 不量化这些偏差，评估数字就不可比。 | [**promptlens（把「模型打分」从感觉变成可验证的工程件：LLM-as-Judge 校准框架（kappa / 位置偏差 / 长度偏差 / 加权仲裁 / 漂移告警））**](https://github.com/huzjie/promptlens) | ① 📋 **评分表即数据（rubric-as-data）**：维度带 kind（boolean/numeric/severity）、weight、critical、examples，加载时归一化权重；24 份预设覆盖问答/代码评审/摘要/抽取/RAG 忠实度/安全拒答/翻译/工具调用/多轮对话等 ② ⚖️ **四把一致性尺子**：raw 一致率（直观但会被全判 PASS 刷高）、Cohen's kappa（扣随机一致）、Krippendorff alpha（多评价者 + 缺失值处理）、per-judge 分组一致率（一眼看出哪个裁判不准） ③ 🎯 **三个偏差探针**：位置偏差（A/B 对调后结论翻转的比例）、长度偏差（回答长度 vs 得分的相关）、分数坍缩（最高频得分占比）—— 全部给出 0-1 确定性分数 ④ 🧩 **加权仲裁**：多裁判投票用 kappa 当权重（强裁判压过弱多数），平票 → ABSTAIN 不猜；样本太小时权重回退等权（无信息 ≠ 不可信） ⑤ 🔄 **漂移检测**：两次校准快照对比，kappa 掉多少 / abstain 升多少 / 解析失败率升多少，单指标 warn、多指标 critical ⑥ 🧪 **解析器尽力恢复 + 诚实失败**：围栏 JSON、前后带解释、字段名写错、verdict 写中文/大写别名都能救回；救不回来就落 ABSTAIN + parse_ok=False，绝不按默认分数混进数据 ⑦ 📊 **三种报告 + 只读看板**：文本 / Markdown / HTML（全字段 html.escape）+ 只读 HTTP API（/health、/v1/latest、/v1/reports） ⑧ 🛠️ **九个子命令 CLI**：doctor / lint / prompt / parse / calibrate / arbitrate / drift / demo / serve ⑨ ✅ **201 条单测 + 25 项 doctor + 63 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子），门禁扫到 0 条 import 直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 7 层模块（contract→rubric→annotate→calibrate→report→web→cli）/ 201 条单测 / 25 项 doctor 自检 / 24 份评分表预设 / 63 条对抗语料 / 32 个可跑示例 / 8 个门禁与运维脚本 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -303,7 +304,6 @@
 
 | 2026-09-03 | DeepSeek 开源 Harness（"几乎一切都是插件"的智能体编排框架，可委派 Claude Code/Codex）+ TrueForge / Zed Delta 等智能体 Harness 集中爆发 | [**harnessforge（插件优先、模型无关的智能体编排与治理框架）**](https://github.com/huzjie/harnessforge) | Python 3.11+ 插件系统 + 9 LLM Provider + 6 智能体模式(ReAct/Plan-Execute/Supervisor/Swarm/DAG/Sequential) + 治理(策略/护栏/权限/预算/审计) + 可观测(追踪/指标/回放) + 记忆 + 子智能体委托 + FastAPI/CLI/Web + Docker/K8s/Helm | 213 文件 | ✅ 已发布 |
 
-| 2026-09-02 | 科大讯飞开源星火 X2.5-4B/1.7B——业界首个百万 Token 上下文端侧模型 | [**contextloom（端侧百万上下文文档智能平台）**](https://github.com/huzjie/contextloom) | Python 3.11 + FastAPI + Typer + Pydantic v2 + 8 解析器 + 4 分块策略 + 3 向量后端(SQLite-FTS/FAISS/内存) + 6 LLM 后端(Ollama/llama.cpp/vLLM/SGLang/OpenAI/Mock) + 上下文装配 + 跨章节推理 + 重排 + 可观测性 + REST API/CLI/Web 控制台 + Docker/K8s | 227 文件 / 74 单测 | ✅ 已发布 |
 
 | 2026-09-01 | 计算机使用智能体 Computer-Use Agent 爆发——Yutori Navigator n2 27B 专用计算机使用模型 + ChatGPT Work 安全浏览器登录 + Anthropic Computer Use 升级，Agent 从「写代码」走向「直接操作电脑」 | [**navforge（计算机使用智能体编排框架）**](https://github.com/huzjie/navforge) | Python 3.8+ 零依赖内核 + 感知/规划/行动/观测闭环 + 工具箱(文件/终端/浏览器/HTTP/剪贴板) + 安全检查与保险库 + 9 Provider + FastAPI 控制面 + React Console + Python/TS SDK + Docker/K8s | 107 文件 / 14 测试 | ✅ 已发布 |
 
@@ -358,6 +358,67 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-24）
+
+### contextloom（上下文编制编译器：把智能体的上下文当代码编译 —— 段 IR + 三档降级 + 哈希链账本 + 三层记忆）
+
+**热点背景**：2026 年的智能体开发，瓶颈已经从「模型够不够强」变成「上下文怎么管」：对话越长窗口越满、工具输出把预算吃光、长会话忘了自己做过的决定、前缀缓存因为切点每轮都挪而一次都命中不了。这一周社区里冒出一串「上下文管理」项目 —— Orca 的多 Agent 编排、context-mode 的工具输出虚拟化、Headroom 的上下文压缩、Beads 的编码 Agent 记忆、Caveman 的 token 压缩、icm-architect 的交接目录 —— 方向各不相同，但都在补同一堂课：把上下文当成有预算、有优先级、有生命周期的一等公民来工程化。
+
+**项目定位**：这不是又一个「上下文压缩脚本」。核心论点是：上下文管理的产物必须带「省略清单」和「可复算的 digest」—— 一是段不可变、id 可推导（kind:name@seq），同样的输入永远得到同样的 digest，否则你没法说「这次和上次喂的是同一份东西」；二是预算不是只有一个总钱数，还要有 kind_caps 分类上限（否则一条 gh pr diff 会吃掉全部预算，把用户刚说的话挤出去）；三是降级是三档阶梯而非二选一（截断保头尾带标记 → 确定性摘要 → 才丢），system/user/summary 永不截断；四是每次编译进哈希链账本，改一条就全链断；五是压缩时机按水位线 80% + 切点对齐 4 的倍数，而不是每轮都挪切点（前缀缓存每 miss 一次就按全价重付一次）。
+
+仓库：[https://github.com/huzjie/contextloom](https://github.com/huzjie/contextloom)
+
+**核心能力**：
+
+🧱 **段是不可变的 IR**：`Segment` frozen dataclass，id = `kind:name@seq`（可预测、可复算，不是 uuid）；改文本必须换段换 id；`covers` 记录「我替代了谁」
+💰 **预算 = 总量 + 分类软上限**：`Budget(max_tokens, kind_caps, pinned, retention_ratio, reserve_tokens)`；`cap_for(kind, used)` 同时算总余量与 kind 余量取小，避免一条工具输出吃光预算
+🪜 **三档降级阶梯**：TRUNCATE（保头尾 + `…[省略 N 字]…`，优先落在句子边界）→ SUMMARISE（首句 + 数字 + 尾，确定性可复算）→ DROP（进 omitted 写 reasons）；`NEVER_TRUNCATE={system,user,summary}` 只能压不能截
+📦 **编译产物带省略清单与 digest**：`CompiledContext` 含 kept / omitted / reasons / steps / digest；digest = sha256([[id,kind,text_hash,tokens]]) 前 16 位，同输入同 digest 可复算
+🔗 **哈希链账本**：每次编译入链 `entry_hash=sha256(seq|ts|kind|subject|digest|tokens|turn|prev_hash)`，首条对着 GENESIS（64 个 0）；`verify()` 逐条重算，改字段/删行/断链全抓
+⏱️ **水位线与切点档位**：80% 才压、压到 ~60% 停、切点对齐 4 的倍数（`RUNGS=(1,2,4,8)`）——20 轮里切点只动 6 次，前缀缓存才命中得住
+🗜️ **压缩器与 covers 链**：老轮次压成 summary 段，`covers` 列出被替代的段 id；`covers_chain` 可顺链追回来源（事后能回答「这条摘要是从哪几段来的」）
+🧠 **三层记忆视图**：L0 `TopCache`（几百 token，超了拒绝加入）/ L1 timeline + topic_index（可失效缓存）/ L2 `Journal`（只追加、唯一事实来源）；中文 1-gram 倒排检索，搜「分支」能中
+🔐 **内容寻址对象库**：sha256 前 16 位做 key（`objects/<前2位>/<key>.json`），同内容同 key、不同内容不同 key；读出校验，篡改抛 `MemoryError`
+🚦 **会话状态机**：IDLE → ACTIVE → COMPACTING → CLOSED，非法迁移抛 `SessionError`；只有 ACTIVE 才能开新轮次
+🔀 **三网关渲染**：同一份编译产物 → openai（messages 数组）/ anthropic（system 独立 + messages）/ chatml（纯文本块）；空文本不发
+🧩 **10 份预设覆盖真实场景**：default / small-context / large-context / coding-agent / long-session / tool-heavy / cjk-heavy / strict-budget / memory-first / offline-batch（含 3 份 JSON Schema）
+🖥️ **Web 面板 + 12 个 CLI 子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（内部跑 ledger.verify + objects.verify_all）；compile / compact / search / remember / views / ledger / status / doctor / board / report / serve / version
+✅ **257 条单测 + 40 条语料 + 22 个可跑示例 + 8 道门禁**：语料即回归（给降级/预算/账本写真实会遇到的句子）；`run_gates()` 一次跑完依赖/分层/预设/schema/语料/口径/健康检查/自检
+
+**实现思路（可复用要点）**：
+
+- **id 可复算才有 digest 可复算**：段 id 由 `kind:name@seq` 推导（`make_id`），不是 uuid —— 同输入两次编译 digest 必须相等；`replace_text()` 会重新生成 id（因为 id 串里含内容指纹），所以「段不可变」的代价是「改文本 = 换段」。
+
+- **priority=0 既是合法值又是「未指定」**：约定 0 = 未指定，按 kind 取默认值（system 95 / user 92 / memory 85 / attachment 60 / reference 55 / tool 45 / turn 40 / skill 38 / assistant 34 / summary 30）；想压低优先级最低给 1，给 0 等于没给。
+
+- **降级要同时算两种余量**：`room = min(总余量, kind 余量)` —— 只按总预算算余量会突破 `kind_caps`（40 条语料里 C02/C15 抓到这个 bug），救回一段时 `used_total` 与 `used_kind` 必须一起更新。
+
+- **`before_tokens=0` / `after_tokens` 虚高**：`sum(s.tokens)` 没算 token 的段是 0 —— 用 `s.tokens or estimate(s.text)` 兜一层，否则压缩报告里的「省了多少」全是错的。
+
+- **degrade 只对「第一次没装进」的段做**：已经装进去的段不会被再动；`NEVER_TRUNCATE` 的段跳过截断直接走 summarise。
+
+- **空串必须算 0 token**：`max(1, ceil(0/3))` 会把它算成 1 —— 显式 `if not text: return 0`（单测 `test_empty_is_zero` 抓到）。
+
+- **CJK 检索不能按整块汉字当一个 token**：整块汉字切词的话一句话就是一个 token，搜「分支」永远 miss —— 改 1-gram（每个汉字一个 token）+ 拉丁整词小写。
+
+- **`Budget.from_dict` 要拒绝未知字段**：拼错 `kind_cap` 会被静默忽略，预算悄悄跑偏 —— 未知字段直接 `BudgetError` 列出字段名。
+
+- **pinned 进了但会超预算**：pinned 段走 mandatory 阶段，放不下就进 `omitted` 并写 `mandatory over budget`；要让它在紧预算下也能留住，就给它配 summarise（NEVER_TRUNCATE 不能截，只能压）。
+
+- **digest 只覆盖 kept**：改预算但 kept 集合没变，digest 相同 —— 这是特性不是 bug（同输入同产物），单测里曾经踩过，改成了「kept 集合不同」的用例。
+
+- **压缩器不能把最新一轮也压进去**：`keep_recent` 之外的才压；`compact()` 返回 None 表示「没什么可压」（段太少），调用方要判空。
+
+- **argparse 同名参数默认值互相覆盖**：`--preset` / `--json` 写在子命令后面会被判 unrecognized —— 改用 common parent argparse（`parents=[common]` 挂到主 parser 与每个子 parser）。
+
+- **GET 外部内容必须 5 次重试 + 降级**：GitHub Contents API 拿 507KB 的 README 会 IncompleteRead；`agent.py` 里 `get_file` 失败返回 None 而不是空串，否则会拿空串覆盖 25 万字符的 Hub README。
+
+- **HTML 全字段转义**：web 面板与报告里的动态文本一律 `html.escape`，xss 入口一个不留。
+
+- **语料是抓真 bug 的**：40 条语料抓出过 `degrade` 忽略 kind_caps、句号重复导致 JSONL 解析失败、空预算崩溃（`BudgetError` 要在 corpus 检查器里 try/except 接住）—— 语料写「真实会遇到的句子」。
+
+- **口径门禁**：README / project.json 里的数字必须与实测一致（257 条单测 / 10 份预设 / 40 条语料 / 22 个示例 / 13 篇 ADR / 45 模块 / 3552 行），全部测完再重新统计，别沿用中途快照。
 
 ## 🏆 今日精选（2026-12-23）
 
