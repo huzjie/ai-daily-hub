@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-25 | 2026 年的 Agent 生态里技能（Skill）正在变成可分发的一等公民：Anthropic Agent Skills 用 SKILL.md + frontmatter 描述能力、MCP 用 tools/list 暴露工具、各家平台又往上叠技能市场与技能包管理器。技能数量一过十几个，「路由」就从挑函数变成工程问题——候选怎么排、权限怎么裁、执行怎么限、审计怎么查 | [**skillmesh（智能体技能路由与能力发现引擎：七通道可解释路由 + 四值裁决 + 受限执行 + 哈希链账本）**](https://github.com/huzjie/skillmesh) | ① 🔍 **七通道可解释路由**：register 的每个技能按 trigger(1.0，命中多个 +15%) / keyword(0.55×coverage) / category(0.35) / tag(0.30) / io(0.25) / when(0.20) / negative(-0.45) 七条通道加权，总分排序 + `(-score,name)` 确定性 tie-break，每个候选都带「理由」列表 ② 🧮 **中文 1-gram 词元化**：中文逐字切 1-gram、拉丁整词小写并剔停用词；`when_not_use` 用最长公共子串 ≥ 3 做双向匹配（「语义检索」能命中「需要语义理解的检索」，单字不误触发） ③ ⚖️ **四值裁决**：ALLOW / ASK / DENY / ERROR，合并律 ERROR > DENY > ASK > ALLOW；属性缺失一律 ERROR（不当假/当真）；审批（approval）只把 ASK 升成 ALLOW，永远不能压 DENY ④ 📋 **声明式策略数据表**：规则 = permit/forbid/require_approval + 8 种条件 op（eq/ne/lt/gt/in/not_in/regex/exists，全 AND）；改策略不用改代码，换 JSON 即可；校验器会抓「规则没条件会匹配一切」「正则非法」「id 重复」 ⑤ 🧱 **列表字段语义**：`tools` 这类列表字段用 `in` 表示「任一元素命中」、`regex` 表示「任一元素匹配」，写 `tools in shell.run` 是自然表达 ⑥ 🚦 **受限执行器**：参数校验（必填+类型，bool 不算 number）→ 策略 → handler 注册表（没注册不执行）→ 超时（ThreadPoolExecutor + future.result(timeout)）→ 会话级调用预算；8 个结构化错误码（SM-UNKNOWN-SKILL / SM-BAD-ARGS / SM-DENIED / SM-ASK / SM-BUDGET / SM-NO-HANDLER / SM-TIMEOUT / SM-HANDLER-ERROR） ⑦ ⏱️ **超时后丢弃结果而非 kill 线程**：Python 杀不了线程，但保证调用方不再等；被放弃的线程记进账本便于事后查 ⑧ 🔗 **哈希链账本**：entry_hash = sha256(f"{seq}\|{ts}\|{kind}\|{subject}\|{digest}\|{verdict}\|{prev_hash}")，首条 prev_hash 为 64 个 0；`verify()` 逐条重算并比对 prev_hash 连续，改字段/删行/换序全抓 ⑨ 📦 **内容寻址**：Skill.digest = canonical_digest(body_dict())[:16]，键排序 + 紧凑分隔，dict 顺序无关、同内容同 digest；replace() 重算 digest；计算时排除 digest 自身避免循环 ⑩ 📝 **SKILL.md 零依赖解析**：自写 YAML 子集解析器（key:value、行内列表、多行列表、dict 列表项、块标量、行内注释），遇到不支持的结构直接报错不静默吞；别名 when_to_use/input/category 自动归一 ⑪ 🖥️ **只读看板 + 10 个子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（坏链返回 503，全部字段 html.escape）；route/check/invoke/skills/journal/gates/doctor/serve/version；全局选项可写在子命令之后（parents + SUPPRESS） ⑫ ✅ **156 条单测 + 18 个可跑示例 + 46 条语料 + 8 道门禁**：语料即回归（30 条真实查询 + 16 条策略用例）；门禁扫到 0 条 import 直接 FAIL（沉默失效的检查器比没有更糟） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→registry→route+policy→invoke+journal→report→runtime+web→cli，evals 旁路）/ 156 条单测 / 18 个可跑示例 / 46 条语料 / 5 份配置预设 + 6 份内置预设 / 3 份 JSON Schema / 12 篇 ADR / 7 篇 guides + 4 篇 recipes / 7 个技能样例 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-24 | 2026 年的智能体开发，瓶颈已经从「模型够不够强」变成「上下文怎么管」：对话越长窗口越满、工具输出把预算吃光、长会话忘了自己做过的决定、前缀缓存因为切点每轮都挪而一次都命中不了。这一周社区里冒出一串「上下文管理」项目 —— Orca 的多 Agent 编排、context-mode 的工具输出虚拟化、Headroom 的上下文压缩、Beads 的编码 Agent 记忆、Caveman 的 token 压缩、icm-architect 的交接目录 —— 方向各不相同，但都在补同一堂课：把上下文当成有预算、有优先级、有生命周期的一等公民来工程化 | [**contextloom（上下文编制编译器：把智能体的上下文当代码编译 —— 段 IR + 三档降级 + 哈希链账本 + 三层记忆）**](https://github.com/huzjie/contextloom) | ① 🧱 **段是不可变的 IR**：`Segment` frozen dataclass，id = `kind:name@seq`（可预测、可复算，不是 uuid）；改文本必须换段换 id；`covers` 记录「我替代了谁」 ② 💰 **预算 = 总量 + 分类软上限**：`Budget(max_tokens, kind_caps, pinned, retention_ratio, reserve_tokens)`；`cap_for(kind, used)` 同时算总余量与 kind 余量取小，避免一条工具输出吃光预算 ③ 🪜 **三档降级阶梯**：TRUNCATE（保头尾 + `…[省略 N 字]…`，优先落在句子边界）→ SUMMARISE（首句 + 数字 + 尾，确定性可复算）→ DROP（进 omitted 写 reasons）；`NEVER_TRUNCATE={system,user,summary}` 只能压不能截 ④ 📦 **编译产物带省略清单与 digest**：`CompiledContext` 含 kept / omitted / reasons / steps / digest；digest = sha256([[id,kind,text_hash,tokens]]) 前 16 位，同输入同 digest 可复算 ⑤ 🔗 **哈希链账本**：每次编译入链 `entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|turn\|prev_hash)`，首条对着 GENESIS（64 个 0）；`verify()` 逐条重算，改字段/删行/断链全抓 ⑥ ⏱️ **水位线与切点档位**：80% 才压、压到 ~60% 停、切点对齐 4 的倍数（`RUNGS=(1,2,4,8)`）——20 轮里切点只动 6 次，前缀缓存才命中得住 ⑦ 🗜️ **压缩器与 covers 链**：老轮次压成 summary 段，`covers` 列出被替代的段 id；`covers_chain` 可顺链追回来源（事后能回答「这条摘要是从哪几段来的」） ⑧ 🧠 **三层记忆视图**：L0 `TopCache`（几百 token，超了拒绝加入）/ L1 timeline + topic_index（可失效缓存）/ L2 `Journal`（只追加、唯一事实来源）；中文 1-gram 倒排检索，搜「分支」能中 ⑨ 🔐 **内容寻址对象库**：sha256 前 16 位做 key（`objects/<前2位>/<key>.json`），同内容同 key、不同内容不同 key；读出校验，篡改抛 `MemoryError` ⑩ 🚦 **会话状态机**：IDLE → ACTIVE → COMPACTING → CLOSED，非法迁移抛 `SessionError`；只有 ACTIVE 才能开新轮次 ⑪ 🔀 **三网关渲染**：同一份编译产物 → openai（messages 数组）/ anthropic（system 独立 + messages）/ chatml（纯文本块）；空文本不发 ⑫ 🧩 **10 份预设覆盖真实场景**：default / small-context / large-context / coding-agent / long-session / tool-heavy / cjk-heavy / strict-budget / memory-first / offline-batch（含 3 份 JSON Schema） ⑬ 🖥️ **Web 面板 + 12 个 CLI 子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（内部跑 ledger.verify + objects.verify_all）；compile / compact / search / remember / views / ledger / status / doctor / board / report / serve / version ⑭ ✅ **257 条单测 + 40 条语料 + 22 个可跑示例 + 8 道门禁**：语料即回归（给降级/预算/账本写真实会遇到的句子）；`run_gates()` 一次跑完依赖/分层/预设/schema/语料/口径/健康检查/自检 | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→tokens+segment+ledger→compaction+memory→session+gateways+pack→store→runtime+report→web→cli，evals 旁路）/ 257 条单测 / 22 个可跑示例 / 40 条语料 / 10 份配置预设 / 3 份 JSON Schema / 13 篇 ADR / 15 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 45 个核心模块 3552 行、全仓 95 个 py 约 1.19 万行 | ✅ 已发布 |
 | 2026-12-23 | 2026 年 prompt 工程正在从「字符串写死在代码里」走向「可版本化资产」：同一个角色 prompt 在多个服务里各存一份、改了没人知道改了什么、上线前没人扫过里面有没有密钥或注入指令。把 prompt 当代码来管 —— 编译、声明变量、四值守卫、哈希链入账 —— 已经是 LLM 应用工程化绕不开的一课。 | [**promptpack（Prompt 资产编译器：模板编译成带 canonical digest 的单元，渲染前守卫四值裁决，全链路哈希链入账）**](https://github.com/huzjie/promptpack) | ① 🧩 **模板是一等公民**：`.prompt.md` + frontmatter 声明变量与元数据；Mustache 风格语法（`{{ var }}` + 8 个过滤器、`{% if %}`、`{% for %}`、`{% include %}`）；未闭合块编译期抛错 ② 🔐 **canonical digest 身份**：编译单元 digest 由规范化 JSON 算出（键排序 + 紧凑分隔），顺序无关；内容寻址写入对象存储（sha 寻址 + 读出校验） ③ 👁️ **变量校验一次列全**：必填缺失一次列出全部、默认值生效、类型收敛（number/boolean/array/object）、枚举越界与 max_chars 超长报错 ④ 🎯 **四值裁决守卫**：ERROR > DENY > ASK > ALLOW；21 条规则 4 组（SEC-* 凭据 / INJ-* 注入 / PII-* 隐私 / ECHO-* 模板回显）；verdict 是现算 property；DENY 可脱敏放行 ⑤ 🔗 **哈希链账本**：build/render 每次入链（entry_hash = H(seq\|ts\|kind\|name\|digest\|tokens\|verdict\|prev_hash)）；verify 抓改字段/删行/断链 ⑥ 🕸️ **引用图与影响面**：dependencies / dependents / impact 传递闭包 / 环检测（指出环上节点）/ 拓扑序 ⑦ 🧱 **三形态渲染**：text / chat（messages 列表）/ json（结构化）；include 展开带 loader，缺 loader 抛错不静默 ⑧ 📦 **预算装配只装整条**：装不下就丢并记 ID，输出必带「省略 N 条」提示；四桶配比 ⑨ ⚡ **内容寻址缓存**：cache_key = H(name\|version\|digest\|values\|fmt\|strict)；同输入命中、不同输入不串；ttl 过期 ⑩ 🔄 **漂移结构化 diff**：定位 body / system / vars / refs / format，区分 significant 与 whitespace_only ⑪ 💰 **成本核算**：渲染 token / 缓存命中 / 按模板分账；`usd(tokens, price_per_1k)` ⑫ 🖥️ **只读 HTTP 看板 + 12 个 CLI 子命令**：/、/api/templates、/api/templates/<name>、/api/render、/api/cost、/api/ledger、/healthz；统一退出码 0/2/3/4/5 ⑬ ✅ **132 条单测 + 45 项 doctor + 44 条语料 + 22 个示例**：语料即测试（给规则引擎写真实句子） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→config+guards→persistence→registry→render→runtime→report→web→cli，evals 旁路）/ 132 条单测 / 45 项 doctor 自检 / 10 份策略预设 / 22 个可跑示例 / 44 条语料 / 20 篇 ADR / 8 个模板 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-22 | 2026 年 Agent 上下文工程成了主线：一个会跑命令、会抓网页的 Agent 一天能产生几百 KB 的工具输出，而其中大多数模型根本没读 —— 它们只是占着窗口、挤掉真正该看的东西。把「大输出存成虚拟文件、只回一行地址、要内容再按地址读」这件事做对，已经是 Agent 工程里绕不开的一课。 | [**toolveil（工具输出虚拟化：大输出存成虚拟文件 + 只回一行地址，按切片读回来（预算装配 / 守卫四值裁决 / 哈希链账本））**](https://github.com/huzjie/toolveil) | ① 🗺️ **虚拟路径是一等公民**：`__v/tool/<id>/full.txt`（整份）/ `sNN.md`（标题切片）/ `lines-A-B.txt`（行区间）/ `grep:/模式` 四种地址，严格语法 + `address_to_ref` 往返不丢信息 ② ✂️ **按标题切片**：只认行首 `# `；围栏代码块里的 `#` 不算标题（状态机跳过）；超长切片按行边界二切不切在词中；切片 id 用序号 sNN 不用行号 ③ 📦 **预算装配只装整条**：effective = budget - reserve；四桶 40/30/20/10；装不下整条丢弃并记 ID；输出必带「省略 N 条」提示（提示占位由 reserve 保证） ④ 🛡️ **守卫四值裁决**：ERROR > DENY > ASK > ALLOW；15 条规则（6 凭据 + 5 注入 + 4 PII）；verdict 是现算 property；DENY 不落盘、ASK 脱敏后放行 ⑤ 🔗 **哈希链账本**：每条 store/read/blocked/pass 入链；改字段、删条目、调顺序都会被 verify 抓到；账本整份只增不减 ⑥ 🔍 **SQLite FTS5 切片索引**：查询串先 sanitize；空结果对 CJK 退 LIKE 兜底；读切片返回 next_ref 可顺藤摸瓜 ⑦ 💰 **节省核算四口径**：raw → shown → saved → read → net_saved；同时给 ratio 与 net_ratio，`never_read` 衡量「存了没读」 ⑧ 🧩 **Engine 端到端**：intercept / read / search / artifacts / savings / snapshot / health；9 份策略预设覆盖小上下文/CI/长日志/代码评审/隐私优先等 ⑨ 🖥️ **只读 HTTP 看板 + 27 个 CLI 子命令**：/health /api/artifacts /api/savings /api/search /api/snapshot /api/digest；动态字段全 html.escape ⑩ ✅ **274 条单测 + 50 项 doctor + 30 条语料 + 32 个示例**：语料即测试（给规则引擎写真实句子）；门禁扫到反向 import 或第三方依赖直接 FAIL | 纯 Python 3.9+ 零第三方依赖 / 9 层模块（contract→config+guards→persistence→index→ingest+resolution+model_io→runtime→session+report+ops→web→cli）/ 274 条单测 / 50 项 doctor 自检 / 9 份策略预设 / 32 个可跑示例 / 30 条守卫语料 / 21 篇 ADR / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -358,6 +359,59 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-25）
+
+### skillmesh（智能体技能路由与能力发现引擎：七通道可解释路由 + 四值裁决 + 受限执行 + 哈希链账本）
+
+**热点背景**：2026 年的 Agent 生态里技能（Skill）正在变成可分发的一等公民：Anthropic Agent Skills 用 SKILL.md + frontmatter 描述能力、MCP 用 tools/list 暴露工具、各家平台又往上叠技能市场与技能包管理器。技能数量一过十几个，「路由」就从挑函数变成工程问题——候选怎么排、权限怎么裁、执行怎么限、审计怎么查。
+
+**项目定位**：这不是又一个「关键词匹配选工具」的脚本。核心论点是四件事都必须确定性：一是路由分数必须可解释（七条通道各给各的分、能说出为什么选它），二是授权必须四值（ERROR 独立于 DENY，否则「守卫坏了」和「策略说不」分不清），三是执行必须受限（参数校验/策略/handler 注册/超时/预算，8 个错误码），四是记录必须是哈希链（改一条就断链，日志才能当证据）。
+
+仓库：[https://github.com/huzjie/skillmesh](https://github.com/huzjie/skillmesh)
+
+**核心能力**：
+
+🔍 **七通道可解释路由**：register 的每个技能按 trigger(1.0，命中多个 +15%) / keyword(0.55×coverage) / category(0.35) / tag(0.30) / io(0.25) / when(0.20) / negative(-0.45) 七条通道加权，总分排序 + `(-score,name)` 确定性 tie-break，每个候选都带「理由」列表
+🧮 **中文 1-gram 词元化**：中文逐字切 1-gram、拉丁整词小写并剔停用词；`when_not_use` 用最长公共子串 ≥ 3 做双向匹配（「语义检索」能命中「需要语义理解的检索」，单字不误触发）
+⚖️ **四值裁决**：ALLOW / ASK / DENY / ERROR，合并律 ERROR > DENY > ASK > ALLOW；属性缺失一律 ERROR（不当假/当真）；审批（approval）只把 ASK 升成 ALLOW，永远不能压 DENY
+📋 **声明式策略数据表**：规则 = permit/forbid/require_approval + 8 种条件 op（eq/ne/lt/gt/in/not_in/regex/exists，全 AND）；改策略不用改代码，换 JSON 即可；校验器会抓「规则没条件会匹配一切」「正则非法」「id 重复」
+🧱 **列表字段语义**：`tools` 这类列表字段用 `in` 表示「任一元素命中」、`regex` 表示「任一元素匹配」，写 `tools in shell.run` 是自然表达
+🚦 **受限执行器**：参数校验（必填+类型，bool 不算 number）→ 策略 → handler 注册表（没注册不执行）→ 超时（ThreadPoolExecutor + future.result(timeout)）→ 会话级调用预算；8 个结构化错误码（SM-UNKNOWN-SKILL / SM-BAD-ARGS / SM-DENIED / SM-ASK / SM-BUDGET / SM-NO-HANDLER / SM-TIMEOUT / SM-HANDLER-ERROR）
+⏱️ **超时后丢弃结果而非 kill 线程**：Python 杀不了线程，但保证调用方不再等；被放弃的线程记进账本便于事后查
+🔗 **哈希链账本**：entry_hash = sha256(f"{seq}|{ts}|{kind}|{subject}|{digest}|{verdict}|{prev_hash}")，首条 prev_hash 为 64 个 0；`verify()` 逐条重算并比对 prev_hash 连续，改字段/删行/换序全抓
+📦 **内容寻址**：Skill.digest = canonical_digest(body_dict())[:16]，键排序 + 紧凑分隔，dict 顺序无关、同内容同 digest；replace() 重算 digest；计算时排除 digest 自身避免循环
+📝 **SKILL.md 零依赖解析**：自写 YAML 子集解析器（key:value、行内列表、多行列表、dict 列表项、块标量、行内注释），遇到不支持的结构直接报错不静默吞；别名 when_to_use/input/category 自动归一
+🖥️ **只读看板 + 10 个子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（坏链返回 503，全部字段 html.escape）；route/check/invoke/skills/journal/gates/doctor/serve/version；全局选项可写在子命令之后（parents + SUPPRESS）
+✅ **156 条单测 + 18 个可跑示例 + 46 条语料 + 8 道门禁**：语料即回归（30 条真实查询 + 16 条策略用例）；门禁扫到 0 条 import 直接 FAIL（沉默失效的检查器比没有更糟）
+
+**实现思路（可复用要点）**：
+
+- **frontmatter 的 dict 列表项**：`- name: text` 后面跟同缩进的 `type: string`，最初被当成标量字符串，导致 `required: true` 丢失、路由的缺参提示恒为空。修法：识别「`- ` 后是 `key: value`」建 dict 项，后续同缩进行补字段；同时只有「冒号前是合法标识符」才当 mapping（否则 `description: "x"` 会误判）。
+
+- **dump_frontmatter 写 dict 列表曾输出 `str(dict)`**：生成的 SKILL.md 不是合法 YAML。修法：dict 项逐个 key 输出，带缩进续行。
+
+- **负向通道的匹配方向**：`when_not_use` 最初只做整串包含，用户写「语义检索」而技能写「需要语义理解的检索」时扣分永远不触发。修法：改最长公共子串 ≥ 3 的双向匹配——既不被单字误触发，又能抓住这种近义写法。
+
+- **策略条件遇到列表字段**：`tools` 是列表，`in` 若直接比较整个列表，`tools in shell.run` 恒为假，strict 策略的「shell 工具需审批」规则形同虚设。修法：`_contains`/`_any_regex` 对列表字段改成「任一元素命中」。
+
+- **configs 目录的策略没被找到**：loader 只查内置 PRESETS，导致 configs/network-deny.json 之类报未知预设。修法：先查 configs/<name>.json。
+
+- **argparse 全局选项的位置**：`skillmesh route query --json` 被判 unrecognized。修法：`parents=[common]` + `default=argparse.SUPPRESS` 避免子 parser 覆盖主 parser 的值。
+
+- **coverage 而不是命中数**：命中数越多说明描述越长越占便宜；用「命中数 / 查询词元总数」才公平——这是路由排序不被长描述劫持的关键。
+
+- **四值与二值**：ERROR 必须独立于 DENY，否则「守卫坏了」和「策略说不」长得一样；ASK 必须独立于 DENY，否则审批入口消失。审批不能压 DENY（否则 forbid 全可被一个布尔参数绕过）。
+
+- **属性缺失 → ERROR**：条件引用不存在的属性时按空候选求值（肯定为假、否定为真）会让 forbid 规则静默失效——这是最阴的一类 bug：不报错，只是行为错了。
+
+- **哈希链的连续**：entry_hash 里含 prev_hash，所以删除/插行/换序都能抓；verify 要逐条重算并比对 prev_hash 连续，只比对 entry_hash 不够。
+
+- **空串必须算 0 token / 空链是合法**：文件不存在 = 空链，不要报错；最后一行半截（写入被打断）跳过，但中间坏行必须报错。
+
+- **语料是抓真 bug 的**：46 条语料（30 路由 + 16 策略）抓出过负向通道匹配方向、列表字段 in 语义、configs 预设查找等多个真实语义错误；写语料要写「用户真正会说的句子」，不是照着正则编的样例。
+
+- **口径门禁**：README / project.json 里的数字必须与实测一致（156 条单测 / 5 份预设 / 18 个示例 / 12 篇 ADR / 46 条语料 / 7 个技能），全部测完再重新统计，别沿用中途快照。
 
 ## 🏆 今日精选（2026-12-24）
 
