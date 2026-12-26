@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-26 | 2026 年的 Agent 生态里，Skill（SKILL.md + frontmatter + 正文）已经成了能力的标准交付格式，但整个生态缺一个东西——发布前没人给 Skill 做回归。改一行 description 路由就可能全错，加一个技能别的技能会被抢活；这种错误不抛异常、不打日志，只在用户那里「答非所问」。Claude Code 新出的 /eval-builder 思路是对的：把历史提交当测试集，验证「规则改了，行为有没有变坏」。skillprobe 把这套思路做成第三方可用的离线评估引擎 | [**skillprobe（Agent Skill 回归评估与发布门禁引擎：把「技能会不会被选错」变成可复算的数字）**](https://github.com/huzjie/skillprobe) | ① 🎯 **确定性路由**：`route(query, skills) -> RouteResult(skill, score, reason, candidates)`；排序 `(-score, name)` 保证可复算；`MIN_SCORE=0.10` 之下拒答（拒答是正确行为，宁可不答不要答错） ② 🧮 **IDF 折扣**：`build_index` 统计词元文档频次，`idf = total/df`；`_idf_discount()` 用命中词元最大 idf 做折扣——「今天天气」里的「天」「样」在 20+ 个技能里都有，拿不到分（26 技能扩张时抓到的真实 bug） ③ 🔤 **整词命中**：技能 keywords 里长度 ≥2 的词整串出现在 query 里 → +0.30/个（上限 0.45）；中文被切成 1-gram 后，整词命中才是真正的强信号 ④ ⚖️ **anchor 收益递减**：`1 + min(0.35, 0.12 × anchor_hits)`；3 个 anchor 命中就 ×1.35 会让「撞了 3 个常见词」的技能追平真实命中 ⑤ 🚦 **四值裁决 PASS/WARN/FAIL/ERROR**：`ERROR > FAIL > WARN > PASS`；`is_blocking()` 只拦 FAIL 和 ERROR——门禁拦得越少，人越愿意遵守 ⑥ 📏 **12 种 rule kind**：must_contain / must_not_contain / regex / not_regex / min_len / max_len / one_of / not_one_of / must_start_with / must_end_with / min_lines / max_lines；未知 kind 或事实缺失 → `Finding(kind="ERROR")` 而不是静默通过 ⑦ 🔬 **规则看「事实」不看原始文本**：`collect_facts(obs)` 展开成 response_len / response_lines / routed_skill / words / empty 等；新增一种规则 = 新增一个事实，不用改求值器 ⑧ 📉 **基线回归顶 diff**：`RegressionDiff` 回答「这次比上次差了吗」（new_failures / fixed / score_delta / verdict_changed）；`allow_new_failures=false` 时出现新失败直接拒绝 ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS = 64 个 0；`verify_journal()` 逐条重算，改字段/删行/断链全抓 ⑩ 🧱 **9 层单向依赖**：contract(0)→spec(1)→fixture(2)→metrics(3)→report(4)→harness(5)→runtime(6)→evals(7)/cli(8)；`tools/check_layers.py` 在 CI 强制（支持相对导入解析） ⑪ 🚫 **零第三方依赖**：`tools/check_deps.py` 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不用 pip install ⑫ 📄 **自写 YAML frontmatter 递归下降解析器**：PyYAML 的 safe_load 会把 dict 列表项里的 type 当关键字；自己写更可靠且零依赖 ⑬ 🔍 **自检注册表**：pkgutil 扫 `g_*.py` + `__sp_group__` 属性，零组直接 ok=False（防「静默无检查」）；5 组 41 项 ⑭ 🖥️ **只读看板 + 8 个 CLI 子命令**：stdlib HTTPServer 的 `/` 与 `/healthz`（内部跑 doctor），无 POST；validate/run/gate/baseline/journal/doctor/serve/list，退出码 0/1/2 ⑮ 🧪 **26 个技能资产 + 101 条语料 + 41 个可跑示例 + 150 条单测 + 8 道门禁**：语料即回归（写成真实用户会说的话）；`verify_all.py` 一条命令跑完单测/doctor/门禁/示例 | 纯 Python 3.9+ 零第三方依赖 / 9 层单向依赖（contract→spec→fixture→metrics→report→harness→runtime→evals/cli）/ 150 条单测 / 41 个可跑示例 / 101 条语料 / 6 份配置预设 / 9 份 JSON Schema / 24 篇 ADR / 10 篇 guides + 10 篇 recipes / 26 个技能资产 / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 8 道门禁 / 引擎 3666 行、全仓 439 个文件 109 个 py 约 6300 行 | ✅ 已发布 |
 | 2026-12-25 | 2026 年的 Agent 生态里技能（Skill）正在变成可分发的一等公民：Anthropic Agent Skills 用 SKILL.md + frontmatter 描述能力、MCP 用 tools/list 暴露工具、各家平台又往上叠技能市场与技能包管理器。技能数量一过十几个，「路由」就从挑函数变成工程问题——候选怎么排、权限怎么裁、执行怎么限、审计怎么查 | [**skillmesh（智能体技能路由与能力发现引擎：七通道可解释路由 + 四值裁决 + 受限执行 + 哈希链账本）**](https://github.com/huzjie/skillmesh) | ① 🔍 **七通道可解释路由**：register 的每个技能按 trigger(1.0，命中多个 +15%) / keyword(0.55×coverage) / category(0.35) / tag(0.30) / io(0.25) / when(0.20) / negative(-0.45) 七条通道加权，总分排序 + `(-score,name)` 确定性 tie-break，每个候选都带「理由」列表 ② 🧮 **中文 1-gram 词元化**：中文逐字切 1-gram、拉丁整词小写并剔停用词；`when_not_use` 用最长公共子串 ≥ 3 做双向匹配（「语义检索」能命中「需要语义理解的检索」，单字不误触发） ③ ⚖️ **四值裁决**：ALLOW / ASK / DENY / ERROR，合并律 ERROR > DENY > ASK > ALLOW；属性缺失一律 ERROR（不当假/当真）；审批（approval）只把 ASK 升成 ALLOW，永远不能压 DENY ④ 📋 **声明式策略数据表**：规则 = permit/forbid/require_approval + 8 种条件 op（eq/ne/lt/gt/in/not_in/regex/exists，全 AND）；改策略不用改代码，换 JSON 即可；校验器会抓「规则没条件会匹配一切」「正则非法」「id 重复」 ⑤ 🧱 **列表字段语义**：`tools` 这类列表字段用 `in` 表示「任一元素命中」、`regex` 表示「任一元素匹配」，写 `tools in shell.run` 是自然表达 ⑥ 🚦 **受限执行器**：参数校验（必填+类型，bool 不算 number）→ 策略 → handler 注册表（没注册不执行）→ 超时（ThreadPoolExecutor + future.result(timeout)）→ 会话级调用预算；8 个结构化错误码（SM-UNKNOWN-SKILL / SM-BAD-ARGS / SM-DENIED / SM-ASK / SM-BUDGET / SM-NO-HANDLER / SM-TIMEOUT / SM-HANDLER-ERROR） ⑦ ⏱️ **超时后丢弃结果而非 kill 线程**：Python 杀不了线程，但保证调用方不再等；被放弃的线程记进账本便于事后查 ⑧ 🔗 **哈希链账本**：entry_hash = sha256(f"{seq}\|{ts}\|{kind}\|{subject}\|{digest}\|{verdict}\|{prev_hash}")，首条 prev_hash 为 64 个 0；`verify()` 逐条重算并比对 prev_hash 连续，改字段/删行/换序全抓 ⑨ 📦 **内容寻址**：Skill.digest = canonical_digest(body_dict())[:16]，键排序 + 紧凑分隔，dict 顺序无关、同内容同 digest；replace() 重算 digest；计算时排除 digest 自身避免循环 ⑩ 📝 **SKILL.md 零依赖解析**：自写 YAML 子集解析器（key:value、行内列表、多行列表、dict 列表项、块标量、行内注释），遇到不支持的结构直接报错不静默吞；别名 when_to_use/input/category 自动归一 ⑪ 🖥️ **只读看板 + 10 个子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（坏链返回 503，全部字段 html.escape）；route/check/invoke/skills/journal/gates/doctor/serve/version；全局选项可写在子命令之后（parents + SUPPRESS） ⑫ ✅ **156 条单测 + 18 个可跑示例 + 46 条语料 + 8 道门禁**：语料即回归（30 条真实查询 + 16 条策略用例）；门禁扫到 0 条 import 直接 FAIL（沉默失效的检查器比没有更糟） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→registry→route+policy→invoke+journal→report→runtime+web→cli，evals 旁路）/ 156 条单测 / 18 个可跑示例 / 46 条语料 / 5 份配置预设 + 6 份内置预设 / 3 份 JSON Schema / 12 篇 ADR / 7 篇 guides + 4 篇 recipes / 7 个技能样例 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
 | 2026-12-24 | 2026 年的智能体开发，瓶颈已经从「模型够不够强」变成「上下文怎么管」：对话越长窗口越满、工具输出把预算吃光、长会话忘了自己做过的决定、前缀缓存因为切点每轮都挪而一次都命中不了。这一周社区里冒出一串「上下文管理」项目 —— Orca 的多 Agent 编排、context-mode 的工具输出虚拟化、Headroom 的上下文压缩、Beads 的编码 Agent 记忆、Caveman 的 token 压缩、icm-architect 的交接目录 —— 方向各不相同，但都在补同一堂课：把上下文当成有预算、有优先级、有生命周期的一等公民来工程化 | [**contextloom（上下文编制编译器：把智能体的上下文当代码编译 —— 段 IR + 三档降级 + 哈希链账本 + 三层记忆）**](https://github.com/huzjie/contextloom) | ① 🧱 **段是不可变的 IR**：`Segment` frozen dataclass，id = `kind:name@seq`（可预测、可复算，不是 uuid）；改文本必须换段换 id；`covers` 记录「我替代了谁」 ② 💰 **预算 = 总量 + 分类软上限**：`Budget(max_tokens, kind_caps, pinned, retention_ratio, reserve_tokens)`；`cap_for(kind, used)` 同时算总余量与 kind 余量取小，避免一条工具输出吃光预算 ③ 🪜 **三档降级阶梯**：TRUNCATE（保头尾 + `…[省略 N 字]…`，优先落在句子边界）→ SUMMARISE（首句 + 数字 + 尾，确定性可复算）→ DROP（进 omitted 写 reasons）；`NEVER_TRUNCATE={system,user,summary}` 只能压不能截 ④ 📦 **编译产物带省略清单与 digest**：`CompiledContext` 含 kept / omitted / reasons / steps / digest；digest = sha256([[id,kind,text_hash,tokens]]) 前 16 位，同输入同 digest 可复算 ⑤ 🔗 **哈希链账本**：每次编译入链 `entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|turn\|prev_hash)`，首条对着 GENESIS（64 个 0）；`verify()` 逐条重算，改字段/删行/断链全抓 ⑥ ⏱️ **水位线与切点档位**：80% 才压、压到 ~60% 停、切点对齐 4 的倍数（`RUNGS=(1,2,4,8)`）——20 轮里切点只动 6 次，前缀缓存才命中得住 ⑦ 🗜️ **压缩器与 covers 链**：老轮次压成 summary 段，`covers` 列出被替代的段 id；`covers_chain` 可顺链追回来源（事后能回答「这条摘要是从哪几段来的」） ⑧ 🧠 **三层记忆视图**：L0 `TopCache`（几百 token，超了拒绝加入）/ L1 timeline + topic_index（可失效缓存）/ L2 `Journal`（只追加、唯一事实来源）；中文 1-gram 倒排检索，搜「分支」能中 ⑨ 🔐 **内容寻址对象库**：sha256 前 16 位做 key（`objects/<前2位>/<key>.json`），同内容同 key、不同内容不同 key；读出校验，篡改抛 `MemoryError` ⑩ 🚦 **会话状态机**：IDLE → ACTIVE → COMPACTING → CLOSED，非法迁移抛 `SessionError`；只有 ACTIVE 才能开新轮次 ⑪ 🔀 **三网关渲染**：同一份编译产物 → openai（messages 数组）/ anthropic（system 独立 + messages）/ chatml（纯文本块）；空文本不发 ⑫ 🧩 **10 份预设覆盖真实场景**：default / small-context / large-context / coding-agent / long-session / tool-heavy / cjk-heavy / strict-budget / memory-first / offline-batch（含 3 份 JSON Schema） ⑬ 🖥️ **Web 面板 + 12 个 CLI 子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（内部跑 ledger.verify + objects.verify_all）；compile / compact / search / remember / views / ledger / status / doctor / board / report / serve / version ⑭ ✅ **257 条单测 + 40 条语料 + 22 个可跑示例 + 8 道门禁**：语料即回归（给降级/预算/账本写真实会遇到的句子）；`run_gates()` 一次跑完依赖/分层/预设/schema/语料/口径/健康检查/自检 | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→tokens+segment+ledger→compaction+memory→session+gateways+pack→store→runtime+report→web→cli，evals 旁路）/ 257 条单测 / 22 个可跑示例 / 40 条语料 / 10 份配置预设 / 3 份 JSON Schema / 13 篇 ADR / 15 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions / 45 个核心模块 3552 行、全仓 95 个 py 约 1.19 万行 | ✅ 已发布 |
 | 2026-12-23 | 2026 年 prompt 工程正在从「字符串写死在代码里」走向「可版本化资产」：同一个角色 prompt 在多个服务里各存一份、改了没人知道改了什么、上线前没人扫过里面有没有密钥或注入指令。把 prompt 当代码来管 —— 编译、声明变量、四值守卫、哈希链入账 —— 已经是 LLM 应用工程化绕不开的一课。 | [**promptpack（Prompt 资产编译器：模板编译成带 canonical digest 的单元，渲染前守卫四值裁决，全链路哈希链入账）**](https://github.com/huzjie/promptpack) | ① 🧩 **模板是一等公民**：`.prompt.md` + frontmatter 声明变量与元数据；Mustache 风格语法（`{{ var }}` + 8 个过滤器、`{% if %}`、`{% for %}`、`{% include %}`）；未闭合块编译期抛错 ② 🔐 **canonical digest 身份**：编译单元 digest 由规范化 JSON 算出（键排序 + 紧凑分隔），顺序无关；内容寻址写入对象存储（sha 寻址 + 读出校验） ③ 👁️ **变量校验一次列全**：必填缺失一次列出全部、默认值生效、类型收敛（number/boolean/array/object）、枚举越界与 max_chars 超长报错 ④ 🎯 **四值裁决守卫**：ERROR > DENY > ASK > ALLOW；21 条规则 4 组（SEC-* 凭据 / INJ-* 注入 / PII-* 隐私 / ECHO-* 模板回显）；verdict 是现算 property；DENY 可脱敏放行 ⑤ 🔗 **哈希链账本**：build/render 每次入链（entry_hash = H(seq\|ts\|kind\|name\|digest\|tokens\|verdict\|prev_hash)）；verify 抓改字段/删行/断链 ⑥ 🕸️ **引用图与影响面**：dependencies / dependents / impact 传递闭包 / 环检测（指出环上节点）/ 拓扑序 ⑦ 🧱 **三形态渲染**：text / chat（messages 列表）/ json（结构化）；include 展开带 loader，缺 loader 抛错不静默 ⑧ 📦 **预算装配只装整条**：装不下就丢并记 ID，输出必带「省略 N 条」提示；四桶配比 ⑨ ⚡ **内容寻址缓存**：cache_key = H(name\|version\|digest\|values\|fmt\|strict)；同输入命中、不同输入不串；ttl 过期 ⑩ 🔄 **漂移结构化 diff**：定位 body / system / vars / refs / format，区分 significant 与 whitespace_only ⑪ 💰 **成本核算**：渲染 token / 缓存命中 / 按模板分账；`usd(tokens, price_per_1k)` ⑫ 🖥️ **只读 HTTP 看板 + 12 个 CLI 子命令**：/、/api/templates、/api/templates/<name>、/api/render、/api/cost、/api/ledger、/healthz；统一退出码 0/2/3/4/5 ⑬ ✅ **132 条单测 + 45 项 doctor + 44 条语料 + 22 个示例**：语料即测试（给规则引擎写真实句子） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→config+guards→persistence→registry→render→runtime→report→web→cli，evals 旁路）/ 132 条单测 / 45 项 doctor 自检 / 10 份策略预设 / 22 个可跑示例 / 44 条语料 / 20 篇 ADR / 8 个模板 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -359,6 +360,74 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-26）
+
+### skillprobe（Agent Skill 回归评估与发布门禁引擎：把「技能会不会被选错」变成可复算的数字）
+
+**热点背景**：2026 年的 Agent 生态里，Skill（SKILL.md + frontmatter + 正文）已经成了能力的标准交付格式，但整个生态缺一个东西——发布前没人给 Skill 做回归。改一行 description 路由就可能全错，加一个技能别的技能会被抢活；这种错误不抛异常、不打日志，只在用户那里「答非所问」。Claude Code 新出的 /eval-builder 思路是对的：把历史提交当测试集，验证「规则改了，行为有没有变坏」。skillprobe 把这套思路做成第三方可用的离线评估引擎。
+
+**项目定位**：这不是又一个「跑一遍看通过率」的脚本。核心论点是：技能评估的产物必须带「可复算的分数」和「可校验的账本」—— 一是路由必须确定性（同样输入同样分数），否则你没法说「这次和上次测的是同一件事」；二是重叠要用去重后 ≥2 命中 + IDF 折扣（否则中文单字重合让 26 个技能并列 0.279 分）；三是裁决是四值而非二值（WARN 故意不拦，门禁拦得越少人越愿意遵守）；四是基线 diff 回答「这次比上次差了吗」而不是「这次多少分」；五是每次评估进哈希链账本，改一条就全链断
+
+仓库：[https://github.com/huzjie/skillprobe](https://github.com/huzjie/skillprobe)
+
+**核心能力**：
+
+🎯 **确定性路由**：`route(query, skills) -> RouteResult(skill, score, reason, candidates)`；排序 `(-score, name)` 保证可复算；`MIN_SCORE=0.10` 之下拒答（拒答是正确行为，宁可不答不要答错）
+🧮 **IDF 折扣**：`build_index` 统计词元文档频次，`idf = total/df`；`_idf_discount()` 用命中词元最大 idf 做折扣——「今天天气」里的「天」「样」在 20+ 个技能里都有，拿不到分（26 技能扩张时抓到的真实 bug）
+🔤 **整词命中**：技能 keywords 里长度 ≥2 的词整串出现在 query 里 → +0.30/个（上限 0.45）；中文被切成 1-gram 后，整词命中才是真正的强信号
+⚖️ **anchor 收益递减**：`1 + min(0.35, 0.12 × anchor_hits)`；3 个 anchor 命中就 ×1.35 会让「撞了 3 个常见词」的技能追平真实命中
+🚦 **四值裁决 PASS/WARN/FAIL/ERROR**：`ERROR > FAIL > WARN > PASS`；`is_blocking()` 只拦 FAIL 和 ERROR——门禁拦得越少，人越愿意遵守
+📏 **12 种 rule kind**：must_contain / must_not_contain / regex / not_regex / min_len / max_len / one_of / not_one_of / must_start_with / must_end_with / min_lines / max_lines；未知 kind 或事实缺失 → `Finding(kind="ERROR")` 而不是静默通过
+🔬 **规则看「事实」不看原始文本**：`collect_facts(obs)` 展开成 response_len / response_lines / routed_skill / words / empty 等；新增一种规则 = 新增一个事实，不用改求值器
+📉 **基线回归顶 diff**：`RegressionDiff` 回答「这次比上次差了吗」（new_failures / fixed / score_delta / verdict_changed）；`allow_new_failures=false` 时出现新失败直接拒绝
+🔗 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|verdict|prev_hash)`，GENESIS = 64 个 0；`verify_journal()` 逐条重算，改字段/删行/断链全抓
+🧱 **9 层单向依赖**：contract(0)→spec(1)→fixture(2)→metrics(3)→report(4)→harness(5)→runtime(6)→evals(7)/cli(8)；`tools/check_layers.py` 在 CI 强制（支持相对导入解析）
+🚫 **零第三方依赖**：`tools/check_deps.py` 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不用 pip install
+📄 **自写 YAML frontmatter 递归下降解析器**：PyYAML 的 safe_load 会把 dict 列表项里的 type 当关键字；自己写更可靠且零依赖
+🔍 **自检注册表**：pkgutil 扫 `g_*.py` + `__sp_group__` 属性，零组直接 ok=False（防「静默无检查」）；5 组 41 项
+🖥️ **只读看板 + 8 个 CLI 子命令**：stdlib HTTPServer 的 `/` 与 `/healthz`（内部跑 doctor），无 POST；validate/run/gate/baseline/journal/doctor/serve/list，退出码 0/1/2
+🧪 **26 个技能资产 + 101 条语料 + 41 个可跑示例 + 150 条单测 + 8 道门禁**：语料即回归（写成真实用户会说的话）；`verify_all.py` 一条命令跑完单测/doctor/门禁/示例
+
+**实现思路（可复用要点）**：
+
+- **中文 1-gram 是真正的病根**：`tokens()` 把中文切成单字后，「解析 PDF」的「解」「析」会在任何带这两个字的技能上命中——26 个技能跑起来时 40 条语料有 8 条挂。试过纯 bigram：召回掉了（bigram 一条都不重合 → 拒答）。最终解法是 IDF 折扣 + 整词命中，而不是换分词粒度。
+
+- **IDF 折扣用「最大 idf / 3」而不是平均**：只要有一个独占词命中就该拿满分；全是大众词时 max 也很小 → 分数被压下去。「今天天气怎么样」在 26 个技能里全是 0.279 并列（chart-viz 因名字排序被选中），加 IDF 后全变 0。
+
+- **类别只认整词**：`cat in query.lower()` 会让 `ai` 命中 `explain` 里的 `ai`；改成「query 词元里整词等于 category」+ 权重 0.35→0.18。
+
+- **anchor 倍率收益递减**：`anchor_hits >= 3 → ×1.35` 会让「只是撞了 3 个常见词」的技能追平真正命中的技能；改成 `1 + min(0.35, 0.12×hits)`。
+
+- **负向用例的 forbidden 必须覆盖全部技能**：技能从 7 扩到 26 后，负向用例还只列旧 7 个，「今天天气」被新技能 chart-viz 路由走却没报错——扩技能时必须同步扩 forbidden。
+
+- **单个汉字的偶然重合不算信号**：`_overlap` 要求去重后 ≥2 个不同词元命中；否则「今天天气怎么样」会因为共享「天」字被任何技能捞走。
+
+- **`_overlap` 的分母是 query 不是 hay**：命中数多的长描述会占便宜，必须按「命中数 / 查询词元数」归一。
+
+- **`normalize_text` 必须逐行折叠保留换行**：`" ".join(text.split())` 会把多行压成一行，`min_lines` 断言就永远量不到真实行数。
+
+- **frontmatter 列表项缩进不一致**：`type: string` 缩进更深时，PyYAML 会误解析成顶层键；递归下降解析器里「内联第一个 kv + 缩进更深的续行补字段」，`cur_indent != indent → break`。
+
+- **`check_layers` 要支持相对导入**：`node.level >= 1` 的相对 import 需要解析到目标层，否则扫到 0 条包内 import 直接 FAIL。
+
+- **「不要示例」的正确解**：用户说「不要示例，要能真跑的代码」——所以没有 examples 里的玩具项目，而是把 assets 做成真实可用的技能资产（26 个 SKILL.md 可替换为自己的），tests/tools 都是真实门禁。
+
+- **数字口径门禁**：README / CHANGELOG / project.json 的数字必须与实测一致（101 条用例 / 150 条测试 / 6 份预设 / 41 个示例 / 26 个技能 / 439 个文件），改数字前先重新统计。
+
+- **`argparse` 同名参数默认值互相覆盖**：`--json`/`--preset` 写在子命令后面会被判 unrecognized → 用 common parent argparse（`parents=[common]`）挂到主 parser 与每个子 parser。
+
+- **`cls.run` 会覆盖 `TestCase.run`**：测试类里存 run_suite 结果不能叫 `run`（会 TypeError: 'RunResult' object is not callable），改叫 `result`。
+
+- **`combine()` 接收 Iterable 而不是 *args**：`combine([Verdict.PASS, Verdict.WARN])`，不是 `combine(Verdict.PASS, Verdict.WARN)`。
+
+- **`short_hash` 默认 12 位 hex**（可传 n 改长度），不是 16 位。
+
+- **`unknown_id(kind, ident)` 是两个参数**，不是单参数。
+
+- **HTML 全字段转义**：报告与看板里的动态文本一律 `html.escape`，XSS 入口一个不留。
+
+- **看板只读**：只暴露 `GET /` 与 `GET /healthz`，没有 POST 路由，可以安全暴露在内网。
 
 ## 🏆 今日精选（2026-12-25）
 
