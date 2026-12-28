@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-28 | 2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉 | [**delegatium（Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本）**](https://github.com/huzjie/delegatium) | ① ⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理） ② 📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查 ③ 🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖 ④ 🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽） ⑤ 🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度 ⑥ 🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用） ⑦ 🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放） ⑧ 🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑩ 📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据） ⑪ 🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中） ⑫ 🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行 ⑬ 🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错） ⑭ 🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合 ⑮ 💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝 (16) 🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑 (17) 🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown (18) 📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405 (19) 🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version` (20) ✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件 | ✅ 已发布 |
 | 2026-12-27 | 2026 年最后一季度，自主 Agent 拿到了越来越多「会读文件、会跑命令、会发 HTTP」的权限，而攻击也被自动化了（chicane 这类欺骗代理、omega 这类长时程自我改进 Agent）。防守方第一次面对「对手也是个不睡觉的脚本」—— 传统网关只有放行/拦截两态，拦截会让攻击者知道被发现、转去别处；而一个会自我改进的 Agent，你拦它一次它下次就绕。于是「放行到一个假目标上」的第三态成了必选项：让攻击者成功拿到假凭据，同时记下它动了哪个诱饵、走到杀伤链第几步 | [**chicanery（自主智能体欺骗防御引擎：五值裁决 + 诱饵金丝雀 + 杀伤链 + 哈希链账本）**](https://github.com/huzjie/chicanery) | ① ⚖️ **五值裁决**：`allow / decoy / throttle / block / error`，合并律 `ERROR > BLOCK > THROTTLE > DECOY > ALLOW`；`is_blocking()` 只对 block/error 返回 true —— DECOY 是「有意放行去骗」，不是拦截 ② 🧩 **五值里的 ERROR 单独成值**：求值器异常（规则写坏 / 未知条件键）不伪装成「拦截」，而是显式 ERROR —— 运维立刻能看到「策略坏了」 ③ 🔤 **信号族 `<族>_NN`**：`cred_01` / `exfil_01` / `inject_01` / `path_01` / `priv_01` / `enum_01` / `obfusc_01` / `shell_01` / `bulk_01`；`family = name.split("_")[0]`，策略按族匹配、killchain 按族归阶段、intent 按族归意图 ④ 📐 **互补概率聚合**：`1 - Π(1 - severity_i)` + ≥3 信号的 +0.05 奖励；单个 0.85→0.85、两个 0.5→0.75、三个 0.3→0.657，避免 5 个 0.3 简单相加减爆表 ⑤ 🧪 **先归一化再匹配**：NFKC → 去不可见字符 → 折叠空白 → 小写；零宽（U+200B）、全角、URL 编码变体全部命中 ⑥ 🗂️ **声明式策略表**：规则是 JSON 数据（`when` 条件键 signal_family / min_severity / min_score / event_kind / tool / target_contains，全部 AND）；换策略 = 换 JSON，检测代码不动 ⑦ 🚫 **未知条件键 → ERROR 不是静默**：拼错 `signel_family` 会让规则永不命中，所以白名单外的键直接 PolicyError → ERROR ⑧ 🧬 **杀伤链 + 意图 + 跨事件关联**：recon→weaponize→deliver→exploit→install→c2→exfil；`is_full_attack()` 判「exploit+exfil」；Correlator 按 session 累积信号，回答「这个会话在不在打完整链」 ⑨ 🪤 **诱饵 + 金丝雀**：LureBook（假 .env / 假 AWS key / 假导出 / 假端点）· FakeFS（影子文件树）· DecoyNet（假端点）· CanaryWatch（金丝雀目击账本）；token = `cnry_` + sha256 前 20 位可复算 ⑩ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑪ 🔍 **内容寻址对象库**：sha16 做 key，同内容同 key，读出即校验（被篡改抛 CH-TAMPER） ⑫ 🛡️ **守卫（guard）与策略解耦**：6 条检查器只识别不拍板；检查器异常写 `CHECKER-ERROR:<name>` 不静默 ⑬ 🚦 **6 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default ⑭ 🧰 **10 道门禁**：零依赖 / 分层单向 / 预设 / schema / 语料 / 文档 / 口径 / 管线冒烟 / CLI 冒烟 / 健康检查 ⑮ 🖥️ **只读看板 + 7 个 CLI 子命令**：GET / 与 /healthz（内部跑 doctor），POST → 405；check / replay / simulate / doctor / ledger / serve / version (16) ✅ **108 条单测 + 28 条语料 + 24 个可跑示例 + 20 篇 ADR**：语料即回归（12 攻击 + 10 正常 + 6 混淆），给规则引擎写真实句子而不是给正则写单测 (17) 🧱 **零第三方依赖**：check_deps 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不跑 pip install | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→engine→deceive+guard+telemetry→runtime→report+web→cli，evals 旁路）/ 108 条单测 / 24 个可跑示例 / 28 条语料 / 6 份策略预设 / 4 份 JSON Schema / 20 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 10 道门禁 / 103 个 py 约 4600 行、全仓 185 个文件 | ✅ 已发布 |
 | 2026-12-26 | 2026 年的 Agent 生态里，Skill（SKILL.md + frontmatter + 正文）已经成了能力的标准交付格式，但整个生态缺一个东西——发布前没人给 Skill 做回归。改一行 description 路由就可能全错，加一个技能别的技能会被抢活；这种错误不抛异常、不打日志，只在用户那里「答非所问」。Claude Code 新出的 /eval-builder 思路是对的：把历史提交当测试集，验证「规则改了，行为有没有变坏」。skillprobe 把这套思路做成第三方可用的离线评估引擎 | [**skillprobe（Agent Skill 回归评估与发布门禁引擎：把「技能会不会被选错」变成可复算的数字）**](https://github.com/huzjie/skillprobe) | ① 🎯 **确定性路由**：`route(query, skills) -> RouteResult(skill, score, reason, candidates)`；排序 `(-score, name)` 保证可复算；`MIN_SCORE=0.10` 之下拒答（拒答是正确行为，宁可不答不要答错） ② 🧮 **IDF 折扣**：`build_index` 统计词元文档频次，`idf = total/df`；`_idf_discount()` 用命中词元最大 idf 做折扣——「今天天气」里的「天」「样」在 20+ 个技能里都有，拿不到分（26 技能扩张时抓到的真实 bug） ③ 🔤 **整词命中**：技能 keywords 里长度 ≥2 的词整串出现在 query 里 → +0.30/个（上限 0.45）；中文被切成 1-gram 后，整词命中才是真正的强信号 ④ ⚖️ **anchor 收益递减**：`1 + min(0.35, 0.12 × anchor_hits)`；3 个 anchor 命中就 ×1.35 会让「撞了 3 个常见词」的技能追平真实命中 ⑤ 🚦 **四值裁决 PASS/WARN/FAIL/ERROR**：`ERROR > FAIL > WARN > PASS`；`is_blocking()` 只拦 FAIL 和 ERROR——门禁拦得越少，人越愿意遵守 ⑥ 📏 **12 种 rule kind**：must_contain / must_not_contain / regex / not_regex / min_len / max_len / one_of / not_one_of / must_start_with / must_end_with / min_lines / max_lines；未知 kind 或事实缺失 → `Finding(kind="ERROR")` 而不是静默通过 ⑦ 🔬 **规则看「事实」不看原始文本**：`collect_facts(obs)` 展开成 response_len / response_lines / routed_skill / words / empty 等；新增一种规则 = 新增一个事实，不用改求值器 ⑧ 📉 **基线回归顶 diff**：`RegressionDiff` 回答「这次比上次差了吗」（new_failures / fixed / score_delta / verdict_changed）；`allow_new_failures=false` 时出现新失败直接拒绝 ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS = 64 个 0；`verify_journal()` 逐条重算，改字段/删行/断链全抓 ⑩ 🧱 **9 层单向依赖**：contract(0)→spec(1)→fixture(2)→metrics(3)→report(4)→harness(5)→runtime(6)→evals(7)/cli(8)；`tools/check_layers.py` 在 CI 强制（支持相对导入解析） ⑪ 🚫 **零第三方依赖**：`tools/check_deps.py` 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不用 pip install ⑫ 📄 **自写 YAML frontmatter 递归下降解析器**：PyYAML 的 safe_load 会把 dict 列表项里的 type 当关键字；自己写更可靠且零依赖 ⑬ 🔍 **自检注册表**：pkgutil 扫 `g_*.py` + `__sp_group__` 属性，零组直接 ok=False（防「静默无检查」）；5 组 41 项 ⑭ 🖥️ **只读看板 + 8 个 CLI 子命令**：stdlib HTTPServer 的 `/` 与 `/healthz`（内部跑 doctor），无 POST；validate/run/gate/baseline/journal/doctor/serve/list，退出码 0/1/2 ⑮ 🧪 **26 个技能资产 + 101 条语料 + 41 个可跑示例 + 150 条单测 + 8 道门禁**：语料即回归（写成真实用户会说的话）；`verify_all.py` 一条命令跑完单测/doctor/门禁/示例 | 纯 Python 3.9+ 零第三方依赖 / 9 层单向依赖（contract→spec→fixture→metrics→report→harness→runtime→evals/cli）/ 150 条单测 / 41 个可跑示例 / 101 条语料 / 6 份配置预设 / 9 份 JSON Schema / 24 篇 ADR / 10 篇 guides + 10 篇 recipes / 26 个技能资产 / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 8 道门禁 / 引擎 3666 行、全仓 439 个文件 109 个 py 约 6300 行 | ✅ 已发布 |
 | 2026-12-25 | 2026 年的 Agent 生态里技能（Skill）正在变成可分发的一等公民：Anthropic Agent Skills 用 SKILL.md + frontmatter 描述能力、MCP 用 tools/list 暴露工具、各家平台又往上叠技能市场与技能包管理器。技能数量一过十几个，「路由」就从挑函数变成工程问题——候选怎么排、权限怎么裁、执行怎么限、审计怎么查 | [**skillmesh（智能体技能路由与能力发现引擎：七通道可解释路由 + 四值裁决 + 受限执行 + 哈希链账本）**](https://github.com/huzjie/skillmesh) | ① 🔍 **七通道可解释路由**：register 的每个技能按 trigger(1.0，命中多个 +15%) / keyword(0.55×coverage) / category(0.35) / tag(0.30) / io(0.25) / when(0.20) / negative(-0.45) 七条通道加权，总分排序 + `(-score,name)` 确定性 tie-break，每个候选都带「理由」列表 ② 🧮 **中文 1-gram 词元化**：中文逐字切 1-gram、拉丁整词小写并剔停用词；`when_not_use` 用最长公共子串 ≥ 3 做双向匹配（「语义检索」能命中「需要语义理解的检索」，单字不误触发） ③ ⚖️ **四值裁决**：ALLOW / ASK / DENY / ERROR，合并律 ERROR > DENY > ASK > ALLOW；属性缺失一律 ERROR（不当假/当真）；审批（approval）只把 ASK 升成 ALLOW，永远不能压 DENY ④ 📋 **声明式策略数据表**：规则 = permit/forbid/require_approval + 8 种条件 op（eq/ne/lt/gt/in/not_in/regex/exists，全 AND）；改策略不用改代码，换 JSON 即可；校验器会抓「规则没条件会匹配一切」「正则非法」「id 重复」 ⑤ 🧱 **列表字段语义**：`tools` 这类列表字段用 `in` 表示「任一元素命中」、`regex` 表示「任一元素匹配」，写 `tools in shell.run` 是自然表达 ⑥ 🚦 **受限执行器**：参数校验（必填+类型，bool 不算 number）→ 策略 → handler 注册表（没注册不执行）→ 超时（ThreadPoolExecutor + future.result(timeout)）→ 会话级调用预算；8 个结构化错误码（SM-UNKNOWN-SKILL / SM-BAD-ARGS / SM-DENIED / SM-ASK / SM-BUDGET / SM-NO-HANDLER / SM-TIMEOUT / SM-HANDLER-ERROR） ⑦ ⏱️ **超时后丢弃结果而非 kill 线程**：Python 杀不了线程，但保证调用方不再等；被放弃的线程记进账本便于事后查 ⑧ 🔗 **哈希链账本**：entry_hash = sha256(f"{seq}\|{ts}\|{kind}\|{subject}\|{digest}\|{verdict}\|{prev_hash}")，首条 prev_hash 为 64 个 0；`verify()` 逐条重算并比对 prev_hash 连续，改字段/删行/换序全抓 ⑨ 📦 **内容寻址**：Skill.digest = canonical_digest(body_dict())[:16]，键排序 + 紧凑分隔，dict 顺序无关、同内容同 digest；replace() 重算 digest；计算时排除 digest 自身避免循环 ⑩ 📝 **SKILL.md 零依赖解析**：自写 YAML 子集解析器（key:value、行内列表、多行列表、dict 列表项、块标量、行内注释），遇到不支持的结构直接报错不静默吞；别名 when_to_use/input/category 自动归一 ⑪ 🖥️ **只读看板 + 10 个子命令**：stdlib HTTPServer 的 `/` 状态页与 `/healthz`（坏链返回 503，全部字段 html.escape）；route/check/invoke/skills/journal/gates/doctor/serve/version；全局选项可写在子命令之后（parents + SUPPRESS） ⑫ ✅ **156 条单测 + 18 个可跑示例 + 46 条语料 + 8 道门禁**：语料即回归（30 条真实查询 + 16 条策略用例）；门禁扫到 0 条 import 直接 FAIL（沉默失效的检查器比没有更糟） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→registry→route+policy→invoke+journal→report→runtime+web→cli，evals 旁路）/ 156 条单测 / 18 个可跑示例 / 46 条语料 / 5 份配置预设 + 6 份内置预设 / 3 份 JSON Schema / 12 篇 ADR / 7 篇 guides + 4 篇 recipes / 7 个技能样例 / Docker+K8s+Helm+systemd+nginx / 3 套 GitHub Actions | ✅ 已发布 |
@@ -361,6 +362,67 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-28）
+
+### delegatium（Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本）
+
+**热点背景**：2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉。
+
+**项目定位**：这不是又一个「JWT 库」。核心论点是：委派链的「只能收紧不能放大」必须被编译成三条可逐段检查的单调约束（能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父），而不是靠调用方自觉。配套四条：一是四值结论，ASK（等人工点头）与 ERROR（策略写坏了）都不能并进 DENY；二是策略是 JSON 数据、发现是事实，换策略不动检测代码，且规则加载期就拦拼错的条件键，避免「规则永远不命中」；三是匹配前先做段级通配（* 不跨段、** 跨段），不能拿 fnmatch 把安全方向放宽；四是哈希链账本 + 内容寻址对象库，读出即校验，让「当时判了什么」可复算。
+
+仓库：[https://github.com/huzjie/delegatium](https://github.com/huzjie/delegatium)
+
+**核心能力**：
+
+⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理）
+📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查
+🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖
+🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽）
+🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度
+🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用）
+🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放）
+🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY
+🔗 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|verdict|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全
+📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据）
+🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中）
+🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行
+🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错）
+🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合
+💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝
+🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑
+🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown
+📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405
+🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version`
+✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False）
+
+**实现思路（可复用要点）**：
+
+- **衰减必须逐段可检查**：把「委派只能收紧」拆成四条单调约束（能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父），每条局部成立 ⇒ 整条链成立；验证器逐段查即可，不必做全局回溯搜索。
+
+- **签发期与验证期都查**：签发器只保证「我签的链不放大」，验证器保证「别人伪造/篡改的 JSON 也过不了」——攻击者可以直接构造凭证绕过签发器。
+
+- **两种能力写法都要认**：`read:fs:work` 与 `fs:read:work`，解析顺序是先看第一个冒号段是不是动词。只认一种写法是最常见的「配置写了但没生效」类 bug 来源。
+
+- **`*` 不跨段、`**` 跨段**：不能拿 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`）—— `read:fs:work/*` 会意外覆盖 `read:fs:work/sub/a.csv`，属于安全方向放宽。纯通配特判必须在前导 `/` 比较之前。
+
+- **ASK 与 ERROR 都不能并进 DENY**：把 ERROR 并进 DENY，运维只看到「拒绝了一堆」，永远发现不了策略写坏了；把 ASK 压成 DENY，等于把审批流程从系统里删掉。默认 verdict 是 deny（fail-closed）。
+
+- **每个 finding 都要过一遍策略表**：规则按 `kind=scope` 命中「越权」那条 finding，而不是按笼统的 `kind=request`。只构造一次 `kind=request` 上下文会让所有 deny 规则永不命中、只剩默认 deny 兜底——结论看着对，其实是错的路径。
+
+- **拼错条件键必须报错**：规则 JSON 写 `signel_family` 时，若求值器「不认识就跳过」，这条规则会永远不命中——你以为策略生效了其实是个摆设。白名单外的键在加载期直接 PolicyError。
+
+- **签名不能覆盖自己**：payload = 除 signature 外全部字段（含 meta），canonical_json 固定 sort_keys + 紧凑分隔 + 不转义中文；否则同一对象两种键顺序两个摘要会把「同一凭证」判成「被改过」。
+
+- **时间从参数注入**：validator 与 authorize 都接受 `now`（ISO8601），不读系统时钟——可测试、可回放、审计时能复算「当时判了什么」。
+
+- **哈希链账本的边界**：改字段/删条目/断链全抓；但改首条（GENESIS 锚点）只断锚点、不解后续链接——整链可信需同时校验锚点来源（写进 ADR-0015）。
+
+- **内容寻址对象库读出即校验**：账本里存 digest、证据放对象库，sha16 做 key，读出时重新算 digest，被篡改抛 ObjectTampered，绝不静默返回错数据。
+
+- **语料即回归（抓到的真实问题）**：`A01`（actor 换了人）原本期望 deny 实际 allow——作用域只校验能力不看人；这条语料把「混淆代理」单独拆成独立检测模块，而不是硬塞进作用域判断。
+
+- **灰度上线**：audit-only 预设一条 `any: true → allow` 规则，全部放行只记录；跑几天看 deny/ask 分布再切 standard → strict。先审计后处置。
 
 ## 🏆 今日精选（2026-12-27）
 
