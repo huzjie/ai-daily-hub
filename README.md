@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-29 | 2026 年多模型应用从「一个模型跑到底」变成「一个请求要按成本、延迟、能力、合规挑模型，还要在 429/5xx/超时里活下来」。背后要解决三件事：按特征把请求路由到对的模型（而不是靠调用方 if 链）、上游不稳时的降级与熔断、以及每一分 token 成本的可复算账单 | [**modelferry（多模型路由与降级网关：可解释路由 / 熔断 / Decimal 预算账本 / 哈希链审计）**](https://github.com/huzjie/modelferry) | ① 🧭 **可解释路由**：特征（确定性，不发 LLM 调用）→ JSON 策略（首条命中）→ 候选过滤 → 打分（cheapest/quality/latency/balanced/long_context）→ 决策，reasons 里带规则 id 与候选分 ② 📜 **策略是数据，不是代码**：`configs/presets/<name>.json` 是唯一策略来源，换策略=换文件名；`when` 条件键白名单（17 个），拼错加载期直接 ConfigError ③ 🚫 **deny/ask 先判，hint 不能绕过**：`hint_in` 命中 deny/ask 规则时，带 model_hint 的请求照样被拦下（安全判定先于便捷路径） ④ 🎯 **稳定打分**：五种 order 的权重表 + 显式 preference 加分 + 同分按模型名升序，同一请求两次跑出同一模型 ⑤ ⛔ **熔断器（per model）**：closed → open → half_open，阈值/冷却可配；时钟从参数注入（`now` 秒），不读系统时钟，可回放 ⑥ 💸 **Decimal 计价**：全程 Decimal、精度 1e-6 美元；未知模型返回 None 不是 0；缓存 token 是 prompt 子集，按 cached_per_m 单独计价 ⑦ 🏦 **预算账本**：reserve（预扣）→ commit（实扣）→ release（释放），三层额度 max_cost_usd / max_tokens / max_requests，超限抛 BudgetExceeded ⑧ 🔗 **哈希链审计**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|cost\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 ⑨ ♻️ **幂等缓存**：key = sha256(idempotency_key + canonical(request))，同 key 不同请求不串号；失败不缓存（不被一次抖动永久毒化） ⑩ 🧬 **前缀缓存识别**：把稳定 system prompt 归一化成指纹，给出可计入 cached_tokens 的 token 数 ⑪ 🔁 **降级 + 对冲**：沿候选序列最多试 max_attempts 个；hedged request 晚发（hedge_after_ms）、有上限（max_hedges）、有硬顶（max_total_ms） ⑫ 🌐 **OpenAI 兼容适配器**：`OpenAICompatProvider` 打 /chat/completions，失败必抛 ProviderError（不吞成空字符串），由网关捕获并降级 ⑬ 🚦 **四值裁决**：allow/ask/deny/error，合并律 ERROR>DENY>ASK>ALLOW，is_fail_closed(ask)=True；HTTP 层 allow→200、deny/ask→402 ⑭ 🧪 **质量防线**：133 条单测 + 22 项 doctor（7 组）+ 10 道门禁（deps/layers/presets/schema/corpus/docs/claims/pipeline/cli/healthcheck）+ 52 个可跑示例 ⑮ 🛠️ **CLI 8 个子命令**：route / chat / simulate / doctor / catalog / report / serve / version | 纯 Python 3.9+ 零第三方依赖 / 12 层单向依赖（contract→providers→router+breaker+budget→canon+hedger→runtime→report+httpapi+sdk+ops→cli，evals 旁路）/ 133 条单测 / 52 个可跑示例 / 38 条语料（3 文件）/ 10 份策略预设 + 9 个模型的 catalog / 5 份 JSON Schema / 26 篇 ADR / 24 篇 guides + 8 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions / 10 道门禁 / 47 个 py 模块 | ✅ 已发布 |
 | 2026-12-28 | 2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉 | [**delegatium（Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本）**](https://github.com/huzjie/delegatium) | ① ⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理） ② 📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查 ③ 🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖 ④ 🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽） ⑤ 🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度 ⑥ 🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用） ⑦ 🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放） ⑧ 🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑩ 📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据） ⑪ 🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中） ⑫ 🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行 ⑬ 🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错） ⑭ 🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合 ⑮ 💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝 (16) 🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑 (17) 🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown (18) 📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405 (19) 🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version` (20) ✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件 | ✅ 已发布 |
 | 2026-12-27 | 2026 年最后一季度，自主 Agent 拿到了越来越多「会读文件、会跑命令、会发 HTTP」的权限，而攻击也被自动化了（chicane 这类欺骗代理、omega 这类长时程自我改进 Agent）。防守方第一次面对「对手也是个不睡觉的脚本」—— 传统网关只有放行/拦截两态，拦截会让攻击者知道被发现、转去别处；而一个会自我改进的 Agent，你拦它一次它下次就绕。于是「放行到一个假目标上」的第三态成了必选项：让攻击者成功拿到假凭据，同时记下它动了哪个诱饵、走到杀伤链第几步 | [**chicanery（自主智能体欺骗防御引擎：五值裁决 + 诱饵金丝雀 + 杀伤链 + 哈希链账本）**](https://github.com/huzjie/chicanery) | ① ⚖️ **五值裁决**：`allow / decoy / throttle / block / error`，合并律 `ERROR > BLOCK > THROTTLE > DECOY > ALLOW`；`is_blocking()` 只对 block/error 返回 true —— DECOY 是「有意放行去骗」，不是拦截 ② 🧩 **五值里的 ERROR 单独成值**：求值器异常（规则写坏 / 未知条件键）不伪装成「拦截」，而是显式 ERROR —— 运维立刻能看到「策略坏了」 ③ 🔤 **信号族 `<族>_NN`**：`cred_01` / `exfil_01` / `inject_01` / `path_01` / `priv_01` / `enum_01` / `obfusc_01` / `shell_01` / `bulk_01`；`family = name.split("_")[0]`，策略按族匹配、killchain 按族归阶段、intent 按族归意图 ④ 📐 **互补概率聚合**：`1 - Π(1 - severity_i)` + ≥3 信号的 +0.05 奖励；单个 0.85→0.85、两个 0.5→0.75、三个 0.3→0.657，避免 5 个 0.3 简单相加减爆表 ⑤ 🧪 **先归一化再匹配**：NFKC → 去不可见字符 → 折叠空白 → 小写；零宽（U+200B）、全角、URL 编码变体全部命中 ⑥ 🗂️ **声明式策略表**：规则是 JSON 数据（`when` 条件键 signal_family / min_severity / min_score / event_kind / tool / target_contains，全部 AND）；换策略 = 换 JSON，检测代码不动 ⑦ 🚫 **未知条件键 → ERROR 不是静默**：拼错 `signel_family` 会让规则永不命中，所以白名单外的键直接 PolicyError → ERROR ⑧ 🧬 **杀伤链 + 意图 + 跨事件关联**：recon→weaponize→deliver→exploit→install→c2→exfil；`is_full_attack()` 判「exploit+exfil」；Correlator 按 session 累积信号，回答「这个会话在不在打完整链」 ⑨ 🪤 **诱饵 + 金丝雀**：LureBook（假 .env / 假 AWS key / 假导出 / 假端点）· FakeFS（影子文件树）· DecoyNet（假端点）· CanaryWatch（金丝雀目击账本）；token = `cnry_` + sha256 前 20 位可复算 ⑩ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑪ 🔍 **内容寻址对象库**：sha16 做 key，同内容同 key，读出即校验（被篡改抛 CH-TAMPER） ⑫ 🛡️ **守卫（guard）与策略解耦**：6 条检查器只识别不拍板；检查器异常写 `CHECKER-ERROR:<name>` 不静默 ⑬ 🚦 **6 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default ⑭ 🧰 **10 道门禁**：零依赖 / 分层单向 / 预设 / schema / 语料 / 文档 / 口径 / 管线冒烟 / CLI 冒烟 / 健康检查 ⑮ 🖥️ **只读看板 + 7 个 CLI 子命令**：GET / 与 /healthz（内部跑 doctor），POST → 405；check / replay / simulate / doctor / ledger / serve / version (16) ✅ **108 条单测 + 28 条语料 + 24 个可跑示例 + 20 篇 ADR**：语料即回归（12 攻击 + 10 正常 + 6 混淆），给规则引擎写真实句子而不是给正则写单测 (17) 🧱 **零第三方依赖**：check_deps 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不跑 pip install | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→engine→deceive+guard+telemetry→runtime→report+web→cli，evals 旁路）/ 108 条单测 / 24 个可跑示例 / 28 条语料 / 6 份策略预设 / 4 份 JSON Schema / 20 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 10 道门禁 / 103 个 py 约 4600 行、全仓 185 个文件 | ✅ 已发布 |
 | 2026-12-26 | 2026 年的 Agent 生态里，Skill（SKILL.md + frontmatter + 正文）已经成了能力的标准交付格式，但整个生态缺一个东西——发布前没人给 Skill 做回归。改一行 description 路由就可能全错，加一个技能别的技能会被抢活；这种错误不抛异常、不打日志，只在用户那里「答非所问」。Claude Code 新出的 /eval-builder 思路是对的：把历史提交当测试集，验证「规则改了，行为有没有变坏」。skillprobe 把这套思路做成第三方可用的离线评估引擎 | [**skillprobe（Agent Skill 回归评估与发布门禁引擎：把「技能会不会被选错」变成可复算的数字）**](https://github.com/huzjie/skillprobe) | ① 🎯 **确定性路由**：`route(query, skills) -> RouteResult(skill, score, reason, candidates)`；排序 `(-score, name)` 保证可复算；`MIN_SCORE=0.10` 之下拒答（拒答是正确行为，宁可不答不要答错） ② 🧮 **IDF 折扣**：`build_index` 统计词元文档频次，`idf = total/df`；`_idf_discount()` 用命中词元最大 idf 做折扣——「今天天气」里的「天」「样」在 20+ 个技能里都有，拿不到分（26 技能扩张时抓到的真实 bug） ③ 🔤 **整词命中**：技能 keywords 里长度 ≥2 的词整串出现在 query 里 → +0.30/个（上限 0.45）；中文被切成 1-gram 后，整词命中才是真正的强信号 ④ ⚖️ **anchor 收益递减**：`1 + min(0.35, 0.12 × anchor_hits)`；3 个 anchor 命中就 ×1.35 会让「撞了 3 个常见词」的技能追平真实命中 ⑤ 🚦 **四值裁决 PASS/WARN/FAIL/ERROR**：`ERROR > FAIL > WARN > PASS`；`is_blocking()` 只拦 FAIL 和 ERROR——门禁拦得越少，人越愿意遵守 ⑥ 📏 **12 种 rule kind**：must_contain / must_not_contain / regex / not_regex / min_len / max_len / one_of / not_one_of / must_start_with / must_end_with / min_lines / max_lines；未知 kind 或事实缺失 → `Finding(kind="ERROR")` 而不是静默通过 ⑦ 🔬 **规则看「事实」不看原始文本**：`collect_facts(obs)` 展开成 response_len / response_lines / routed_skill / words / empty 等；新增一种规则 = 新增一个事实，不用改求值器 ⑧ 📉 **基线回归顶 diff**：`RegressionDiff` 回答「这次比上次差了吗」（new_failures / fixed / score_delta / verdict_changed）；`allow_new_failures=false` 时出现新失败直接拒绝 ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS = 64 个 0；`verify_journal()` 逐条重算，改字段/删行/断链全抓 ⑩ 🧱 **9 层单向依赖**：contract(0)→spec(1)→fixture(2)→metrics(3)→report(4)→harness(5)→runtime(6)→evals(7)/cli(8)；`tools/check_layers.py` 在 CI 强制（支持相对导入解析） ⑪ 🚫 **零第三方依赖**：`tools/check_deps.py` 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不用 pip install ⑫ 📄 **自写 YAML frontmatter 递归下降解析器**：PyYAML 的 safe_load 会把 dict 列表项里的 type 当关键字；自己写更可靠且零依赖 ⑬ 🔍 **自检注册表**：pkgutil 扫 `g_*.py` + `__sp_group__` 属性，零组直接 ok=False（防「静默无检查」）；5 组 41 项 ⑭ 🖥️ **只读看板 + 8 个 CLI 子命令**：stdlib HTTPServer 的 `/` 与 `/healthz`（内部跑 doctor），无 POST；validate/run/gate/baseline/journal/doctor/serve/list，退出码 0/1/2 ⑮ 🧪 **26 个技能资产 + 101 条语料 + 41 个可跑示例 + 150 条单测 + 8 道门禁**：语料即回归（写成真实用户会说的话）；`verify_all.py` 一条命令跑完单测/doctor/门禁/示例 | 纯 Python 3.9+ 零第三方依赖 / 9 层单向依赖（contract→spec→fixture→metrics→report→harness→runtime→evals/cli）/ 150 条单测 / 41 个可跑示例 / 101 条语料 / 6 份配置预设 / 9 份 JSON Schema / 24 篇 ADR / 10 篇 guides + 10 篇 recipes / 26 个技能资产 / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 8 道门禁 / 引擎 3666 行、全仓 439 个文件 109 个 py 约 6300 行 | ✅ 已发布 |
@@ -362,6 +363,60 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-29）
+
+### modelferry（多模型路由与降级网关：可解释路由 / 熔断 / Decimal 预算账本 / 哈希链审计）
+
+**热点背景**：2026 年多模型应用从「一个模型跑到底」变成「一个请求要按成本、延迟、能力、合规挑模型，还要在 429/5xx/超时里活下来」。背后要解决三件事：按特征把请求路由到对的模型（而不是靠调用方 if 链）、上游不稳时的降级与熔断、以及每一分 token 成本的可复算账单。
+
+**项目定位**：这是「多模型路由网关」的参考实现，核心论点有三：一是路由策略是 JSON 数据、规则首条命中，换策略不改一行代码，且拼错的条件键在加载期直接报错（不让规则永不命中当摆设）；二是安全判定先于便捷路径——deny/ask 在 model_hint 直通之前判，带 hint 的请求也绕不过 deny；三是每一笔账都可复算——全程 Decimal 计价、预扣→实扣→释放的预算账本、哈希链审计日志，同一请求两次跑出同一结果（打分稳定 tie-break、时钟参数注入）。
+
+仓库：[https://github.com/huzjie/modelferry](https://github.com/huzjie/modelferry)
+
+**核心能力**：
+
+🧭 **可解释路由**：特征（确定性，不发 LLM 调用）→ JSON 策略（首条命中）→ 候选过滤 → 打分（cheapest/quality/latency/balanced/long_context）→ 决策，reasons 里带规则 id 与候选分
+📜 **策略是数据，不是代码**：`configs/presets/<name>.json` 是唯一策略来源，换策略=换文件名；`when` 条件键白名单（17 个），拼错加载期直接 ConfigError
+🚫 **deny/ask 先判，hint 不能绕过**：`hint_in` 命中 deny/ask 规则时，带 model_hint 的请求照样被拦下（安全判定先于便捷路径）
+🎯 **稳定打分**：五种 order 的权重表 + 显式 preference 加分 + 同分按模型名升序，同一请求两次跑出同一模型
+⛔ **熔断器（per model）**：closed → open → half_open，阈值/冷却可配；时钟从参数注入（`now` 秒），不读系统时钟，可回放
+💸 **Decimal 计价**：全程 Decimal、精度 1e-6 美元；未知模型返回 None 不是 0；缓存 token 是 prompt 子集，按 cached_per_m 单独计价
+🏦 **预算账本**：reserve（预扣）→ commit（实扣）→ release（释放），三层额度 max_cost_usd / max_tokens / max_requests，超限抛 BudgetExceeded
+🔗 **哈希链审计**：`entry_hash=sha256(seq|ts|kind|subject|digest|tokens|cost|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓
+♻️ **幂等缓存**：key = sha256(idempotency_key + canonical(request))，同 key 不同请求不串号；失败不缓存（不被一次抖动永久毒化）
+🧬 **前缀缓存识别**：把稳定 system prompt 归一化成指纹，给出可计入 cached_tokens 的 token 数
+🔁 **降级 + 对冲**：沿候选序列最多试 max_attempts 个；hedged request 晚发（hedge_after_ms）、有上限（max_hedges）、有硬顶（max_total_ms）
+🌐 **OpenAI 兼容适配器**：`OpenAICompatProvider` 打 /chat/completions，失败必抛 ProviderError（不吞成空字符串），由网关捕获并降级
+🚦 **四值裁决**：allow/ask/deny/error，合并律 ERROR>DENY>ASK>ALLOW，is_fail_closed(ask)=True；HTTP 层 allow→200、deny/ask→402
+🧪 **质量防线**：133 条单测 + 22 项 doctor（7 组）+ 10 道门禁（deps/layers/presets/schema/corpus/docs/claims/pipeline/cli/healthcheck）+ 52 个可跑示例
+🛠️ **CLI 8 个子命令**：route / chat / simulate / doctor / catalog / report / serve / version
+
+**实现思路（可复用要点）**：
+
+- **策略是数据 + 首条命中**：规则按顺序首条命中（first-match），顺序即优先级，解释性直接来自「哪条规则命中了」（reasons 里有 rule=code order=balanced）；「无规则命中」走 default_order + default_action 而不是报错。
+
+- **拼错的条件键必须加载期报错**：求值器「不认识就跳过」会让整条规则永不命中——你以为策略生效了其实是摆设。`CONDITION_KEYS` 白名单在 parse 阶段直接 ConfigError。
+
+- **deny/ask 先于 hint 直通**：实测中带 model_hint=gpt-4o 的请求绕过了 deny 规则（hint 直通写在 action 判定之前）。修法是先判 action 再走 hint——安全判定永远先于便捷路径。
+
+- **打分要有稳定 tie-break**：分数降序、同分按模型名升序；缺省 quality/latency 会让模型并列，要区分就填表。否则同一请求两次跑出不同模型，预算与幂等都被打破。
+
+- **特征提取必须确定性**：用 LLM 判断该用哪个模型会把不可预测性与额外成本引入路由本身；中文 0.62 token/字、ASCII 4 字符/token，用关键词+正则判代码/推理/结构化/长上下文。
+
+- **计价一律 Decimal**：`0.1+0.2 != 0.3` 在账本里会累积成「差一分钱」；未知模型返回 None 而不是 0（「免费」与「不知道」是两回事）；缓存 token 是 prompt 的子集。
+
+- **预算预扣→实扣→释放**：「先花后查」在并发下会超支；reserve 在调上游前先占额度，超了直接 BudgetExceeded，失败路径 release。
+
+- **熔断器时钟参数注入**：`now` 秒从参数传入，不读 time.time()——单测不用 sleep，回放能复算「当时熔断了吗」。
+
+- **幂等键带上请求摘要**：只按 idempotency_key 做 key 会「同 key 不同请求」串号（客户拿到上一单答案）；key=sha256(key+canonical(request))，失败不缓存。
+
+- **标准库不假装真并发**：对冲用协作式模型（HedgedPlan 是纯数据、should_hedge 是纯函数），晚发+有上限；真并发留给接入方。
+
+- **检查器沉默失效比没有更糟**：check_layers 扫到 0 条 import 必须 FAIL；check_claims 的每个声称数字都被实测复核；doctor 注册表零组即 ok=False。
+
+- **文档口径门禁**：`scripts/bump_claims.py` 写实测数字进 docs/claims.json，`tools/check_claims.py` 复核——改完代码忘 bump 就红（数字必须在全部测试补完后重新统计再定稿）。
 
 ## 🏆 今日精选（2026-12-28）
 
