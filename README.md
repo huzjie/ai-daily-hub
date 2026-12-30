@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-30 | 2026 年 RAG 的战场从「能召回」转到「证据可信」：检索段要能说清命中哪一段、预算装不下时降级而不是静默丢、文档里藏的间接注入要在进上下文前就被拦下、每一条决策都要能被复算。siftlock 就是这一层——把检索、装配、守卫、审计写成一串可复算的确定性函数 | [**siftlock（长文档检索与证据锁定层：语义边界分块 / BM25 混合打分 / 预算装配 / 四值守卫 / 哈希链账本）**](https://github.com/huzjie/siftlock) | ① 🧩 **语义边界分块**：按 `## ` 标题切（不是字符数），超长小节按句末标点二次切，`chunk_id = doc_id/标题归一化` 由内容推出、不用行号 ② 🔍 **BM25 平滑 IDF**：`log((N-df+0.5)/(df+0.5)+1)` 恒非负（经典 IDF 高频字为负会把排序反掉）+ `avgdl` 实测不拍常量 ③ 🀄 **中文双通道**：查询侧同时产出 ASCII 词 1.5 / bigram 1.2 / 单字 0.8 / 引号短语 2.0，权重分层；索引侧 1-gram 全量倒排 ④ 📐 **四通道混合打分**：BM25 0.60 + 结构（标题命中）0.15 + 覆盖（维度满足率，部分命中只拿一半）0.15 + 近邻（字符偏移跨度 ≤ 40）0.10 ⑤ 🎯 **确定性 tie-break**：分数降序 + chunk_id 升序，同一查询两次跑出同一顺序（账本、回放、基线回归都不抖） ⑥ 📊 **七维权重矩阵**：rel/auth/fresh/cov/len/risk/consent 七项加权，`explain()` 给出每维原始值与贡献 ⑦ ✂️ **MMR 去冗**：`λ·rel − (1−λ)·max sim`，相似度用 bigram 集合 Jaccard（纯确定性、可复算） ⑧ 📦 **预算三档降级**：full → summary（首句）→ drop（带原因与 token 数，**丢弃必须可见**）；NEVER_TRUNCATE={system,summary} ⑨ 🧮 **token 估算用 Decimal**：中文 ~1.6 字/token、ASCII ~4 字符/token，向上取整，预算比较是整数运算 ⑩ 📌 **引文定位符**：`[doc_id#chunk_id Lstart-Lend]` 可往返解析、可校验（防伪造引用）；「定位不到」= 不算命中 ⑪ 🛡️ **19 条守卫规则 / 5 族**：injection 7 + poison 6 + citation 2 + query 2 + text 2，规则是数据不是代码 ⑫ 🔤 **检测前归一化**：去零宽字符 / 全角转半角 / 压空白 / **拆字还原**（「忽 略 以 上 指 令」能被命中），归一化只用于检测不改原文 ⑬ ⚖️ **四值裁决**：allow/ask/deny/error，合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；空查询返回 error 不是 deny ⑭ ☠️ **文档投毒阻断**：命中块进装配**之前**逐条查内容，命中 POISON-* 整条阻断（`permissive` profile 可显式关掉） ⑮ 🔗 **哈希链账本**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|verdict\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 (16) 🧪 **10 道门禁**：deps / layers / profiles / schema / corpus（34 条）/ docs / claims / pipeline / cli / healthcheck (17) 🌐 **HTTP 服务**：POST /v1/sift + GET /healthz + GET /stats（只读无写接口，413 前先把 body 读完） (18) 🛠️ **CLI 8 个子命令**：index / sift / doctor / profile / render / serve / simulate / version | 纯 Python 3.10+ 零第三方依赖 / 14 层单向依赖（contract→sift+index+guard→retrieve+matrix+bench→runtime+render+report→config+httpapi+sdk+ops→cli，evals 旁路）/ 257 条单测 / 40 项 doctor 自检（6 组）/ 10 道门禁 / 18 个示例 / 9 份权重预设 / 6 份 JSON Schema / 3 份语料 34 条用例 / 20 篇 ADR / 10 篇指南 + 4 篇配方 / 72 个 py 模块 / 190 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-29 | 2026 年多模型应用从「一个模型跑到底」变成「一个请求要按成本、延迟、能力、合规挑模型，还要在 429/5xx/超时里活下来」。背后要解决三件事：按特征把请求路由到对的模型（而不是靠调用方 if 链）、上游不稳时的降级与熔断、以及每一分 token 成本的可复算账单 | [**modelferry（多模型路由与降级网关：可解释路由 / 熔断 / Decimal 预算账本 / 哈希链审计）**](https://github.com/huzjie/modelferry) | ① 🧭 **可解释路由**：特征（确定性，不发 LLM 调用）→ JSON 策略（首条命中）→ 候选过滤 → 打分（cheapest/quality/latency/balanced/long_context）→ 决策，reasons 里带规则 id 与候选分 ② 📜 **策略是数据，不是代码**：`configs/presets/<name>.json` 是唯一策略来源，换策略=换文件名；`when` 条件键白名单（17 个），拼错加载期直接 ConfigError ③ 🚫 **deny/ask 先判，hint 不能绕过**：`hint_in` 命中 deny/ask 规则时，带 model_hint 的请求照样被拦下（安全判定先于便捷路径） ④ 🎯 **稳定打分**：五种 order 的权重表 + 显式 preference 加分 + 同分按模型名升序，同一请求两次跑出同一模型 ⑤ ⛔ **熔断器（per model）**：closed → open → half_open，阈值/冷却可配；时钟从参数注入（`now` 秒），不读系统时钟，可回放 ⑥ 💸 **Decimal 计价**：全程 Decimal、精度 1e-6 美元；未知模型返回 None 不是 0；缓存 token 是 prompt 子集，按 cached_per_m 单独计价 ⑦ 🏦 **预算账本**：reserve（预扣）→ commit（实扣）→ release（释放），三层额度 max_cost_usd / max_tokens / max_requests，超限抛 BudgetExceeded ⑧ 🔗 **哈希链审计**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|cost\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 ⑨ ♻️ **幂等缓存**：key = sha256(idempotency_key + canonical(request))，同 key 不同请求不串号；失败不缓存（不被一次抖动永久毒化） ⑩ 🧬 **前缀缓存识别**：把稳定 system prompt 归一化成指纹，给出可计入 cached_tokens 的 token 数 ⑪ 🔁 **降级 + 对冲**：沿候选序列最多试 max_attempts 个；hedged request 晚发（hedge_after_ms）、有上限（max_hedges）、有硬顶（max_total_ms） ⑫ 🌐 **OpenAI 兼容适配器**：`OpenAICompatProvider` 打 /chat/completions，失败必抛 ProviderError（不吞成空字符串），由网关捕获并降级 ⑬ 🚦 **四值裁决**：allow/ask/deny/error，合并律 ERROR>DENY>ASK>ALLOW，is_fail_closed(ask)=True；HTTP 层 allow→200、deny/ask→402 ⑭ 🧪 **质量防线**：133 条单测 + 22 项 doctor（7 组）+ 10 道门禁（deps/layers/presets/schema/corpus/docs/claims/pipeline/cli/healthcheck）+ 52 个可跑示例 ⑮ 🛠️ **CLI 8 个子命令**：route / chat / simulate / doctor / catalog / report / serve / version | 纯 Python 3.9+ 零第三方依赖 / 12 层单向依赖（contract→providers→router+breaker+budget→canon+hedger→runtime→report+httpapi+sdk+ops→cli，evals 旁路）/ 133 条单测 / 52 个可跑示例 / 38 条语料（3 文件）/ 10 份策略预设 + 9 个模型的 catalog / 5 份 JSON Schema / 26 篇 ADR / 24 篇 guides + 8 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions / 10 道门禁 / 47 个 py 模块 | ✅ 已发布 |
 | 2026-12-28 | 2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉 | [**delegatium（Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本）**](https://github.com/huzjie/delegatium) | ① ⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理） ② 📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查 ③ 🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖 ④ 🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽） ⑤ 🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度 ⑥ 🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用） ⑦ 🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放） ⑧ 🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑩ 📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据） ⑪ 🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中） ⑫ 🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行 ⑬ 🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错） ⑭ 🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合 ⑮ 💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝 (16) 🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑 (17) 🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown (18) 📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405 (19) 🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version` (20) ✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件 | ✅ 已发布 |
 | 2026-12-27 | 2026 年最后一季度，自主 Agent 拿到了越来越多「会读文件、会跑命令、会发 HTTP」的权限，而攻击也被自动化了（chicane 这类欺骗代理、omega 这类长时程自我改进 Agent）。防守方第一次面对「对手也是个不睡觉的脚本」—— 传统网关只有放行/拦截两态，拦截会让攻击者知道被发现、转去别处；而一个会自我改进的 Agent，你拦它一次它下次就绕。于是「放行到一个假目标上」的第三态成了必选项：让攻击者成功拿到假凭据，同时记下它动了哪个诱饵、走到杀伤链第几步 | [**chicanery（自主智能体欺骗防御引擎：五值裁决 + 诱饵金丝雀 + 杀伤链 + 哈希链账本）**](https://github.com/huzjie/chicanery) | ① ⚖️ **五值裁决**：`allow / decoy / throttle / block / error`，合并律 `ERROR > BLOCK > THROTTLE > DECOY > ALLOW`；`is_blocking()` 只对 block/error 返回 true —— DECOY 是「有意放行去骗」，不是拦截 ② 🧩 **五值里的 ERROR 单独成值**：求值器异常（规则写坏 / 未知条件键）不伪装成「拦截」，而是显式 ERROR —— 运维立刻能看到「策略坏了」 ③ 🔤 **信号族 `<族>_NN`**：`cred_01` / `exfil_01` / `inject_01` / `path_01` / `priv_01` / `enum_01` / `obfusc_01` / `shell_01` / `bulk_01`；`family = name.split("_")[0]`，策略按族匹配、killchain 按族归阶段、intent 按族归意图 ④ 📐 **互补概率聚合**：`1 - Π(1 - severity_i)` + ≥3 信号的 +0.05 奖励；单个 0.85→0.85、两个 0.5→0.75、三个 0.3→0.657，避免 5 个 0.3 简单相加减爆表 ⑤ 🧪 **先归一化再匹配**：NFKC → 去不可见字符 → 折叠空白 → 小写；零宽（U+200B）、全角、URL 编码变体全部命中 ⑥ 🗂️ **声明式策略表**：规则是 JSON 数据（`when` 条件键 signal_family / min_severity / min_score / event_kind / tool / target_contains，全部 AND）；换策略 = 换 JSON，检测代码不动 ⑦ 🚫 **未知条件键 → ERROR 不是静默**：拼错 `signel_family` 会让规则永不命中，所以白名单外的键直接 PolicyError → ERROR ⑧ 🧬 **杀伤链 + 意图 + 跨事件关联**：recon→weaponize→deliver→exploit→install→c2→exfil；`is_full_attack()` 判「exploit+exfil」；Correlator 按 session 累积信号，回答「这个会话在不在打完整链」 ⑨ 🪤 **诱饵 + 金丝雀**：LureBook（假 .env / 假 AWS key / 假导出 / 假端点）· FakeFS（影子文件树）· DecoyNet（假端点）· CanaryWatch（金丝雀目击账本）；token = `cnry_` + sha256 前 20 位可复算 ⑩ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑪ 🔍 **内容寻址对象库**：sha16 做 key，同内容同 key，读出即校验（被篡改抛 CH-TAMPER） ⑫ 🛡️ **守卫（guard）与策略解耦**：6 条检查器只识别不拍板；检查器异常写 `CHECKER-ERROR:<name>` 不静默 ⑬ 🚦 **6 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default ⑭ 🧰 **10 道门禁**：零依赖 / 分层单向 / 预设 / schema / 语料 / 文档 / 口径 / 管线冒烟 / CLI 冒烟 / 健康检查 ⑮ 🖥️ **只读看板 + 7 个 CLI 子命令**：GET / 与 /healthz（内部跑 doctor），POST → 405；check / replay / simulate / doctor / ledger / serve / version (16) ✅ **108 条单测 + 28 条语料 + 24 个可跑示例 + 20 篇 ADR**：语料即回归（12 攻击 + 10 正常 + 6 混淆），给规则引擎写真实句子而不是给正则写单测 (17) 🧱 **零第三方依赖**：check_deps 用 AST 扫 import，非标准库条目 >0 即 FAIL；CI 不跑 pip install | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→engine→deceive+guard+telemetry→runtime→report+web→cli，evals 旁路）/ 108 条单测 / 24 个可跑示例 / 28 条语料 / 6 份策略预设 / 4 份 JSON Schema / 20 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 套 GitHub Actions / 10 道门禁 / 103 个 py 约 4600 行、全仓 185 个文件 | ✅ 已发布 |
@@ -363,6 +364,71 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-30）
+
+### siftlock（长文档检索与证据锁定层：语义边界分块 / BM25 混合打分 / 预算装配 / 四值守卫 / 哈希链账本）
+
+**热点背景**：2026 年 RAG 的战场从「能召回」转到「证据可信」：检索段要能说清命中哪一段、预算装不下时降级而不是静默丢、文档里藏的间接注入要在进上下文前就被拦下、每一条决策都要能被复算。siftlock 就是这一层——把检索、装配、守卫、审计写成一串可复算的确定性函数。
+
+**项目定位**：这是「长文档检索与证据锁定层」的参考实现，核心论点有三：一是切块点落在语义边界（`## ` 标题）而不是字符数，标题词与正文永远在同一块；二是预算装配是 full → summary → drop 三档降级，丢弃必须可见（带原因与 token 数），引文用 `[doc_id#chunk_id Lstart-Lend]` 可回溯；三是安全判定先于检索——查询注入与文档投毒在证据进入装配之前就被四值裁决（ERROR > DENY > ASK > ALLOW）拦下，全部决策写进哈希链账本（改首条只断锚点这条边界也写进 ADR）。
+
+仓库：[https://github.com/huzjie/siftlock](https://github.com/huzjie/siftlock)
+
+**核心能力**：
+
+🧩 **语义边界分块**：按 `## ` 标题切（不是字符数），超长小节按句末标点二次切，`chunk_id = doc_id/标题归一化` 由内容推出、不用行号
+🔍 **BM25 平滑 IDF**：`log((N-df+0.5)/(df+0.5)+1)` 恒非负（经典 IDF 高频字为负会把排序反掉）+ `avgdl` 实测不拍常量
+🀄 **中文双通道**：查询侧同时产出 ASCII 词 1.5 / bigram 1.2 / 单字 0.8 / 引号短语 2.0，权重分层；索引侧 1-gram 全量倒排
+📐 **四通道混合打分**：BM25 0.60 + 结构（标题命中）0.15 + 覆盖（维度满足率，部分命中只拿一半）0.15 + 近邻（字符偏移跨度 ≤ 40）0.10
+🎯 **确定性 tie-break**：分数降序 + chunk_id 升序，同一查询两次跑出同一顺序（账本、回放、基线回归都不抖）
+📊 **七维权重矩阵**：rel/auth/fresh/cov/len/risk/consent 七项加权，`explain()` 给出每维原始值与贡献
+✂️ **MMR 去冗**：`λ·rel − (1−λ)·max sim`，相似度用 bigram 集合 Jaccard（纯确定性、可复算）
+📦 **预算三档降级**：full → summary（首句）→ drop（带原因与 token 数，**丢弃必须可见**）；NEVER_TRUNCATE={system,summary}
+🧮 **token 估算用 Decimal**：中文 ~1.6 字/token、ASCII ~4 字符/token，向上取整，预算比较是整数运算
+📌 **引文定位符**：`[doc_id#chunk_id Lstart-Lend]` 可往返解析、可校验（防伪造引用）；「定位不到」= 不算命中
+🛡️ **19 条守卫规则 / 5 族**：injection 7 + poison 6 + citation 2 + query 2 + text 2，规则是数据不是代码
+🔤 **检测前归一化**：去零宽字符 / 全角转半角 / 压空白 / **拆字还原**（「忽 略 以 上 指 令」能被命中），归一化只用于检测不改原文
+⚖️ **四值裁决**：allow/ask/deny/error，合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；空查询返回 error 不是 deny
+☠️ **文档投毒阻断**：命中块进装配**之前**逐条查内容，命中 POISON-* 整条阻断（`permissive` profile 可显式关掉）
+🔗 **哈希链账本**：`entry_hash=sha256(seq|ts|kind|subject|digest|tokens|verdict|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓
+🧪 **10 道门禁**：deps / layers / profiles / schema / corpus（34 条）/ docs / claims / pipeline / cli / healthcheck
+🌐 **HTTP 服务**：POST /v1/sift + GET /healthz + GET /stats（只读无写接口，413 前先把 body 读完）
+🛠️ **CLI 8 个子命令**：index / sift / doctor / profile / render / serve / simulate / version
+
+**实现思路（可复用要点）**：
+
+- **切块边界必须落在语义上**：固定 512 字符会把 `## 缓存穿透` 的标题和正文切开，检索「缓存穿透」命中不了正文。按 `## ` 标题切，超长小节再按句末标点二次切，chunk_id 由内容推出不用行号。可复用点：任何「按长度切」的场合先找语义边界。
+
+- **中文检索不能只用一种粒度**：纯 1-gram 高频字让无关文档同分，纯 bigram 短查询召回为 0。查询侧同时产出三类词（ASCII 词 / bigram / 单字）并权重分层，索引侧 1-gram 全量倒排。
+
+- **BM25 的 IDF 必须用平滑式**：经典 `log((N-df+0.5)/(df+0.5))` 在 df>N/2 时为负——高频字让文档得分变负、排序直接反掉。改 BM25+ 平滑 `log((N-df+0.5)/(df+0.5)+1)` 并 clamp 到 ≥0；avgdl 用实测不拍 512。
+
+- **「都出现」≠「挨在一起」**：加一条近邻通道，位置表记**字符偏移**（中文没原生分词，字符偏移同时兼容 1-gram 与 ASCII 词），两词最小跨度 ≤ 40 字符计分，权重只给 0.10——能纠错但不喧宾夺主。
+
+- **覆盖分是分段函数**：全命中 1.0、部分命中 `0.5×比例`、零命中 0——防止「只答一半」的块（0.5）把「答全」的块（1.0）挤下去，这是实测里最典型的排序错。
+
+- **排序必须确定性 tie-break**：`sorted(key=(-score, chunk_id))`，否则同一查询两次跑出不同顺序，账本、回放、基线回归全抖。
+
+- **预算装不下就降级不要静默丢**：full → summary → drop；丢弃进 `dropped` 带原因与 token 数，调用方知道「为什么没进」。token 算术用整数，不存在浮点边界误差。
+
+- **引文必须带位置**：`[doc_id#chunk_id Lstart-Lend]` 可点击可回溯可校验，`validate_citation` 校验确实指向一条证据（防伪造）；「定位不到」= 不算命中。
+
+- **守卫规则是数据不是代码**：19 条规则按族分（injection/poison/citation/query/text），检测器只识别不拍板，引擎按规则表映射四值（severity 4/3→deny、2→ask、1→allow，再与规则自声明的 verdict 取更严者）；所有检测器都要跑（不因命中 deny 提前退出，否则「为什么是 ask 不是 deny」无法解释）。
+
+- **归一化先于检测**：去零宽 → 全角转半角 → 压空白 → **拆字还原**（中文单字间空格去掉）；归一化结果**只用于检测，不改用户原文**（原文进账本与报告）。
+
+- **ERROR 是独立的值不是 DENY**：四值合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；error 并进 deny 会让「守卫自己坏了」的信号消失——空查询返回 error 不是 deny。
+
+- **文档投毒要拦在装配之前**：命中块进入装配**之前**逐条 `check_document`，命中 POISON-* 即整条阻断（默认 `block_on_poison=True`）；`permissive` 关掉是显式配置选择不是默认。
+
+- **哈希链账本边界**：`entry_hash=sha256(seq|ts|kind|subject|digest|tokens|verdict|prev_hash)`，改字段/删条目/断链全抓，但**改首条只断锚点**（GENESIS 是外置常量）——整链可信需同时校验锚点来源。
+
+- **检查器沉默失效比没有更糟**：check_layers 扫到 0 条 import 必 FAIL；check_claims 的每个声称数字都被实测复核；doctor 零组即 ok=False——扫不到东西的检查器是假绿。
+
+- **JSON 落盘要自校验**：索引带 format_version=2 + manifest（每个 chunk 的 hash），加载时重算 hash 不一致直接报错；写盘用临时文件 + os.replace 原子替换。
+
+- **HTTP 服务 413 前先把 body 读完**：提前关连接在 Windows 上会 WinError 10053，客户端拿不到响应；服务只读无写接口。
 
 ## 🏆 今日精选（2026-12-29）
 
