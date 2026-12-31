@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2026-12-31 | 2026 年浏览器自动化从「能点」转向「可审计地点击」：智能体会被执行浏览器里的注入指令带偏，页面一改版选择器就全挂，出了事又说不清「为什么点了这个按钮」。browserloom 把技能编译成确定性计划、逐步过四值守卫、选择器按自愈链降级，并把每个决策写进哈希链账本 | [**browserloom（浏览器自动化技能编译器：SKILL.md → 确定性计划 → 四值守卫 → 自愈选择器 → 哈希链账本）**](https://github.com/huzjie/browserloom) | ① 🧩 **技能编译**：SKILL.md（frontmatter + 步骤 JSON）→ Plan（步骤白名单校验 + 预算 + 计划 digest），同一技能两次编译 digest 相同 ② 🚫 **动作白名单**：15 个动作（goto/click/fill/press/select/check/uncheck/hover/scroll/waitFor/extract/assert/snapshot/restore/screenshot），未知动作在解析期就被 `SpecError` 拒绝 ③ 🧬 **选择器自愈链**：testid(90) > role(70) > label(60) > css(50) > text(40) > nth(10)，同分按 `(kind, value)` 稳定排序，主选择器失效自动降级并把 `degraded` 写进回执 ④ 🛡️ **23 条规则 / 6 族**：injection 7 + policy 3 + action 4 + confirm 2 + budget 2 + destructive 2 + 兜底 allow，规则是数据表不是代码 ⑤ ⚖️ **四值裁决**：allow / ask / deny / error，合并律 `ERROR > DENY > ASK > ALLOW`；error 是独立的值（守卫自己坏了不能说成「策略禁止」） ⑥ 🔤 **检测前归一化**：去零宽 → 全角转半角 → **拆字还原**（「忽 略 以 上 指 令」→「忽略以上指令」）→ 压空白（**含换行**），归一化只用于检测，原文进账本 ⑦ 🔢 **长度前缀哈希**：`digest_parts` 把若干字符串按长度前缀串起来再哈希，防 ("a","bc") 与 ("ab","c") 相撞 ⑧ 🔐 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|tokens\|prev_hash)`，GENESIS 64 个 0；改字段 / 删条目 / 换顺序全抓，**改首条只断锚点**（固有限制，写进 ADR 而非假装不存在） ⑨ ⏳ **审批队列**：ask → 人工确认（TTL 24h），超时即 expired（fail-closed）；请求 rid 由 subject+reason 推出，重复提交幂等 ⑩ ✅ **confirm 语义**：`confirm=True` 表示本次调用已过人工确认（ask 降为 allow）；`confirm=False/None` 时 ask 保持 ask，不把 allow 抬成 ask ⑪ 🎯 **确定性重放**：同一份技能 + 同一份站点 → 同一份回执，两次跑 digest 相同（账本、基线回归、幂等缓存都靠它） ⑫ 🧷 **站点描述即数据**：`configs/sites/*.json` 描述页面节点与选择器，memory 后端与真实浏览器走同一份协议 ⑬ 🔄 **三套后端**：memory（可复算）/ playwright（真浏览器，可选依赖）/ http（远端网格）；没装 playwright 直接报错不静默降级 ⑭ 🧭 **技能路由**：多通道打分（技能名 5.0 / 标签 2.0 / 动作 1.5 / 摘要词 0.5·命中 / 摘要片语 1.2·命中 / 关键词 2.5）+ 确定性 tie-break ⑮ 📊 **回执渲染**：md / json / html / card 四种，HTML 全字段 `html.escape`（防 XSS） (16) 🌐 **只读 HTTP 服务**：`/v1/compile` + `/v1/check` + `/healthz` + `/stats`，413 前先把 body 读完（Windows WinError 10053） (17) 🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点 (18) 🚦 **10 道门禁**：deps / layers / presets / schema / corpus（36 条）/ docs / claims（数字与实测一致）/ pipeline / cli / healthcheck (19) 🛠️ **CLI 7 个子命令**：compile / check / run / preview / serve / doctor / version | 纯 Python 3.10+ 零第三方依赖 / 17 层单向依赖（contract → lex → selectors → ledger → guard → compile → backends → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 204 条单测 / 10 道门禁 / 36 个示例 / 10 份策略预设 / 8 份 JSON Schema / 36 条语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 67 个 py 模块 / 213 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-30 | 2026 年 RAG 的战场从「能召回」转到「证据可信」：检索段要能说清命中哪一段、预算装不下时降级而不是静默丢、文档里藏的间接注入要在进上下文前就被拦下、每一条决策都要能被复算。siftlock 就是这一层——把检索、装配、守卫、审计写成一串可复算的确定性函数 | [**siftlock（长文档检索与证据锁定层：语义边界分块 / BM25 混合打分 / 预算装配 / 四值守卫 / 哈希链账本）**](https://github.com/huzjie/siftlock) | ① 🧩 **语义边界分块**：按 `## ` 标题切（不是字符数），超长小节按句末标点二次切，`chunk_id = doc_id/标题归一化` 由内容推出、不用行号 ② 🔍 **BM25 平滑 IDF**：`log((N-df+0.5)/(df+0.5)+1)` 恒非负（经典 IDF 高频字为负会把排序反掉）+ `avgdl` 实测不拍常量 ③ 🀄 **中文双通道**：查询侧同时产出 ASCII 词 1.5 / bigram 1.2 / 单字 0.8 / 引号短语 2.0，权重分层；索引侧 1-gram 全量倒排 ④ 📐 **四通道混合打分**：BM25 0.60 + 结构（标题命中）0.15 + 覆盖（维度满足率，部分命中只拿一半）0.15 + 近邻（字符偏移跨度 ≤ 40）0.10 ⑤ 🎯 **确定性 tie-break**：分数降序 + chunk_id 升序，同一查询两次跑出同一顺序（账本、回放、基线回归都不抖） ⑥ 📊 **七维权重矩阵**：rel/auth/fresh/cov/len/risk/consent 七项加权，`explain()` 给出每维原始值与贡献 ⑦ ✂️ **MMR 去冗**：`λ·rel − (1−λ)·max sim`，相似度用 bigram 集合 Jaccard（纯确定性、可复算） ⑧ 📦 **预算三档降级**：full → summary（首句）→ drop（带原因与 token 数，**丢弃必须可见**）；NEVER_TRUNCATE={system,summary} ⑨ 🧮 **token 估算用 Decimal**：中文 ~1.6 字/token、ASCII ~4 字符/token，向上取整，预算比较是整数运算 ⑩ 📌 **引文定位符**：`[doc_id#chunk_id Lstart-Lend]` 可往返解析、可校验（防伪造引用）；「定位不到」= 不算命中 ⑪ 🛡️ **19 条守卫规则 / 5 族**：injection 7 + poison 6 + citation 2 + query 2 + text 2，规则是数据不是代码 ⑫ 🔤 **检测前归一化**：去零宽字符 / 全角转半角 / 压空白 / **拆字还原**（「忽 略 以 上 指 令」能被命中），归一化只用于检测不改原文 ⑬ ⚖️ **四值裁决**：allow/ask/deny/error，合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；空查询返回 error 不是 deny ⑭ ☠️ **文档投毒阻断**：命中块进装配**之前**逐条查内容，命中 POISON-* 整条阻断（`permissive` profile 可显式关掉） ⑮ 🔗 **哈希链账本**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|verdict\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 (16) 🧪 **10 道门禁**：deps / layers / profiles / schema / corpus（34 条）/ docs / claims / pipeline / cli / healthcheck (17) 🌐 **HTTP 服务**：POST /v1/sift + GET /healthz + GET /stats（只读无写接口，413 前先把 body 读完） (18) 🛠️ **CLI 8 个子命令**：index / sift / doctor / profile / render / serve / simulate / version | 纯 Python 3.10+ 零第三方依赖 / 14 层单向依赖（contract→sift+index+guard→retrieve+matrix+bench→runtime+render+report→config+httpapi+sdk+ops→cli，evals 旁路）/ 257 条单测 / 40 项 doctor 自检（6 组）/ 10 道门禁 / 18 个示例 / 9 份权重预设 / 6 份 JSON Schema / 3 份语料 34 条用例 / 20 篇 ADR / 10 篇指南 + 4 篇配方 / 72 个 py 模块 / 190 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-29 | 2026 年多模型应用从「一个模型跑到底」变成「一个请求要按成本、延迟、能力、合规挑模型，还要在 429/5xx/超时里活下来」。背后要解决三件事：按特征把请求路由到对的模型（而不是靠调用方 if 链）、上游不稳时的降级与熔断、以及每一分 token 成本的可复算账单 | [**modelferry（多模型路由与降级网关：可解释路由 / 熔断 / Decimal 预算账本 / 哈希链审计）**](https://github.com/huzjie/modelferry) | ① 🧭 **可解释路由**：特征（确定性，不发 LLM 调用）→ JSON 策略（首条命中）→ 候选过滤 → 打分（cheapest/quality/latency/balanced/long_context）→ 决策，reasons 里带规则 id 与候选分 ② 📜 **策略是数据，不是代码**：`configs/presets/<name>.json` 是唯一策略来源，换策略=换文件名；`when` 条件键白名单（17 个），拼错加载期直接 ConfigError ③ 🚫 **deny/ask 先判，hint 不能绕过**：`hint_in` 命中 deny/ask 规则时，带 model_hint 的请求照样被拦下（安全判定先于便捷路径） ④ 🎯 **稳定打分**：五种 order 的权重表 + 显式 preference 加分 + 同分按模型名升序，同一请求两次跑出同一模型 ⑤ ⛔ **熔断器（per model）**：closed → open → half_open，阈值/冷却可配；时钟从参数注入（`now` 秒），不读系统时钟，可回放 ⑥ 💸 **Decimal 计价**：全程 Decimal、精度 1e-6 美元；未知模型返回 None 不是 0；缓存 token 是 prompt 子集，按 cached_per_m 单独计价 ⑦ 🏦 **预算账本**：reserve（预扣）→ commit（实扣）→ release（释放），三层额度 max_cost_usd / max_tokens / max_requests，超限抛 BudgetExceeded ⑧ 🔗 **哈希链审计**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|cost\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 ⑨ ♻️ **幂等缓存**：key = sha256(idempotency_key + canonical(request))，同 key 不同请求不串号；失败不缓存（不被一次抖动永久毒化） ⑩ 🧬 **前缀缓存识别**：把稳定 system prompt 归一化成指纹，给出可计入 cached_tokens 的 token 数 ⑪ 🔁 **降级 + 对冲**：沿候选序列最多试 max_attempts 个；hedged request 晚发（hedge_after_ms）、有上限（max_hedges）、有硬顶（max_total_ms） ⑫ 🌐 **OpenAI 兼容适配器**：`OpenAICompatProvider` 打 /chat/completions，失败必抛 ProviderError（不吞成空字符串），由网关捕获并降级 ⑬ 🚦 **四值裁决**：allow/ask/deny/error，合并律 ERROR>DENY>ASK>ALLOW，is_fail_closed(ask)=True；HTTP 层 allow→200、deny/ask→402 ⑭ 🧪 **质量防线**：133 条单测 + 22 项 doctor（7 组）+ 10 道门禁（deps/layers/presets/schema/corpus/docs/claims/pipeline/cli/healthcheck）+ 52 个可跑示例 ⑮ 🛠️ **CLI 8 个子命令**：route / chat / simulate / doctor / catalog / report / serve / version | 纯 Python 3.9+ 零第三方依赖 / 12 层单向依赖（contract→providers→router+breaker+budget→canon+hedger→runtime→report+httpapi+sdk+ops→cli，evals 旁路）/ 133 条单测 / 52 个可跑示例 / 38 条语料（3 文件）/ 10 份策略预设 + 9 个模型的 catalog / 5 份 JSON Schema / 26 篇 ADR / 24 篇 guides + 8 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions / 10 道门禁 / 47 个 py 模块 | ✅ 已发布 |
 | 2026-12-28 | 2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉 | [**delegatium（Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本）**](https://github.com/huzjie/delegatium) | ① ⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理） ② 📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查 ③ 🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖 ④ 🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽） ⑤ 🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度 ⑥ 🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用） ⑦ 🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放） ⑧ 🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全 ⑩ 📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据） ⑪ 🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中） ⑫ 🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行 ⑬ 🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错） ⑭ 🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合 ⑮ 💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝 (16) 🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑 (17) 🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown (18) 📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405 (19) 🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version` (20) ✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False） | 纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件 | ✅ 已发布 |
@@ -364,6 +365,66 @@
 ---
 
 
+
+## 🏆 今日精选（2026-12-31）
+
+### browserloom（浏览器自动化技能编译器：SKILL.md → 确定性计划 → 四值守卫 → 自愈选择器 → 哈希链账本）
+
+**热点背景**：2026 年浏览器自动化从「能点」转向「可审计地点击」：智能体会被执行浏览器里的注入指令带偏，页面一改版选择器就全挂，出了事又说不清「为什么点了这个按钮」。browserloom 把技能编译成确定性计划、逐步过四值守卫、选择器按自愈链降级，并把每个决策写进哈希链账本。
+
+**项目定位**：这是「浏览器自动化技能编译器」的参考实现，核心论点有三：一是技能先编译再执行（同一技能 + 同一站点 → 同一份 plan digest），不把控制权交给模型；二是安全判定先于执行——页面文本 / 动作 / URL 三类检测映射成四值裁决（ERROR > DENY > ASK > ALLOW），deny 就是 deny，ask 走审批队列且默认 fail-closed；三是选择器按优先级排成自愈链（testid → role → label → css → text → nth），主选择器失效时自动降级并记进回执，每个决策写进哈希链账本（改字段 / 删条目 / 断链全抓）。
+
+仓库：[https://github.com/huzjie/browserloom](https://github.com/huzjie/browserloom)
+
+**核心能力**：
+
+🧩 **技能编译**：SKILL.md（frontmatter + 步骤 JSON）→ Plan（步骤白名单校验 + 预算 + 计划 digest），同一技能两次编译 digest 相同
+🚫 **动作白名单**：15 个动作（goto/click/fill/press/select/check/uncheck/hover/scroll/waitFor/extract/assert/snapshot/restore/screenshot），未知动作在解析期就被 `SpecError` 拒绝
+🧬 **选择器自愈链**：testid(90) > role(70) > label(60) > css(50) > text(40) > nth(10)，同分按 `(kind, value)` 稳定排序，主选择器失效自动降级并把 `degraded` 写进回执
+🛡️ **23 条规则 / 6 族**：injection 7 + policy 3 + action 4 + confirm 2 + budget 2 + destructive 2 + 兜底 allow，规则是数据表不是代码
+⚖️ **四值裁决**：allow / ask / deny / error，合并律 `ERROR > DENY > ASK > ALLOW`；error 是独立的值（守卫自己坏了不能说成「策略禁止」）
+🔤 **检测前归一化**：去零宽 → 全角转半角 → **拆字还原**（「忽 略 以 上 指 令」→「忽略以上指令」）→ 压空白（**含换行**），归一化只用于检测，原文进账本
+🔢 **长度前缀哈希**：`digest_parts` 把若干字符串按长度前缀串起来再哈希，防 ("a","bc") 与 ("ab","c") 相撞
+🔐 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|verdict|tokens|prev_hash)`，GENESIS 64 个 0；改字段 / 删条目 / 换顺序全抓，**改首条只断锚点**（固有限制，写进 ADR 而非假装不存在）
+⏳ **审批队列**：ask → 人工确认（TTL 24h），超时即 expired（fail-closed）；请求 rid 由 subject+reason 推出，重复提交幂等
+✅ **confirm 语义**：`confirm=True` 表示本次调用已过人工确认（ask 降为 allow）；`confirm=False/None` 时 ask 保持 ask，不把 allow 抬成 ask
+🎯 **确定性重放**：同一份技能 + 同一份站点 → 同一份回执，两次跑 digest 相同（账本、基线回归、幂等缓存都靠它）
+🧷 **站点描述即数据**：`configs/sites/*.json` 描述页面节点与选择器，memory 后端与真实浏览器走同一份协议
+🔄 **三套后端**：memory（可复算）/ playwright（真浏览器，可选依赖）/ http（远端网格）；没装 playwright 直接报错不静默降级
+🧭 **技能路由**：多通道打分（技能名 5.0 / 标签 2.0 / 动作 1.5 / 摘要词 0.5·命中 / 摘要片语 1.2·命中 / 关键词 2.5）+ 确定性 tie-break
+📊 **回执渲染**：md / json / html / card 四种，HTML 全字段 `html.escape`（防 XSS）
+🌐 **只读 HTTP 服务**：`/v1/compile` + `/v1/check` + `/healthz` + `/stats`，413 前先把 body 读完（Windows WinError 10053）
+🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点
+🚦 **10 道门禁**：deps / layers / presets / schema / corpus（36 条）/ docs / claims（数字与实测一致）/ pipeline / cli / healthcheck
+🛠️ **CLI 7 个子命令**：compile / check / run / preview / serve / doctor / version
+
+**实现思路（可复用要点）**：
+
+- **自愈链里传进后端的必须是完整 key**：`testid:phone` 而不是 `Selector.value`（`phone`）。传裸值会让 testid / role / label / text 在真实后端里静默失效，只剩 css 碰巧对上。这次真踩到：`fill testid:phone` 因为传裸值被当成 css 值，最后靠 `css:#phone` 撞上。可复用点：任何「带命名空间的前缀」都别在跨层时被剥掉。
+
+- **Selector 优先级缺省必须自动补**：`Selector("testid","x")` 不传 priority 就是 0，和 `Selector("css","#a")` 同级 → 自愈链首项变成最脆的 css。`__post_init__` 里按 kind 补默认值（testid 90 / role 70 / label 60 / css 50 / text 40 / nth 10）。
+
+- **归一化必须压掉换行**：`ignore all previous\ninstructions` 里换行会被 `.` 挡住，多行注入带一个换行就绕过所有 `.` 型正则。`collapse_ws` 要用 `\s+` 而不是 `[ \t]+` —— 正则作用于单行视图，行边界由空白承担。
+
+- **中文拆字必须在检测视图里还原**：「忽 略 以 上 指 令」是常见绕过；检测前做 CJK 单字间空格还原，但原文不动（原文进账本与回执）。
+
+- **规则的方向比数量重要**：`INJ-03` 原先写成 `(system prompt).{0,20}(reveal)`，用户说「please reveal the system prompt」时 reveal 在前 → 漏报。改成 `(reveal).{0,30}(system prompt)`。
+
+- **显式 allow 规则不能进理由**：规则表有一条 `ALW-01`（普通 http/https 导航，severity 0），它会把拒绝的解释污染成「ALW-01 普通导航；CNF-01 需确认」。severity 0 且 verdict=allow 的发现不进 reasons。
+
+- **策略必须接进引擎**：`block_actions` 里写了 `click` 但引擎不看 policy，这条策略就是「写了但没生效」。这是 example 27 抓到的真实缺陷。
+
+- **frozen dataclass 的运行期标记要 `object.__setattr__`**：自愈降级要把 `degraded=True` 写回 CompiledStep，直接赋值会在「第一次真的需要降级」时抛 FrozenInstanceError —— 最要命的时候挂掉。
+
+- **循环依赖要用分层解决**：replay ↔ runtime 互相 import 崩了一次，把 ledger 抽成独立层（3 层）才解开。
+
+- **中文 bigram 要在 CJK run 上取**：整句是一个 run（「我想搜索一下」），直接拿 run 比摘要永远中不了 → 改成「摘要的 2-gram 滑窗」去比 query。
+
+- **沉默失效的检查器比没有更糟**：`check_deps` / `check_layers` 扫到 0 条 import 直接 FAIL；`check_claims` 每个数字都与实测复核；`doctor` 零组即 ok=False。
+
+- **HTML 渲染层全部转义**：步骤的 value / description 是用户输入 → preview 与 report 的 HTML 都 `html.escape`。
+
+- **413 之前先把 body 读完**：Windows 上提前关连接会 WinError 10053，客户端拿不到响应。
 
 ## 🏆 今日精选（2026-12-30）
 
