@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2027-01-01 | 2026 年智能体上下文工程从「塞得越多越好」转向「上下文是有成本的债」：每条消息都在占用预算、带访问时效、会被污染，塞得越多 agent 越慢越贵越容易被旧信息带偏。contextdebt 给每条消息建一笔「上下文债」，用债务分 + 预算裁决决定该压谁、该逐谁、该留谁，并用时间旅行审计与推理链审计回答「当初为什么留这条 / 压这条」 | [**contextdebt（智能体上下文债编译器：把每条消息建账为「债」→ 预算裁决 → 时间旅行审计 → 推理链审计 → 哈希链账本）**](https://github.com/huzjie/contextdebt) | ① 🧾 **上下文债模型**：每条消息建模为 `DebtItem`（kind / tokens / pin / poison / expires / atime / access_count），强制校验 kind 与 tokens 不为负，system/user 消息默认 pin ② ⚖️ **债务分公式**：`debt_score = base × 时间衰减 + 访问 log boost − poison 罚分 − 过期罚分`（pin +1000 锚定、poison −10、expired −5），越老越少被访问分越低、越该被逐 ③ 🎯 **四值预算裁决**：`decide_compaction(live, now, scope)` 返回 allow / ask / deny —— pin 住的条目超预算或可逐出量不足 → DENY，可压 → ALLOW，需确认 → ASK，fail-closed ④ ✂️ **四道逐出防线**：compress（对话摘要压缩，保留 SUMMARY/ARTIFACTS/NEXT STEPS 四节）/ Evictor（卸载大工具结果）/ truncate（参数截断，总长精确等于 limit）/ overflow（溢出兜底错误恢复） ⑤ 🔒 **NEVER_COMPACT 保护清单**：plan_mode_state / todo_write_tasks / permission_rules / background_subtasks / raw_session_log 五类状态永不被压缩 ⑥ 💾 **时间旅行审计**：append-only ops.jsonl（put/touch/pin/evict/revive），支持 state(version) 回到任意版本、history / diff / stats 查询，答清「当初为什么留这条 / 压这条」 ⑦ 📉 **衰减曲线系统**：exponential / linear / step 三类曲线（never / slow / normal / fast / linear-20 / step-15），`schedule_expiries` 排期、`build_timeline` 出时间线 ⑧ 📊 **上下文质量指标**：snr（信噪比）/ etu（有效 token 占比）/ pps（前缀稳定性，KV cache 命中）/ quality_score（加权 0.45/0.35/0.20，A-D 分级） ⑨ 🧠 **推理链三维度审计**：grounding（观察扎根）/ coherence（动作连贯）/ temporal（时间一致），加权 0.40/0.30/0.30 综合评分与标签（weak_grounding / stale_belief / …） ⑩ 🌊 **水位线调度**：safe / warn / trigger / over 四级水位，PRESETS（default / aggressive / conservative / readonly / tiny）政策，`run_guard_loop` 循环压缩直到达目标 ⑪ 🔮 **预算预测**：线性 / 指数拟合预测增长趋势、risk_level 分级、scenarios 情景模拟 ⑫ 🧩 **语义切块与选择**：chunker 按语义边界切块 → Selector（BM25 风格打分 + MMR 去冗）→ BudgetPacker 预算装配（省略项必须可见） ⑬ 🛡️ **债守卫 8 条规则（DBT-01~08）**：复用四值裁决语义，检测预算超限 / 保护清单触碰 / 指标恶化等发现项 ⑭ 🔐 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|tokens\|prev_hash)`，GENESIS 64 个 0；新增锚点条目 `verify_anchored` 解决「改首条只断锚点」的固有限制 ⑮ 🌐 **HTTP 服务**：`/v1/debt` + `/v1/metrics` + `/v1/audit` 端点（POST JSON 输入，产出债务回执 / 指标 / 审计），413 前先把 body 读完 (16) 🖥️ **CLI 子命令**：debt / metrics / audit / forecast / select / evolve（全部支持 --json） (17) 🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点 (18) 🚦 **10 道门禁**：deps / layers / presets / schema / corpus / docs / claims（数字与实测一致）/ pipeline / cli / healthcheck (19) 🛠️ **多实例运维**：Grid（一致性哈希多实例）/ restart 恢复 / rotate 日志轮转 / backup 备份校验 / probe 探针 / troubleshoot 排障 | 纯 Python 3.10+ 零第三方依赖 / 17 层单向依赖（contract → lex → selectors → ledger → guard → compile → backends → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 331 条单测 / 10 道门禁 / 36 个示例 / 10 份策略预设 / 8 份 JSON Schema / 3 份语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 137 个 py 模块 / 287 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-31 | 2026 年浏览器自动化从「能点」转向「可审计地点击」：智能体会被执行浏览器里的注入指令带偏，页面一改版选择器就全挂，出了事又说不清「为什么点了这个按钮」。browserloom 把技能编译成确定性计划、逐步过四值守卫、选择器按自愈链降级，并把每个决策写进哈希链账本 | [**browserloom（浏览器自动化技能编译器：SKILL.md → 确定性计划 → 四值守卫 → 自愈选择器 → 哈希链账本）**](https://github.com/huzjie/browserloom) | ① 🧩 **技能编译**：SKILL.md（frontmatter + 步骤 JSON）→ Plan（步骤白名单校验 + 预算 + 计划 digest），同一技能两次编译 digest 相同 ② 🚫 **动作白名单**：15 个动作（goto/click/fill/press/select/check/uncheck/hover/scroll/waitFor/extract/assert/snapshot/restore/screenshot），未知动作在解析期就被 `SpecError` 拒绝 ③ 🧬 **选择器自愈链**：testid(90) > role(70) > label(60) > css(50) > text(40) > nth(10)，同分按 `(kind, value)` 稳定排序，主选择器失效自动降级并把 `degraded` 写进回执 ④ 🛡️ **23 条规则 / 6 族**：injection 7 + policy 3 + action 4 + confirm 2 + budget 2 + destructive 2 + 兜底 allow，规则是数据表不是代码 ⑤ ⚖️ **四值裁决**：allow / ask / deny / error，合并律 `ERROR > DENY > ASK > ALLOW`；error 是独立的值（守卫自己坏了不能说成「策略禁止」） ⑥ 🔤 **检测前归一化**：去零宽 → 全角转半角 → **拆字还原**（「忽 略 以 上 指 令」→「忽略以上指令」）→ 压空白（**含换行**），归一化只用于检测，原文进账本 ⑦ 🔢 **长度前缀哈希**：`digest_parts` 把若干字符串按长度前缀串起来再哈希，防 ("a","bc") 与 ("ab","c") 相撞 ⑧ 🔐 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|tokens\|prev_hash)`，GENESIS 64 个 0；改字段 / 删条目 / 换顺序全抓，**改首条只断锚点**（固有限制，写进 ADR 而非假装不存在） ⑨ ⏳ **审批队列**：ask → 人工确认（TTL 24h），超时即 expired（fail-closed）；请求 rid 由 subject+reason 推出，重复提交幂等 ⑩ ✅ **confirm 语义**：`confirm=True` 表示本次调用已过人工确认（ask 降为 allow）；`confirm=False/None` 时 ask 保持 ask，不把 allow 抬成 ask ⑪ 🎯 **确定性重放**：同一份技能 + 同一份站点 → 同一份回执，两次跑 digest 相同（账本、基线回归、幂等缓存都靠它） ⑫ 🧷 **站点描述即数据**：`configs/sites/*.json` 描述页面节点与选择器，memory 后端与真实浏览器走同一份协议 ⑬ 🔄 **三套后端**：memory（可复算）/ playwright（真浏览器，可选依赖）/ http（远端网格）；没装 playwright 直接报错不静默降级 ⑭ 🧭 **技能路由**：多通道打分（技能名 5.0 / 标签 2.0 / 动作 1.5 / 摘要词 0.5·命中 / 摘要片语 1.2·命中 / 关键词 2.5）+ 确定性 tie-break ⑮ 📊 **回执渲染**：md / json / html / card 四种，HTML 全字段 `html.escape`（防 XSS） (16) 🌐 **只读 HTTP 服务**：`/v1/compile` + `/v1/check` + `/healthz` + `/stats`，413 前先把 body 读完（Windows WinError 10053） (17) 🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点 (18) 🚦 **10 道门禁**：deps / layers / presets / schema / corpus（36 条）/ docs / claims（数字与实测一致）/ pipeline / cli / healthcheck (19) 🛠️ **CLI 7 个子命令**：compile / check / run / preview / serve / doctor / version | 纯 Python 3.10+ 零第三方依赖 / 17 层单向依赖（contract → lex → selectors → ledger → guard → compile → backends → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 204 条单测 / 10 道门禁 / 36 个示例 / 10 份策略预设 / 8 份 JSON Schema / 36 条语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 67 个 py 模块 / 213 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-30 | 2026 年 RAG 的战场从「能召回」转到「证据可信」：检索段要能说清命中哪一段、预算装不下时降级而不是静默丢、文档里藏的间接注入要在进上下文前就被拦下、每一条决策都要能被复算。siftlock 就是这一层——把检索、装配、守卫、审计写成一串可复算的确定性函数 | [**siftlock（长文档检索与证据锁定层：语义边界分块 / BM25 混合打分 / 预算装配 / 四值守卫 / 哈希链账本）**](https://github.com/huzjie/siftlock) | ① 🧩 **语义边界分块**：按 `## ` 标题切（不是字符数），超长小节按句末标点二次切，`chunk_id = doc_id/标题归一化` 由内容推出、不用行号 ② 🔍 **BM25 平滑 IDF**：`log((N-df+0.5)/(df+0.5)+1)` 恒非负（经典 IDF 高频字为负会把排序反掉）+ `avgdl` 实测不拍常量 ③ 🀄 **中文双通道**：查询侧同时产出 ASCII 词 1.5 / bigram 1.2 / 单字 0.8 / 引号短语 2.0，权重分层；索引侧 1-gram 全量倒排 ④ 📐 **四通道混合打分**：BM25 0.60 + 结构（标题命中）0.15 + 覆盖（维度满足率，部分命中只拿一半）0.15 + 近邻（字符偏移跨度 ≤ 40）0.10 ⑤ 🎯 **确定性 tie-break**：分数降序 + chunk_id 升序，同一查询两次跑出同一顺序（账本、回放、基线回归都不抖） ⑥ 📊 **七维权重矩阵**：rel/auth/fresh/cov/len/risk/consent 七项加权，`explain()` 给出每维原始值与贡献 ⑦ ✂️ **MMR 去冗**：`λ·rel − (1−λ)·max sim`，相似度用 bigram 集合 Jaccard（纯确定性、可复算） ⑧ 📦 **预算三档降级**：full → summary（首句）→ drop（带原因与 token 数，**丢弃必须可见**）；NEVER_TRUNCATE={system,summary} ⑨ 🧮 **token 估算用 Decimal**：中文 ~1.6 字/token、ASCII ~4 字符/token，向上取整，预算比较是整数运算 ⑩ 📌 **引文定位符**：`[doc_id#chunk_id Lstart-Lend]` 可往返解析、可校验（防伪造引用）；「定位不到」= 不算命中 ⑪ 🛡️ **19 条守卫规则 / 5 族**：injection 7 + poison 6 + citation 2 + query 2 + text 2，规则是数据不是代码 ⑫ 🔤 **检测前归一化**：去零宽字符 / 全角转半角 / 压空白 / **拆字还原**（「忽 略 以 上 指 令」能被命中），归一化只用于检测不改原文 ⑬ ⚖️ **四值裁决**：allow/ask/deny/error，合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；空查询返回 error 不是 deny ⑭ ☠️ **文档投毒阻断**：命中块进装配**之前**逐条查内容，命中 POISON-* 整条阻断（`permissive` profile 可显式关掉） ⑮ 🔗 **哈希链账本**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|verdict\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 (16) 🧪 **10 道门禁**：deps / layers / profiles / schema / corpus（34 条）/ docs / claims / pipeline / cli / healthcheck (17) 🌐 **HTTP 服务**：POST /v1/sift + GET /healthz + GET /stats（只读无写接口，413 前先把 body 读完） (18) 🛠️ **CLI 8 个子命令**：index / sift / doctor / profile / render / serve / simulate / version | 纯 Python 3.10+ 零第三方依赖 / 14 层单向依赖（contract→sift+index+guard→retrieve+matrix+bench→runtime+render+report→config+httpapi+sdk+ops→cli，evals 旁路）/ 257 条单测 / 40 项 doctor 自检（6 组）/ 10 道门禁 / 18 个示例 / 9 份权重预设 / 6 份 JSON Schema / 3 份语料 34 条用例 / 20 篇 ADR / 10 篇指南 + 4 篇配方 / 72 个 py 模块 / 190 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-29 | 2026 年多模型应用从「一个模型跑到底」变成「一个请求要按成本、延迟、能力、合规挑模型，还要在 429/5xx/超时里活下来」。背后要解决三件事：按特征把请求路由到对的模型（而不是靠调用方 if 链）、上游不稳时的降级与熔断、以及每一分 token 成本的可复算账单 | [**modelferry（多模型路由与降级网关：可解释路由 / 熔断 / Decimal 预算账本 / 哈希链审计）**](https://github.com/huzjie/modelferry) | ① 🧭 **可解释路由**：特征（确定性，不发 LLM 调用）→ JSON 策略（首条命中）→ 候选过滤 → 打分（cheapest/quality/latency/balanced/long_context）→ 决策，reasons 里带规则 id 与候选分 ② 📜 **策略是数据，不是代码**：`configs/presets/<name>.json` 是唯一策略来源，换策略=换文件名；`when` 条件键白名单（17 个），拼错加载期直接 ConfigError ③ 🚫 **deny/ask 先判，hint 不能绕过**：`hint_in` 命中 deny/ask 规则时，带 model_hint 的请求照样被拦下（安全判定先于便捷路径） ④ 🎯 **稳定打分**：五种 order 的权重表 + 显式 preference 加分 + 同分按模型名升序，同一请求两次跑出同一模型 ⑤ ⛔ **熔断器（per model）**：closed → open → half_open，阈值/冷却可配；时钟从参数注入（`now` 秒），不读系统时钟，可回放 ⑥ 💸 **Decimal 计价**：全程 Decimal、精度 1e-6 美元；未知模型返回 None 不是 0；缓存 token 是 prompt 子集，按 cached_per_m 单独计价 ⑦ 🏦 **预算账本**：reserve（预扣）→ commit（实扣）→ release（释放），三层额度 max_cost_usd / max_tokens / max_requests，超限抛 BudgetExceeded ⑧ 🔗 **哈希链审计**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|cost\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 ⑨ ♻️ **幂等缓存**：key = sha256(idempotency_key + canonical(request))，同 key 不同请求不串号；失败不缓存（不被一次抖动永久毒化） ⑩ 🧬 **前缀缓存识别**：把稳定 system prompt 归一化成指纹，给出可计入 cached_tokens 的 token 数 ⑪ 🔁 **降级 + 对冲**：沿候选序列最多试 max_attempts 个；hedged request 晚发（hedge_after_ms）、有上限（max_hedges）、有硬顶（max_total_ms） ⑫ 🌐 **OpenAI 兼容适配器**：`OpenAICompatProvider` 打 /chat/completions，失败必抛 ProviderError（不吞成空字符串），由网关捕获并降级 ⑬ 🚦 **四值裁决**：allow/ask/deny/error，合并律 ERROR>DENY>ASK>ALLOW，is_fail_closed(ask)=True；HTTP 层 allow→200、deny/ask→402 ⑭ 🧪 **质量防线**：133 条单测 + 22 项 doctor（7 组）+ 10 道门禁（deps/layers/presets/schema/corpus/docs/claims/pipeline/cli/healthcheck）+ 52 个可跑示例 ⑮ 🛠️ **CLI 8 个子命令**：route / chat / simulate / doctor / catalog / report / serve / version | 纯 Python 3.9+ 零第三方依赖 / 12 层单向依赖（contract→providers→router+breaker+budget→canon+hedger→runtime→report+httpapi+sdk+ops→cli，evals 旁路）/ 133 条单测 / 52 个可跑示例 / 38 条语料（3 文件）/ 10 份策略预设 + 9 个模型的 catalog / 5 份 JSON Schema / 26 篇 ADR / 24 篇 guides + 8 篇 recipes / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions / 10 道门禁 / 47 个 py 模块 | ✅ 已发布 |
@@ -365,6 +366,68 @@
 ---
 
 
+
+## 🏆 今日精选（2027-01-01）
+
+### contextdebt（智能体上下文债编译器：把每条消息建账为「债」→ 预算裁决 → 时间旅行审计 → 推理链审计 → 哈希链账本）
+
+**热点背景**：2026 年智能体上下文工程从「塞得越多越好」转向「上下文是有成本的债」：每条消息都在占用预算、带访问时效、会被污染，塞得越多 agent 越慢越贵越容易被旧信息带偏。contextdebt 给每条消息建一笔「上下文债」，用债务分 + 预算裁决决定该压谁、该逐谁、该留谁，并用时间旅行审计与推理链审计回答「当初为什么留这条 / 压这条」。
+
+**项目定位**：这是「智能体上下文债编译器」的参考实现，核心论点有三：一是上下文不是免费的——每条消息都是一笔「债」（token 占用 × 时间衰减 × 被访问次数 × 可信度），把淘汰从「拍脑袋截断」升级成「按债务分排序 + 可解释」；二是裁决先于逐出——四值（allow / ask / deny / error）决定这一轮压缩要不要做、敢不敢做，pin 住的条目超预算或可逐出量不足就 DENY，fail-closed；三是全程可回放——append-only ops.jsonl 账本记录每一次 put/touch/pin/evict，支持时间旅行到任意版本、diff 两个版本、审计每一步推理的扎根度。
+
+仓库：[https://github.com/huzjie/contextdebt](https://github.com/huzjie/contextdebt)
+
+**核心能力**：
+
+🧾 **上下文债模型**：每条消息建模为 `DebtItem`（kind / tokens / pin / poison / expires / atime / access_count），强制校验 kind 与 tokens 不为负，system/user 消息默认 pin
+⚖️ **债务分公式**：`debt_score = base × 时间衰减 + 访问 log boost − poison 罚分 − 过期罚分`（pin +1000 锚定、poison −10、expired −5），越老越少被访问分越低、越该被逐
+🎯 **四值预算裁决**：`decide_compaction(live, now, scope)` 返回 allow / ask / deny —— pin 住的条目超预算或可逐出量不足 → DENY，可压 → ALLOW，需确认 → ASK，fail-closed
+✂️ **四道逐出防线**：compress（对话摘要压缩，保留 SUMMARY/ARTIFACTS/NEXT STEPS 四节）/ Evictor（卸载大工具结果）/ truncate（参数截断，总长精确等于 limit）/ overflow（溢出兜底错误恢复）
+🔒 **NEVER_COMPACT 保护清单**：plan_mode_state / todo_write_tasks / permission_rules / background_subtasks / raw_session_log 五类状态永不被压缩
+💾 **时间旅行审计**：append-only ops.jsonl（put/touch/pin/evict/revive），支持 state(version) 回到任意版本、history / diff / stats 查询，答清「当初为什么留这条 / 压这条」
+📉 **衰减曲线系统**：exponential / linear / step 三类曲线（never / slow / normal / fast / linear-20 / step-15），`schedule_expiries` 排期、`build_timeline` 出时间线
+📊 **上下文质量指标**：snr（信噪比）/ etu（有效 token 占比）/ pps（前缀稳定性，KV cache 命中）/ quality_score（加权 0.45/0.35/0.20，A-D 分级）
+🧠 **推理链三维度审计**：grounding（观察扎根）/ coherence（动作连贯）/ temporal（时间一致），加权 0.40/0.30/0.30 综合评分与标签（weak_grounding / stale_belief / …）
+🌊 **水位线调度**：safe / warn / trigger / over 四级水位，PRESETS（default / aggressive / conservative / readonly / tiny）政策，`run_guard_loop` 循环压缩直到达目标
+🔮 **预算预测**：线性 / 指数拟合预测增长趋势、risk_level 分级、scenarios 情景模拟
+🧩 **语义切块与选择**：chunker 按语义边界切块 → Selector（BM25 风格打分 + MMR 去冗）→ BudgetPacker 预算装配（省略项必须可见）
+🛡️ **债守卫 8 条规则（DBT-01~08）**：复用四值裁决语义，检测预算超限 / 保护清单触碰 / 指标恶化等发现项
+🔐 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|tokens|prev_hash)`，GENESIS 64 个 0；新增锚点条目 `verify_anchored` 解决「改首条只断锚点」的固有限制
+🌐 **HTTP 服务**：`/v1/debt` + `/v1/metrics` + `/v1/audit` 端点（POST JSON 输入，产出债务回执 / 指标 / 审计），413 前先把 body 读完
+🖥️ **CLI 子命令**：debt / metrics / audit / forecast / select / evolve（全部支持 --json）
+🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点
+🚦 **10 道门禁**：deps / layers / presets / schema / corpus / docs / claims（数字与实测一致）/ pipeline / cli / healthcheck
+🛠️ **多实例运维**：Grid（一致性哈希多实例）/ restart 恢复 / rotate 日志轮转 / backup 备份校验 / probe 探针 / troubleshoot 排障
+
+**实现思路（可复用要点）**：
+
+- **逐出比例上限的 bug 要 `continue` 不是 `break`**：`max_evict_ratio` 原本写错了条件分支——超过上限时应该是「跳过这个太大的条目去试更小的」，写成 break 会直接放弃导致可逐出量总是不够、裁决从 ASK 错成 DENY。可复用点：预算类贪心装箱里「放不下这一件」和「整体没戏」是两种语义，别用同一个控制流。
+
+- **时间旅行必须 append-only**：每笔操作写进 ops.jsonl（put / touch / pin / evict / revive），state(version) 从头重放到第 N 步就能回到任意版本。把「当前状态」和「操作日志」分开存，diff 两个版本才有依据。
+
+- **债务分要可解释**：pin +1000 锚定、access log boost 是 log 而不是线性（访问 10 次和 100 次的边际差异递减）、poison −10、expired −5——每项都能单独打印，审计时能说清「这条为什么排在前面」。别把分数做成黑盒。
+
+- **NEVER_COMPACT 是硬保护不是软建议**：protected 清单里的条目即使分数最低也不能被压缩，`would_touch_protected` 在规划阶段就拦。四值裁决里对应 DENY 分支。
+
+- **摘要压缩保留四节**：SESSION INTENT / SUMMARY / ARTIFACTS / NEXT STEPS —— 缺了任何一节，压缩后的对话都会丢掉「为什么做 / 做到哪 / 下一步做什么」。
+
+- **truncate 总长精确等于 limit**：`head=(limit-1)//2; tail=limit-1-head` 再把省略号算进中间，保证输出长度 = limit。早先版本 off-by-one 差 1 个字符。
+
+- **语义切块要按段落边界**：`## ` 切段，段内不超 max_chars 就整段一块，超长才按句切。按行号硬切会把语义切断。
+
+- **MMR 的相似度惩罚要真参与打分**：完全重复项 MMR 分（0.7×1−0.3×1=0.4）必须低于「相关但不同」项（0.7×1.075−0）——`score()` 原始值可能 >1（命中率+0.15 覆盖加成），代入公式前要归一化到 [0,1]，否则重复项仍会赢。
+
+- **BudgetPacker 的省略项必须可见**：装不下就丢，但 dropped 列表必须返回——调用方能看见「丢了什么」，而不是以为全装进去了。
+
+- **四值里 ERROR 是独立值**：守卫自己异常时不能并进 DENY（否则没有「守卫坏了」的信号）。fail-closed 的意思是异常时保守拒绝，但信号要独立。
+
+- **中文 bigram 要在 CJK run 上取**：整句是一个 run，直接拿整句取 bigram 永远中不了，得在 CJK 字符连续段上取。
+
+- **沉默失效的检查器比没有更糟**：`check_deps` / `check_layers` 扫到 0 条 import 直接 FAIL；`check_claims` 每个数字都与实测复核；`doctor` 零组即 ok=False。
+
+- **413 之前先把 body 读完**：Windows 上提前关连接会 WinError 10053，客户端拿不到响应。
+
+- **状态迁移与事件必须成对**：每次状态变化（evict/revive/pin）都落一条 ops，否则时间旅行查不出「当初有没有真压过」。
 
 ## 🏆 今日精选（2026-12-31）
 
