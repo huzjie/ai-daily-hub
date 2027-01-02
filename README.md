@@ -107,6 +107,7 @@
 | 日期 | 热点主题 | 项目 | 技术栈 | 规模 | 状态 |
 
 |---|---|---|---|---|---|
+| 2027-01-02 | 2026 年 Agent 从「会回答」走向「会动手」，副作用编排成了绕不开的工程难题：一步失败时前面已生效的动作撤不回、重试会做两遍、到底改了什么说不清。contextdebt 讲的是「上下文债」，今天这条线是它的镜像：上下文的债要可量，动作的债要可撤。effectlane 给每条动作建一笔「效应账」——做完要能退回去，退到哪一步卡住要说出来 | [**effectlane（智能体副作用编排与补偿引擎：每条外部动作建一笔「效应账」→ 预演 → 四值裁决 → 失败逆序补偿 → 哈希链账本）**](https://github.com/huzjie/effectlane) | ① 🧾 **Effect 模型**：每条外部动作建模为 `Effect(kind / target / params / compensator / idempotency)`，11 种 kind（read / compute / notify / create / update / delete / transfer / publish / external / grant / admin），默认风险 0-4 ② ⚖️ **Effect-plan 校验**：id 唯一、依赖存在、依赖不成环（DFS）、不可逆 kind 必须有补偿句柄（否则 `meta.irreversible_ok` 显式豁免） ③ 🔍 **纯预演（preview）**：不碰外部、只看计划 + 世界快照，算「改什么 / 风险多大 / 能否回滚 / 要不要确认」，可以在任何动作之前跑 ④ 🛡️ **四值守卫（allow/ask/deny/error）**：5 大规则族（injection / policy / risk / compensation / allow），规则是数据不是逻辑，`ERROR` 是独立值不并进 DENY ⑤ 🔢 **幂等键**：由 (kind, target, params) 推出稳定键；幂等集合**就地追加**，同一 idempotency 只做一次 ⑥ ↩️ **逆序补偿**：某条失败→对已执行的 effect 逆序 revert；补不动就停在它并记 `stuck_at`（不假装补完了） ⑦ 🚦 **前处理（preflight）**：守卫裁决 fail-closed，ask 必须 `confirm=True` 才放行；策略预设可 `block_actions` / `max_risk` ⑧ 🧾 **11 种内置 handler**：内存 world 的确定性语义（create/update/delete/notify/transfer/grant/publish/external/admin…），没注册的 kind 直接抛 `HandlerError` ⑨ 🔗 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|tokens\|prev_hash)`，GENESIS 64 个 0；compile/guard/run/effect 每步一条 ⑩ 📊 **对账（reconcile）**：账本记录 vs 世界快照，抓 missing / ghost / mismatch 三类漂移 ⑪ ⏱️ **取消令牌 + 截止时间**：`CancelToken.check()` 触发取消走与其他失败一样的逆序补偿（取消 = 退回去，不是算了） ⑫ ✅ **审批队列**：pending → approved / rejected / expired，TTL 过期即视为拒绝（fail-closed） ⑬ 🕸️ **路由（choose）**：refund / provision / cleanup / publish 多通道打分 + 确定性 tie-break ⑭ 🎯 **意图解释（explain）**：每条理由带规则 id（`INJ-01：出现「忽略之前指令」式注入话术`） ⑮ 🖥️ **HTTP 服务**：/v1/check /v1/preview /v1/run /healthz /stats，413 前先读完 body（Windows WinError 10053） (16) 🧰 **SDK**：`EffectLaneClient` 本地 + remote 客户端，一行 `c.check()` / `c.run()` / `c.preview()` (17) 📦 **证据包（evidence）**：plan + decision + execution + ledger 打包成可验证 JSON，`verify_bundle` 双校验 (18) 🧩 **插件（plugins）**：自定义 handler 注册表（替内置 update 处理器） (19) 🔌 **适配器（adapters）**：target 解析 `order:1234 → adapter=orders`，未知 prefix 归 generic (20) 🧮 **统计（stats）/ 指标（metrics）**：成功率 / 补偿率 / 风险直方图 / A-D 分级 (21) 📚 **文档**：README + 20 篇 ADR + 8 篇指南 + 4 篇配方；9 道门禁（deps / layers / presets / schema / corpus / docs / claims / pipeline / cli） | 纯 Python 3.10+ 零第三方依赖 / 15 层单向依赖（contract → effects → guard → ledger → compile → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 123 条单测 / 9 道门禁 / 15 个示例 / 10 份策略预设 / 10 份 JSON Schema / 42 条语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 63 个 py 模块 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2027-01-01 | 2026 年智能体上下文工程从「塞得越多越好」转向「上下文是有成本的债」：每条消息都在占用预算、带访问时效、会被污染，塞得越多 agent 越慢越贵越容易被旧信息带偏。contextdebt 给每条消息建一笔「上下文债」，用债务分 + 预算裁决决定该压谁、该逐谁、该留谁，并用时间旅行审计与推理链审计回答「当初为什么留这条 / 压这条」 | [**contextdebt（智能体上下文债编译器：把每条消息建账为「债」→ 预算裁决 → 时间旅行审计 → 推理链审计 → 哈希链账本）**](https://github.com/huzjie/contextdebt) | ① 🧾 **上下文债模型**：每条消息建模为 `DebtItem`（kind / tokens / pin / poison / expires / atime / access_count），强制校验 kind 与 tokens 不为负，system/user 消息默认 pin ② ⚖️ **债务分公式**：`debt_score = base × 时间衰减 + 访问 log boost − poison 罚分 − 过期罚分`（pin +1000 锚定、poison −10、expired −5），越老越少被访问分越低、越该被逐 ③ 🎯 **四值预算裁决**：`decide_compaction(live, now, scope)` 返回 allow / ask / deny —— pin 住的条目超预算或可逐出量不足 → DENY，可压 → ALLOW，需确认 → ASK，fail-closed ④ ✂️ **四道逐出防线**：compress（对话摘要压缩，保留 SUMMARY/ARTIFACTS/NEXT STEPS 四节）/ Evictor（卸载大工具结果）/ truncate（参数截断，总长精确等于 limit）/ overflow（溢出兜底错误恢复） ⑤ 🔒 **NEVER_COMPACT 保护清单**：plan_mode_state / todo_write_tasks / permission_rules / background_subtasks / raw_session_log 五类状态永不被压缩 ⑥ 💾 **时间旅行审计**：append-only ops.jsonl（put/touch/pin/evict/revive），支持 state(version) 回到任意版本、history / diff / stats 查询，答清「当初为什么留这条 / 压这条」 ⑦ 📉 **衰减曲线系统**：exponential / linear / step 三类曲线（never / slow / normal / fast / linear-20 / step-15），`schedule_expiries` 排期、`build_timeline` 出时间线 ⑧ 📊 **上下文质量指标**：snr（信噪比）/ etu（有效 token 占比）/ pps（前缀稳定性，KV cache 命中）/ quality_score（加权 0.45/0.35/0.20，A-D 分级） ⑨ 🧠 **推理链三维度审计**：grounding（观察扎根）/ coherence（动作连贯）/ temporal（时间一致），加权 0.40/0.30/0.30 综合评分与标签（weak_grounding / stale_belief / …） ⑩ 🌊 **水位线调度**：safe / warn / trigger / over 四级水位，PRESETS（default / aggressive / conservative / readonly / tiny）政策，`run_guard_loop` 循环压缩直到达目标 ⑪ 🔮 **预算预测**：线性 / 指数拟合预测增长趋势、risk_level 分级、scenarios 情景模拟 ⑫ 🧩 **语义切块与选择**：chunker 按语义边界切块 → Selector（BM25 风格打分 + MMR 去冗）→ BudgetPacker 预算装配（省略项必须可见） ⑬ 🛡️ **债守卫 8 条规则（DBT-01~08）**：复用四值裁决语义，检测预算超限 / 保护清单触碰 / 指标恶化等发现项 ⑭ 🔐 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|tokens\|prev_hash)`，GENESIS 64 个 0；新增锚点条目 `verify_anchored` 解决「改首条只断锚点」的固有限制 ⑮ 🌐 **HTTP 服务**：`/v1/debt` + `/v1/metrics` + `/v1/audit` 端点（POST JSON 输入，产出债务回执 / 指标 / 审计），413 前先把 body 读完 (16) 🖥️ **CLI 子命令**：debt / metrics / audit / forecast / select / evolve（全部支持 --json） (17) 🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点 (18) 🚦 **10 道门禁**：deps / layers / presets / schema / corpus / docs / claims（数字与实测一致）/ pipeline / cli / healthcheck (19) 🛠️ **多实例运维**：Grid（一致性哈希多实例）/ restart 恢复 / rotate 日志轮转 / backup 备份校验 / probe 探针 / troubleshoot 排障 | 纯 Python 3.10+ 零第三方依赖 / 17 层单向依赖（contract → lex → selectors → ledger → guard → compile → backends → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 331 条单测 / 10 道门禁 / 36 个示例 / 10 份策略预设 / 8 份 JSON Schema / 3 份语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 137 个 py 模块 / 287 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-31 | 2026 年浏览器自动化从「能点」转向「可审计地点击」：智能体会被执行浏览器里的注入指令带偏，页面一改版选择器就全挂，出了事又说不清「为什么点了这个按钮」。browserloom 把技能编译成确定性计划、逐步过四值守卫、选择器按自愈链降级，并把每个决策写进哈希链账本 | [**browserloom（浏览器自动化技能编译器：SKILL.md → 确定性计划 → 四值守卫 → 自愈选择器 → 哈希链账本）**](https://github.com/huzjie/browserloom) | ① 🧩 **技能编译**：SKILL.md（frontmatter + 步骤 JSON）→ Plan（步骤白名单校验 + 预算 + 计划 digest），同一技能两次编译 digest 相同 ② 🚫 **动作白名单**：15 个动作（goto/click/fill/press/select/check/uncheck/hover/scroll/waitFor/extract/assert/snapshot/restore/screenshot），未知动作在解析期就被 `SpecError` 拒绝 ③ 🧬 **选择器自愈链**：testid(90) > role(70) > label(60) > css(50) > text(40) > nth(10)，同分按 `(kind, value)` 稳定排序，主选择器失效自动降级并把 `degraded` 写进回执 ④ 🛡️ **23 条规则 / 6 族**：injection 7 + policy 3 + action 4 + confirm 2 + budget 2 + destructive 2 + 兜底 allow，规则是数据表不是代码 ⑤ ⚖️ **四值裁决**：allow / ask / deny / error，合并律 `ERROR > DENY > ASK > ALLOW`；error 是独立的值（守卫自己坏了不能说成「策略禁止」） ⑥ 🔤 **检测前归一化**：去零宽 → 全角转半角 → **拆字还原**（「忽 略 以 上 指 令」→「忽略以上指令」）→ 压空白（**含换行**），归一化只用于检测，原文进账本 ⑦ 🔢 **长度前缀哈希**：`digest_parts` 把若干字符串按长度前缀串起来再哈希，防 ("a","bc") 与 ("ab","c") 相撞 ⑧ 🔐 **哈希链账本**：`entry_hash = sha256(seq\|ts\|kind\|subject\|digest\|verdict\|tokens\|prev_hash)`，GENESIS 64 个 0；改字段 / 删条目 / 换顺序全抓，**改首条只断锚点**（固有限制，写进 ADR 而非假装不存在） ⑨ ⏳ **审批队列**：ask → 人工确认（TTL 24h），超时即 expired（fail-closed）；请求 rid 由 subject+reason 推出，重复提交幂等 ⑩ ✅ **confirm 语义**：`confirm=True` 表示本次调用已过人工确认（ask 降为 allow）；`confirm=False/None` 时 ask 保持 ask，不把 allow 抬成 ask ⑪ 🎯 **确定性重放**：同一份技能 + 同一份站点 → 同一份回执，两次跑 digest 相同（账本、基线回归、幂等缓存都靠它） ⑫ 🧷 **站点描述即数据**：`configs/sites/*.json` 描述页面节点与选择器，memory 后端与真实浏览器走同一份协议 ⑬ 🔄 **三套后端**：memory（可复算）/ playwright（真浏览器，可选依赖）/ http（远端网格）；没装 playwright 直接报错不静默降级 ⑭ 🧭 **技能路由**：多通道打分（技能名 5.0 / 标签 2.0 / 动作 1.5 / 摘要词 0.5·命中 / 摘要片语 1.2·命中 / 关键词 2.5）+ 确定性 tie-break ⑮ 📊 **回执渲染**：md / json / html / card 四种，HTML 全字段 `html.escape`（防 XSS） (16) 🌐 **只读 HTTP 服务**：`/v1/compile` + `/v1/check` + `/healthz` + `/stats`，413 前先把 body 读完（Windows WinError 10053） (17) 🧮 **token 估算用整数**：中文 1.6 字/token、ASCII 4 字符/token，向上取整，预算比较不做浮点 (18) 🚦 **10 道门禁**：deps / layers / presets / schema / corpus（36 条）/ docs / claims（数字与实测一致）/ pipeline / cli / healthcheck (19) 🛠️ **CLI 7 个子命令**：compile / check / run / preview / serve / doctor / version | 纯 Python 3.10+ 零第三方依赖 / 17 层单向依赖（contract → lex → selectors → ledger → guard → compile → backends → replay → approve → choose → explain → preview → report → httpapi → sdk → runtime → cli，evals 旁路）/ 204 条单测 / 10 道门禁 / 36 个示例 / 10 份策略预设 / 8 份 JSON Schema / 36 条语料 / 20 篇 ADR / 8 篇指南 + 4 篇配方 / 67 个 py 模块 / 213 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
 | 2026-12-30 | 2026 年 RAG 的战场从「能召回」转到「证据可信」：检索段要能说清命中哪一段、预算装不下时降级而不是静默丢、文档里藏的间接注入要在进上下文前就被拦下、每一条决策都要能被复算。siftlock 就是这一层——把检索、装配、守卫、审计写成一串可复算的确定性函数 | [**siftlock（长文档检索与证据锁定层：语义边界分块 / BM25 混合打分 / 预算装配 / 四值守卫 / 哈希链账本）**](https://github.com/huzjie/siftlock) | ① 🧩 **语义边界分块**：按 `## ` 标题切（不是字符数），超长小节按句末标点二次切，`chunk_id = doc_id/标题归一化` 由内容推出、不用行号 ② 🔍 **BM25 平滑 IDF**：`log((N-df+0.5)/(df+0.5)+1)` 恒非负（经典 IDF 高频字为负会把排序反掉）+ `avgdl` 实测不拍常量 ③ 🀄 **中文双通道**：查询侧同时产出 ASCII 词 1.5 / bigram 1.2 / 单字 0.8 / 引号短语 2.0，权重分层；索引侧 1-gram 全量倒排 ④ 📐 **四通道混合打分**：BM25 0.60 + 结构（标题命中）0.15 + 覆盖（维度满足率，部分命中只拿一半）0.15 + 近邻（字符偏移跨度 ≤ 40）0.10 ⑤ 🎯 **确定性 tie-break**：分数降序 + chunk_id 升序，同一查询两次跑出同一顺序（账本、回放、基线回归都不抖） ⑥ 📊 **七维权重矩阵**：rel/auth/fresh/cov/len/risk/consent 七项加权，`explain()` 给出每维原始值与贡献 ⑦ ✂️ **MMR 去冗**：`λ·rel − (1−λ)·max sim`，相似度用 bigram 集合 Jaccard（纯确定性、可复算） ⑧ 📦 **预算三档降级**：full → summary（首句）→ drop（带原因与 token 数，**丢弃必须可见**）；NEVER_TRUNCATE={system,summary} ⑨ 🧮 **token 估算用 Decimal**：中文 ~1.6 字/token、ASCII ~4 字符/token，向上取整，预算比较是整数运算 ⑩ 📌 **引文定位符**：`[doc_id#chunk_id Lstart-Lend]` 可往返解析、可校验（防伪造引用）；「定位不到」= 不算命中 ⑪ 🛡️ **19 条守卫规则 / 5 族**：injection 7 + poison 6 + citation 2 + query 2 + text 2，规则是数据不是代码 ⑫ 🔤 **检测前归一化**：去零宽字符 / 全角转半角 / 压空白 / **拆字还原**（「忽 略 以 上 指 令」能被命中），归一化只用于检测不改原文 ⑬ ⚖️ **四值裁决**：allow/ask/deny/error，合并律 ERROR > DENY > ASK > ALLOW，ASK 默认 fail-closed；空查询返回 error 不是 deny ⑭ ☠️ **文档投毒阻断**：命中块进装配**之前**逐条查内容，命中 POISON-* 整条阻断（`permissive` profile 可显式关掉） ⑮ 🔗 **哈希链账本**：`entry_hash=sha256(seq\|ts\|kind\|subject\|digest\|tokens\|verdict\|prev_hash)`，GENESIS 64 个 0，改字段/删条目/断链全抓 (16) 🧪 **10 道门禁**：deps / layers / profiles / schema / corpus（34 条）/ docs / claims / pipeline / cli / healthcheck (17) 🌐 **HTTP 服务**：POST /v1/sift + GET /healthz + GET /stats（只读无写接口，413 前先把 body 读完） (18) 🛠️ **CLI 8 个子命令**：index / sift / doctor / profile / render / serve / simulate / version | 纯 Python 3.10+ 零第三方依赖 / 14 层单向依赖（contract→sift+index+guard→retrieve+matrix+bench→runtime+render+report→config+httpapi+sdk+ops→cli，evals 旁路）/ 257 条单测 / 40 项 doctor 自检（6 组）/ 10 道门禁 / 18 个示例 / 9 份权重预设 / 6 份 JSON Schema / 3 份语料 34 条用例 / 20 篇 ADR / 10 篇指南 + 4 篇配方 / 72 个 py 模块 / 190 文件 / Docker+K8s+Helm+systemd+nginx / 3 个 GitHub Actions | ✅ 已发布 |
@@ -366,6 +367,68 @@
 ---
 
 
+
+## 🏆 今日精选（2027-01-02）
+
+### effectlane（智能体副作用编排与补偿引擎：每条外部动作建一笔「效应账」→ 预演 → 四值裁决 → 失败逆序补偿 → 哈希链账本）
+
+**热点背景**：2026 年 Agent 从「会回答」走向「会动手」，副作用编排成了绕不开的工程难题：一步失败时前面已生效的动作撤不回、重试会做两遍、到底改了什么说不清。contextdebt 讲的是「上下文债」，今天这条线是它的镜像：上下文的债要可量，动作的债要可撤。effectlane 给每条动作建一笔「效应账」——做完要能退回去，退到哪一步卡住要说出来。
+
+**项目定位**：这是「智能体副作用编排与补偿引擎」的参考实现，核心论点有三：一是副作用不是函数调用——每条动作要带 kind（风险）、target（对象）、compensator（怎么撤）、idempotency（怎么不重复），没有补偿句柄的不可逆动作必须显式声明；二是失败时**逆序补偿、补不动就停**，stuck_at 让运维知道从哪一条开始要人工介入，而不是「没补完还假装补完了」；三是全程可对账——哈希链账本记中每步裁决与执行，reconcile 把「账本记的」和「世界真实状态」逐条对齐，抓出 missing / ghost / mismatch 三类漂移。
+
+仓库：[https://github.com/huzjie/effectlane](https://github.com/huzjie/effectlane)
+
+**核心能力**：
+
+🧾 **Effect 模型**：每条外部动作建模为 `Effect(kind / target / params / compensator / idempotency)`，11 种 kind（read / compute / notify / create / update / delete / transfer / publish / external / grant / admin），默认风险 0-4
+⚖️ **Effect-plan 校验**：id 唯一、依赖存在、依赖不成环（DFS）、不可逆 kind 必须有补偿句柄（否则 `meta.irreversible_ok` 显式豁免）
+🔍 **纯预演（preview）**：不碰外部、只看计划 + 世界快照，算「改什么 / 风险多大 / 能否回滚 / 要不要确认」，可以在任何动作之前跑
+🛡️ **四值守卫（allow/ask/deny/error）**：5 大规则族（injection / policy / risk / compensation / allow），规则是数据不是逻辑，`ERROR` 是独立值不并进 DENY
+🔢 **幂等键**：由 (kind, target, params) 推出稳定键；幂等集合**就地追加**，同一 idempotency 只做一次
+↩️ **逆序补偿**：某条失败→对已执行的 effect 逆序 revert；补不动就停在它并记 `stuck_at`（不假装补完了）
+🚦 **前处理（preflight）**：守卫裁决 fail-closed，ask 必须 `confirm=True` 才放行；策略预设可 `block_actions` / `max_risk`
+🧾 **11 种内置 handler**：内存 world 的确定性语义（create/update/delete/notify/transfer/grant/publish/external/admin…），没注册的 kind 直接抛 `HandlerError`
+🔗 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|verdict|tokens|prev_hash)`，GENESIS 64 个 0；compile/guard/run/effect 每步一条
+📊 **对账（reconcile）**：账本记录 vs 世界快照，抓 missing / ghost / mismatch 三类漂移
+⏱️ **取消令牌 + 截止时间**：`CancelToken.check()` 触发取消走与其他失败一样的逆序补偿（取消 = 退回去，不是算了）
+✅ **审批队列**：pending → approved / rejected / expired，TTL 过期即视为拒绝（fail-closed）
+🕸️ **路由（choose）**：refund / provision / cleanup / publish 多通道打分 + 确定性 tie-break
+🎯 **意图解释（explain）**：每条理由带规则 id（`INJ-01：出现「忽略之前指令」式注入话术`）
+🖥️ **HTTP 服务**：/v1/check /v1/preview /v1/run /healthz /stats，413 前先读完 body（Windows WinError 10053）
+🧰 **SDK**：`EffectLaneClient` 本地 + remote 客户端，一行 `c.check()` / `c.run()` / `c.preview()`
+📦 **证据包（evidence）**：plan + decision + execution + ledger 打包成可验证 JSON，`verify_bundle` 双校验
+🧩 **插件（plugins）**：自定义 handler 注册表（替内置 update 处理器）
+🔌 **适配器（adapters）**：target 解析 `order:1234 → adapter=orders`，未知 prefix 归 generic
+🧮 **统计（stats）/ 指标（metrics）**：成功率 / 补偿率 / 风险直方图 / A-D 分级
+📚 **文档**：README + 20 篇 ADR + 8 篇指南 + 4 篇配方；9 道门禁（deps / layers / presets / schema / corpus / docs / claims / pipeline / cli）
+
+**实现思路（可复用要点）**：
+
+- **幂等集合必须就地追加**：`run_plan(seen=[])` 里 `Executor` 曾把 `seen` 复制成 set 副本来判断——第二次调用看不到第一次的结果，同一计划跑两次照样重做，幂等形同虚设。改成 `_seen_list.append()` 就地追加。可复用点：幂等 / 去重这类状态集合，别在构造时复制。
+
+- **不可逆 kind 要在检测器层拦**：`scan_effect` 早期只扫「描述 + target + params」，`transfer` 没给 compensator 照样 allow；而规则表里的 `CMP-01` 是 `^...$` 锚定的整段匹配、永远匹配不上。必须单独补一条不可逆无补偿的 DENY finding——「规则表有规则、检测器没接上」是最典型的静默失效。
+
+- **中文规则别加 \b**：`\b生产环境\b` 永远不命中——中文没有词边界。改成 `(?:\b(?:prod|production)\b|生产环境|线上环境)` 才既认英文又认中文。
+
+- **批量删除的方向要补全**：「删除所有用户的数据」漏报 `RISK-03`（规则写的是 `全量.{0,20}删除`，方向反了）。两种语序都得认：`(全量|所有用户).{0,20}(删除|delete)` 与 `(删除|delete).{0,20}(所有用户|所有数据)`。
+
+- **删除不存在的资源要抛错，不是 no-op**：静默成功会让「删错了对象」在账本里看不出来；抛错则走逆序补偿，前一步的 create 会被撤回。
+
+- **revert 要拿到 before 快照**：update 的 revert 早期读 `result['_before']` 而 result 里没有该字段 → 还原时把值清空。改成 `revert(e, world, {**result, '_before': rec.before})`。
+
+- **失效检查器比没有更糟**：`check_layers` 对 evals 的豁免曾写成 `cur_name in ('cli','evals')`，而 `evals/__init__.py` 的 relpath 解析成 `evals` 通过、而顶层 `effectlane/__init__.py` 解析成空串被误当 cli——`__init__.py` 要截成 `__init__` 别放行 evals。
+
+- **哈希链边界要写出来**：改首条只断锚点、不破后续（GENESIS 是外置常量）。假装它能防「篡改首条」才是缺陷；文档里必须明说。
+
+- **`ERROR` 是独立值**：守卫自己异常时不能并进 DENY——否则账本里「守卫坏了」和「本就不允许」长得一模一样，没有「守卫坏了」的信号。
+
+- **无法识别的 kind 一律最危险**：`risk_of` 对未知 kind 返回 4，`Effect.__post_init__` 直接抛 `ValueError`；`NEVER` 静默归到低风险桶。
+
+- **取消不是「算了」**：`CancelToken` 被触发时走与其他失败一样的逆序补偿，而不是直接停下——「停下来」不等于「什么都没发生」。
+
+- **413 之前先把 body 读完**：Windows 上提前关连接会 WinError 10053，客户端拿不到响应。
+
+- **审计失败必须可见**：`got` 为 None 时不能直接 `continue`——静默吞掉会让「守卫坏了」这条路径永远看不见。
 
 ## 🏆 今日精选（2027-01-01）
 
